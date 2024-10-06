@@ -1,0 +1,128 @@
+// Components
+import { Input, RightLayout } from "@/components"
+
+// Form
+import { Controller, useForm } from "react-hook-form"
+import { yupResolver } from "@hookform/resolvers/yup"
+
+// Third-Party Libraries
+import toast from "react-hot-toast"
+import { jwtDecode } from "jwt-decode"
+
+// Utils
+import { getBasenamePath, useApi, useHandleAuth } from "@/utils"
+import { type FormType, validationSchema } from "./utils"
+
+export default function Login(): JSX.Element {
+  // Vars
+  const { companyName } = getBasenamePath()
+
+  // Hooks
+  const api = useApi()
+  const handleAuth = useHandleAuth()
+
+  // Form
+  const defaultValues: FormType = {
+    password: "",
+    username: ""
+  }
+  const onSubmit = (value: FormType) => {
+    return new Promise<void>((resolve) => {
+      toast.promise(
+        api.postForm("/auth/login", value),
+        {
+          loading: "Loading...",
+          success: (res) => {
+            const token: string = res.data.access_token
+            const decode: { subdomain: string } = jwtDecode(token)
+
+            if (decode.subdomain !== companyName) {
+              throw toast.error("Subdomain does not match")
+            }
+
+            return res?.data?.message
+          },
+          error: (err) => err?.response?.data?.message
+        }
+      ).then((res) => {
+        const token: string = res.data.access_token
+        const decode: { subdomain: string } = jwtDecode(token)
+
+        if (decode.subdomain !== companyName) {
+          return Promise.reject()
+        }
+
+        handleAuth.login(res)
+      }).catch(() => { }).finally(resolve)
+    })
+  }
+  const { control, handleSubmit } = useForm<FormType>({
+    defaultValues,
+    resolver: yupResolver(validationSchema)
+  })
+
+  return (
+    <div className="drawer drawer-end lg:drawer-open h-full divide-x">
+      <input id="my-drawer-2" type="checkbox" className="drawer-toggle" />
+
+      <div className="drawer-content bg-[#4d4d4d] overflow-auto flex flex-col">
+        <section className="min-h-full flex flex-col items-center gap-5 pt-8">
+          <section className="text-center font-bold">
+            <div className="text-7xl text-primary">HAWK POS</div>
+            <div className="text-xl text-white">INTEGRATED RETAIL MANAGEMENT</div>
+          </section>
+
+          <div className="text-3xl text-white font-bold">CLOTH</div>
+
+          <form
+            className="max-w-[300px] w-full flex flex-col gap-3"
+            onSubmit={handleSubmit(onSubmit)}
+          >
+            <Controller
+              name="username"
+              control={control}
+              render={({ field, fieldState }) => (
+                <Input
+                  {...field}
+                  labelclass="text-white"
+                  label="USERNAME"
+                  error={fieldState.error?.message}
+                />
+              )}
+            />
+
+            <Controller
+              name="password"
+              control={control}
+              render={({ field, fieldState }) => (
+                <Input
+                  {...field}
+                  type="password"
+                  labelclass="text-white"
+                  label="PASSWORD"
+                  error={fieldState.error?.message}
+                />
+              )}
+            />
+
+            <button
+              type="submit"
+              className="btn btn-primary"
+            >
+              LOGIN
+            </button>
+          </form>
+        </section>
+      </div>
+
+      <div className="drawer-side !h-full">
+        <label htmlFor="my-drawer-2" aria-label="close sidebar" className="drawer-overlay"></label>
+
+        <RightLayout>
+          <div className="font-bold text-center text-white">TASK ACTIVITIES</div>
+          <div className="bg-base-100 h-full grow" />
+        </RightLayout>
+      </div>
+    </div>
+  )
+}
