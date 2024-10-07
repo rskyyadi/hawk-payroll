@@ -68,8 +68,8 @@ export default function Login(): JSX.Element {
       <div className="drawer-content bg-[#4d4d4d] overflow-auto flex flex-col">
         <section className="min-h-full flex flex-col items-center gap-5 pt-8">
           <section className="text-center font-bold">
-            <div className="text-7xl text-primary">HAWK POS</div>
-            <div className="text-xl text-white">INTEGRATED RETAIL MANAGEMENT</div>
+            <div className="text-5xl text-primary">HAWK POS</div>
+            <div className="text-lg text-white">INTEGRATED RETAIL MANAGEMENT</div>
           </section>
 
           <div className="text-3xl text-white font-bold">CLOTH</div>
@@ -84,6 +84,7 @@ export default function Login(): JSX.Element {
               render={({ field, fieldState }) => (
                 <Input
                   {...field}
+                  inputClass="input-sm"
                   labelclass="text-white"
                   label="USERNAME"
                   error={fieldState.error?.message}
@@ -98,6 +99,7 @@ export default function Login(): JSX.Element {
                 <Input
                   {...field}
                   type="password"
+                  inputClass="input-sm"
                   labelclass="text-white"
                   label="PASSWORD"
                   error={fieldState.error?.message}
