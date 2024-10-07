@@ -109,7 +109,7 @@ export function Layout(): JSX.Element {
             <div>Copyright 2024 © All Rights Reserved</div>
           </div>
 
-          {list.map((item, key) => (
+          {token && list.map((item, key) => (
             <div
               key={key}
               className="p-3 !min-w-[160px] flex flex-col justify-between"
