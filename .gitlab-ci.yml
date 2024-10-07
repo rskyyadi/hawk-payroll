@@ -1,0 +1,115 @@
+cache:
+  untracked: true
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - node_modules/
+
+stages:
+  - build web
+  - build image
+  - deploy
+
+.build app template: &build_app
+  stage: build web
+  image: node:20-alpine
+  script:
+    - yarn install
+    - echo "${ENV_APP}" > .env
+    - yarn build
+  artifacts:
+    untracked: false
+    expire_in: "30 days"
+    paths:
+      - ./build
+  tags:
+    - hawk-docker
+
+build app dev:
+  <<: *build_app
+  except:
+    - tags
+    - main
+  variables:
+    ENV_APP: $ENV_DEV
+
+build app staging:
+  <<: *build_app
+  only:
+    - tags
+    - main
+  variables:
+    ENV_APP: $ENV_STAGING
+  
+
+.docker build and push: &build_image
+  stage: build image
+  image: docker:20.10.16
+  services:
+    - docker:20.10.16-dind
+  variables: &variable_build
+    IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_NAME-build$CI_PIPELINE_IID
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - docker info
+    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER $CI_REGISTRY --password-stdin
+  script:
+    - docker build -t $IMAGE_TAG . --label "project=${CI_PROJECT_NAME}-$V_LABEL"
+    - docker push $IMAGE_TAG
+  tags:
+    - hawk-docker
+
+docker build and push dev:
+  <<: *build_image
+  only:
+    - dev
+  variables:
+    V_LABEL: shop-dev
+    <<: *variable_build    
+
+docker build and push staging:
+  <<: *build_image
+  only:
+    - tags
+  variables:
+    V_LABEL: shop-staging
+    <<: *variable_build 
+
+.deploy: &deploy
+  stage: deploy
+  variables: &variable_deploy
+    IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_NAME-build$CI_PIPELINE_IID
+    CONTAINER_NAME: $CI_PROJECT_ROOT_NAMESPACE-$CI_PROJECT_NAME-$V_LABEL
+  script: 
+    - ssh $HOST_DESTINATION "docker info && echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER $CI_REGISTRY --password-stdin"
+    - ssh $HOST_DESTINATION "docker pull $IMAGE_TAG"
+    - ssh $HOST_DESTINATION "docker stop $CONTAINER_NAME || true && docker rm $CONTAINER_NAME || true"
+    - ssh $HOST_DESTINATION "docker run -d -p $V_EXPOSE_PORT:$CONTAINER_PORT --name $CONTAINER_NAME $IMAGE_TAG"
+    - ssh $HOST_DESTINATION "docker image prune -af --filter='label=project=${CI_PROJECT_NAME}-$V_LABEL'"
+  environment:
+    name: $V_ENV_DEPLOY
+    url: https://$DOMAIN
+  tags:
+    - hawk-shell
+
+deploy dev:
+  <<: *deploy
+  only:
+    - dev
+  variables:
+    V_LABEL: shop-dev
+    V_ENV_DEPLOY: Development.
+    V_DOMAIN: shop-dev.hawknusantara.com
+    V_EXPOSE_PORT: $EXPOSE_PORT_DEV
+    <<: *variable_deploy
+
+deploy staging:
+  <<: *deploy
+  only:
+    - tags
+  variables:
+    V_LABEL: shop-staging
+    V_ENV_DEPLOY: Staging.
+    V_DOMAIN: shop-stg.hawknusantara.com
+    V_EXPOSE_PORT: $EXPOSE_PORT_STAGING
+    <<: *variable_deploy
