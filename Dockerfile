@@ -6,7 +6,7 @@ LABEL app="erp-frontend"
 WORKDIR /app
 
 # copy folder build from build stage
-COPY build /usr/share/nginx/html
+COPY dist /usr/share/nginx/html
 COPY nginx/nginx.conf /etc/nginx/nginx.conf
 COPY nginx/site.conf /etc/nginx/conf.d/default.conf
 
