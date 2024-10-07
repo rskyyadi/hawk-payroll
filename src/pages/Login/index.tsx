@@ -116,7 +116,7 @@ export default function Login(): JSX.Element {
 
             <button
               type="submit"
-              className="btn btn-primary"
+              className="btn btn-primary btn-sm"
             >
               LOGIN
             </button>
