@@ -1,3 +1,6 @@
+// Assets
+import { Logo } from "@/assets"
+
 // Components
 import { Input, RightLayout } from "@/components"
 
@@ -72,7 +75,11 @@ export default function Login(): JSX.Element {
             <div className="text-lg text-white">INTEGRATED RETAIL MANAGEMENT</div>
           </section>
 
-          <div className="text-3xl text-white font-bold">CLOTH</div>
+          <img
+            src={Logo}
+            alt="Logo"
+            width={200}
+          />
 
           <form
             className="max-w-[300px] w-full flex flex-col gap-3"
