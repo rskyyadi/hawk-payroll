@@ -13,7 +13,9 @@ export const AuthContext = createContext<{
   permission: [],
   token: "",
   resetData() {},
-  setAuthData(token, permission) {}
+  setAuthData(token, permission) {
+    console.log(token, permission)
+  }
 })
 
 export function AuthProvider(params: PropsWithChildren<{}>): JSX.Element {

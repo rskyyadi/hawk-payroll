@@ -11,6 +11,7 @@ import { AuthContext } from "@/contexts"
 import { TbQuestionMark } from "react-icons/tb"
 
 // Third-Party Libraries
+import { Link } from "react-router-dom"
 import { Outlet, useNavigate } from "react-router"
 
 // Utils
@@ -83,11 +84,13 @@ export function Layout(): JSX.Element {
             </svg>
           </label>
 
-          <img
-            src={Logo}
-            alt="Logo"
-            className="mx-3 h-full"
-          />
+          <Link to="/">
+            <img
+              src={Logo}
+              alt="Logo"
+              className="mx-3 h-full"
+            />
+          </Link>
         </section>
 
         <button
@@ -98,7 +101,7 @@ export function Layout(): JSX.Element {
         </button>
       </div>
 
-      <div className="grow overflow-auto">
+      <div className="grow">
         <Outlet />
       </div>
 
@@ -109,7 +112,7 @@ export function Layout(): JSX.Element {
             <div>Copyright 2024 © All Rights Reserved</div>
           </div>
 
-          {list.map((item, key) => (
+          {token && list.map((item, key) => (
             <div
               key={key}
               className="p-3 !min-w-[160px] flex flex-col justify-between"
