@@ -98,7 +98,7 @@ export function Layout(): JSX.Element {
         </button>
       </div>
 
-      <div className="grow overflow-auto">
+      <div className="grow">
         <Outlet />
       </div>
 
