@@ -103,8 +103,8 @@ export default function RecordSale(): JSX.Element {
           </section>
 
           <section className="text-white">
-            <div className="font-bold text-3xl">Total</div>
-            <div className="text-5xl">2,130,000,-</div>
+            <div className="font-bold text-xl">Total</div>
+            <div className="text-2xl">2,130,000,-</div>
           </section>
         </div>
 
@@ -127,10 +127,10 @@ export default function RecordSale(): JSX.Element {
           </table>
         </section>
 
-        <section className="p-3 flex gap-3">
+        <section className="p-3 flex gap-5">
           <section className="grow">
             <table>
-              <tbody>
+              <tbody className="text-sm">
                 <tr>
                   <td className="text-right">Item Count:</td>
                   <td>120</td>
@@ -156,23 +156,23 @@ export default function RecordSale(): JSX.Element {
           </section>
 
           <section className="flex flex-col justify-center text-center">
-            <div className="text-3xl">Total Amount</div>
-            <div className="text-3xl font-bold text-error">100,000,000</div>
+            <div className="text-xl">Total Amount</div>
+            <div className="text-xl font-bold text-error">100,000,000</div>
           </section>
 
           <section className="flex flex-col justify-center text-center">
-            <div className="text-3xl">Disc Amount</div>
-            <div className="text-3xl font-bold text-error">100,000,000</div>
+            <div className="text-xl">Disc Amount</div>
+            <div className="text-xl font-bold text-error">100,000,000</div>
           </section>
 
           <section className="flex flex-col justify-center text-center">
-            <div className="text-3xl">Payment</div>
-            <div className="text-3xl font-bold text-error">100,000,000</div>
+            <div className="text-xl">Payment</div>
+            <div className="text-xl font-bold text-error">100,000,000</div>
           </section>
 
           <section className="flex flex-col justify-center text-center">
-            <div className="text-3xl">Balance</div>
-            <div className="text-3xl font-bold">100,000,000</div>
+            <div className="text-xl">Balance</div>
+            <div className="text-xl font-bold">100,000,000</div>
           </section>
         </section>
       </div>
@@ -191,8 +191,8 @@ export default function RecordSale(): JSX.Element {
                   key={key}
                   className="bg-white p-3 flex flex-col items-center"
                 >
-                  <Icon size={60} />
-                  <div className="text-center">{item.label}</div>
+                  <Icon size={44} />
+                  <div className="text-center text-xs">{item.label}</div>
                 </div>
               )
             })}
