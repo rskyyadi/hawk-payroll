@@ -145,7 +145,7 @@ function DomainChecker(): JSX.Element {
       try {
         const decoded = jwtDecode<{ subdomain: string }>(token)
 
-        if (decoded.subdomain !== companyName) {
+        if (companyName && decoded.subdomain !== companyName) {
           toast.error("You have no access for this company")
           resetData()
           navigate("/login")
