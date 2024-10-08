@@ -1,5 +1,5 @@
 // React
-import { Fragment, useContext, useEffect } from "react"
+import { useContext, useEffect } from "react"
 
 // Assets
 import { Logo } from "./assets"
@@ -42,12 +42,71 @@ export default function App(): JSX.Element {
               children: [
                 {
                   path: "/",
-                  element: (
-                    <Fragment>
-                      <div>Testing</div>
-                    </Fragment>
-                  )
-                }
+                  element: <div>Home</div>
+                },
+                {
+                  path: "/transaction",
+                  children: [
+                    {
+                      path: "record-task",
+                      element: <div>Record Task</div>
+                    },
+                    {
+                      path: "record-expense",
+                      element: <div>Record Expense</div>
+                    },
+                    {
+                      path: "checkin-checkout",
+                      element: <div>Checkin Checkout</div>
+                    }
+                  ]
+                },
+                {
+                  path: "/register",
+                  children: [
+                    {
+                      path: "sale",
+                      element: <div>Sale</div>
+                    },
+                    {
+                      path: "finance",
+                      element: <div>Finance</div>
+                    },
+                    {
+                      path: "product",
+                      element: <div>Product</div>
+                    },
+                    {
+                      path: "staff",
+                      element: <div>Staff</div>
+                    },
+                    {
+                      path: "customer",
+                      element: <div>Customer</div>
+                    },
+                    {
+                      path: "vendor",
+                      element: <div>Vendor</div>
+                    }
+                  ]
+                },
+                {
+                  path: "/administrator",
+                  children: [
+                    {
+                      path: "find-information",
+                      element: <div>Find Information</div>
+                    },
+                    {
+                      path: "report",
+                      element: <div>Report</div>
+                    },
+                    {
+                      path: "setup",
+                      element: <div>Setup</div>
+                    }
+                  ]
+                },
               ]
             },
             {
@@ -55,7 +114,7 @@ export default function App(): JSX.Element {
               element: <Login />
             },
             {
-              path: "/record-sale",
+              path: "/transaction/record-sale",
               element: <RecordSale />
             }
           ]
