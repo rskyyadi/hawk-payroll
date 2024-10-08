@@ -11,6 +11,7 @@ import { AuthContext } from "@/contexts"
 import { TbQuestionMark } from "react-icons/tb"
 
 // Third-Party Libraries
+import { Link } from "react-router-dom"
 import { Outlet, useNavigate } from "react-router"
 
 // Utils
@@ -83,11 +84,13 @@ export function Layout(): JSX.Element {
             </svg>
           </label>
 
-          <img
-            src={Logo}
-            alt="Logo"
-            className="mx-3 h-full"
-          />
+          <Link to="/">
+            <img
+              src={Logo}
+              alt="Logo"
+              className="mx-3 h-full"
+            />
+          </Link>
         </section>
 
         <button
