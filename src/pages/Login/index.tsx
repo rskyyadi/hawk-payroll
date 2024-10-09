@@ -1,8 +1,14 @@
+// React
+import { useContext, useEffect } from "react"
+
 // Assets
 import { Logo } from "@/assets"
 
 // Components
 import { Input, RightLayout } from "@/components"
+
+// Contexts
+import { AuthContext } from "@/contexts"
 
 // Form
 import { Controller, useForm } from "react-hook-form"
@@ -11,6 +17,7 @@ import { yupResolver } from "@hookform/resolvers/yup"
 // Third-Party Libraries
 import toast from "react-hot-toast"
 import { jwtDecode } from "jwt-decode"
+import { useNavigate } from "react-router"
 
 // Utils
 import { getBasenamePath, useApi, useHandleAuth } from "@/utils"
@@ -23,6 +30,8 @@ export default function Login(): JSX.Element {
   // Hooks
   const api = useApi()
   const handleAuth = useHandleAuth()
+  const navigate = useNavigate()
+  const { token } = useContext(AuthContext)
 
   // Form
   const defaultValues: FormType = {
@@ -63,6 +72,12 @@ export default function Login(): JSX.Element {
     defaultValues,
     resolver: yupResolver(validationSchema)
   })
+
+  useEffect(() => {
+    if (token) {
+      navigate("/", { replace: true })
+    }
+  }, [token])
 
   return (
     <div className="drawer drawer-end lg:drawer-open h-full divide-x">
