@@ -52,10 +52,6 @@ export default function App(): JSX.Element {
                       element: <div>Record Task</div>
                     },
                     {
-                      path: "record-sale",
-                      element: <RecordSale />
-                    },
-                    {
                       path: "record-expense",
                       element: <div>Record Expense</div>
                     },
@@ -118,7 +114,11 @@ export default function App(): JSX.Element {
               element: <Login />
             }
           ]
-        }
+        },
+        {
+          path: "/transaction/record-sale",
+          element: <RecordSale />
+        },
       ]
     }
   ], { basename })
