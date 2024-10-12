@@ -1,5 +1,5 @@
 // React
-import { useContext, useEffect } from "react"
+import { Fragment, useContext, useEffect } from "react"
 
 // Assets
 import { Logo } from "@/assets"
@@ -8,6 +8,7 @@ import { Logo } from "@/assets"
 import { AuthContext } from "@/contexts"
 
 // Icons
+import { IoLogOutOutline } from "react-icons/io5"
 import { TbQuestionMark } from "react-icons/tb"
 
 // Third-Party Libraries
@@ -58,6 +59,10 @@ export function Layout(): JSX.Element {
   const navigate = useNavigate()
   const { token } = useContext(AuthContext)
 
+  // Vars
+  const tokenData = handleAuth.userTokenData()
+  console.log(tokenData)
+
   useEffect(() => {
     if (!token) {
       navigate("/login")
@@ -66,7 +71,7 @@ export function Layout(): JSX.Element {
 
   return (
     <div className="h-svh flex flex-col divide-y">
-      <div className="bg-black flex justify-between h-[48px]">
+      <div className="bg-black flex justify-between items-stretch h-[48px]">
         <section className="flex gap-3">
           <label htmlFor="my-drawer-2" aria-label="open sidebar" className="btn btn-square btn-ghost lg:hidden">
             <svg
@@ -88,17 +93,32 @@ export function Layout(): JSX.Element {
             <img
               src={Logo}
               alt="Logo"
-              className="mx-3 h-full"
+              width={64}
             />
           </Link>
         </section>
 
-        <button
-          className="bg-white h-full aspect-square flex flex-col justify-center items-center"
-          onClick={handleAuth.logout}
-        >
-          <TbQuestionMark size={28} />
-        </button>
+        <section className="flex items-center gap-3">
+          {tokenData && (
+            <Fragment>
+              <section className="text-white">
+                <div className="text-[11px]">USERNAME: {tokenData.employee_name}</div>
+                <div className="text-[11px]">POSITION: {tokenData.job_position?.job_position_name ?? "-"}</div>
+              </section>
+
+              <button
+                type="button"
+                className="btn btn-sm btn-ghost bg-base-300"
+                onClick={handleAuth.logout}>
+                <IoLogOutOutline className="w-5 h-5" />
+              </button>
+            </Fragment>
+          )}
+
+          <button className="bg-white h-full aspect-square flex flex-col justify-center items-center">
+            <TbQuestionMark size={28} />
+          </button>
+        </section>
       </div>
 
       <div className="grow">

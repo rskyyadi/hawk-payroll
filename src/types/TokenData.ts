@@ -5,4 +5,7 @@ export type TokenData = {
   subdomain: string
   company_code: string
   company_name: string
+  job_position?: {
+    job_position_name: string
+  }
 }
