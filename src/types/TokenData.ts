@@ -1,5 +1,6 @@
 export type TokenData = {
   user_id: number
+  sub: string
   employee_name: string
   location_name: string
   subdomain: string
