@@ -3,6 +3,7 @@ export type TokenData = {
   sub: string
   employee_name: string
   location_name: string
+  location_id: number | null
   subdomain: string
   company_code: string
   company_name: string
