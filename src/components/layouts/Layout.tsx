@@ -101,7 +101,7 @@ export function Layout(): JSX.Element {
           {tokenData && (
             <Fragment>
               <section className="text-white">
-                <div className="text-[11px]">USERNAME: {tokenData.sub}</div>
+                <div className="text-[11px]">NAME: {tokenData.sub}</div>
                 <div className="text-[11px]">POSITION: {tokenData.job_position?.job_position_name ?? "-"}</div>
               </section>
 
