@@ -1,5 +1,8 @@
+// React
+import { Fragment } from "react"
+
 // Components
-import { RightLayout } from "@/components"
+import { Button, Input, Label, Modal, RightLayout, RowList, Select } from "@/components"
 
 // Icons
 import { FaBarcode } from "react-icons/fa"
@@ -8,6 +11,7 @@ import { TbBook2, TbCalendarMonth, TbEdit, TbInfoCircle, TbLogout, TbMail, TbPri
 // Types
 import type { IconType } from "react-icons"
 import { Link } from "react-router-dom"
+import { useToggle } from "@/utils"
 
 // Types
 interface ListType {
@@ -66,6 +70,11 @@ export default function RecordSale(): JSX.Element {
         <input id="my-drawer-2" type="checkbox" className="drawer-toggle" />
 
         <div className="drawer-content overflow-auto flex flex-col">
+          <div className="bg-[#4d4d4d] p-3 flex justify-between items-center">
+            <FindCustomer />
+            <NewCustomer />
+          </div>
+
           <div className="bg-[#4d4d4d] p-3 flex gap-3">
             <section className="grow flex flex-col gap-2">
               <section className="text-white flex gap-5">
@@ -81,7 +90,7 @@ export default function RecordSale(): JSX.Element {
 
                 <section className="text-xl">
                   <div>CUSTOMER</div>
-                  <div>Brahman</div>
+                  <div>-</div>
                 </section>
               </section>
 
@@ -222,4 +231,146 @@ function ButtonSection(params: ListType): JSX.Element {
       <div className="text-center text-xs">{params.label}</div>
     </div>
   )
+}
+
+function FindCustomer(): JSX.Element {
+  // Hooks
+  const { isActive, toggle } = useToggle(false)
+
+  return (
+    <Fragment>
+      <section className="join">
+        <input
+          className="input join-item"
+          placeholder="Mobile Number"
+        />
+
+        <button
+          className="btn btn-primary join-item"
+          onClick={toggle}
+        >
+          FIND
+        </button>
+      </section>
+
+      {isActive && (
+        <Modal
+          isOpen
+          title="CUSTOMER"
+          closeModal={toggle}
+        >
+          <table className="table border-none">
+            <tbody>
+              <RowList
+                label="NAME"
+                value="-"
+              />
+
+              <RowList
+                label="MOBILE"
+                value="-"
+              />
+
+              <RowList
+                label="COUNTRY"
+                value="-"
+              />
+
+              <RowList
+                label="ADDRESS"
+                value="-"
+              />
+            </tbody>
+          </table>
+
+          <Modal.Footer>
+            <Button
+              color="primary"
+              onClick={toggle}
+            >
+              SUBMIT
+            </Button>
+          </Modal.Footer>
+        </Modal>
+      )}
+    </Fragment>
+  )
+}
+
+function NewCustomer() {
+  // Hooks
+  const { isActive, toggle } = useToggle(false)
+
+  return (
+    <Fragment>
+      <Button
+        color="primary"
+        onClick={toggle}
+      >
+        NEW CUSTOMER
+      </Button>
+
+      {isActive && (
+        <Modal
+          isOpen
+          title="CUSTOMER"
+          closeModal={toggle}
+        >
+          <table className="table border-none">
+            <tbody>
+              <tr>
+                <td>
+                  <Label text="NAME" />
+                </td>
+
+                <td>
+                  <Input />
+                </td>
+              </tr>
+
+              <tr>
+                <td>
+                  <Label text="MOBLE" />
+                </td>
+
+                <td>
+                  <Input />
+                </td>
+              </tr>
+
+              <tr>
+                <td>
+                  <Label text="COUNTRY" />
+                </td>
+
+                <td>
+                  <Select />
+                </td>
+              </tr>
+
+              <tr>
+                <td>
+                  <Label text="ADDRESS" />
+                </td>
+
+                <td>
+                  <Input />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <Modal.Footer>
+            <Button
+              color="primary"
+              onClick={toggle}
+            >
+              SUBMIT
+            </Button>
+          </Modal.Footer>
+        </Modal>
+      )}
+    </Fragment>
+  )
+  
 }
