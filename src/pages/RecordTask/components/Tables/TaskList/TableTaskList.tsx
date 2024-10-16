@@ -57,11 +57,12 @@ export const TableTaskList = ({ tasks }: TableTaskListProps) => {
                   </td>
                   <td className="text-center px-0">
                     <Button
-                      disabled
                       size="xs"
                       color="ghost"
                       onClick={() => {
-                        navigate(`/tasks/edit/${item.task_id}`)
+                        navigate(
+                          `/transaction/record-task/edit/${item.task_id}`
+                        )
                       }}>
                       <IoSendSharp className="size-4" />
                     </Button>

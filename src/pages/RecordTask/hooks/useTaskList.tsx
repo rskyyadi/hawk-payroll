@@ -4,7 +4,7 @@ import { SuccessFetch } from "@/types"
 import { useApi } from "@/utils"
 import { useEffect, useState } from "react"
 import { FilterTask } from "../types/FilterTask"
-import { TaskList } from "../types/Task"
+import { TaskList } from "../types/TaskList"
 
 type UseTaskList = {
   params: FilterTask
