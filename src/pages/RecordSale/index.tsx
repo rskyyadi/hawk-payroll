@@ -1,8 +1,8 @@
 // React
-import { Fragment } from "react"
+import { Fragment, useState } from "react"
 
 // Components
-import { Button, Input, Label, Modal, RightLayout, RowList, Select } from "@/components"
+import { Button, ErrorText, Input, Label, Modal, RightLayout, RowList, Select } from "@/components"
 
 // Icons
 import { FaBarcode } from "react-icons/fa"
@@ -11,7 +11,13 @@ import { TbBook2, TbCalendarMonth, TbEdit, TbInfoCircle, TbLogout, TbMail, TbPri
 // Types
 import type { IconType } from "react-icons"
 import { Link } from "react-router-dom"
-import { useToggle } from "@/utils"
+import { useApi, useToggle } from "@/utils"
+import { FormType, getAddress, validationSchema } from "./utils"
+import { Controller, useForm } from "react-hook-form"
+import { yupResolver } from "@hookform/resolvers/yup"
+import { ErrorMessage } from "@hookform/error-message"
+import { SuccessFetch } from "@/types"
+import toast from "react-hot-toast"
 
 // Types
 interface ListType {
@@ -64,6 +70,9 @@ export default function RecordSale(): JSX.Element {
     }
   ]
 
+  // Hooks
+  const [customer, setCustomer] = useState<null | string>(null)
+
   return (
     <section className="min-h-svh flex flex-col">
       <div className="grow drawer drawer-end lg:drawer-open h-full divide-x">
@@ -71,7 +80,7 @@ export default function RecordSale(): JSX.Element {
 
         <div className="drawer-content overflow-auto flex flex-col">
           <div className="bg-[#4d4d4d] p-3 flex justify-between items-center">
-            <FindCustomer />
+            <FindCustomer onSuccess={setCustomer} />
             <NewCustomer />
           </div>
 
@@ -90,7 +99,7 @@ export default function RecordSale(): JSX.Element {
 
                 <section className="text-xl">
                   <div>CUSTOMER</div>
-                  <div>-</div>
+                  <div>{customer ?? "-"}</div>
                 </section>
               </section>
 
@@ -233,27 +242,108 @@ function ButtonSection(params: ListType): JSX.Element {
   )
 }
 
-function FindCustomer(): JSX.Element {
+function FindCustomer(params: { onSuccess: (customer_name: string) => void }): JSX.Element {
+  // Types
+  interface DataType {
+    address: string
+    country_name: string
+    customer_name: string
+    handphone: string
+  }
+
   // Hooks
-  const { isActive, toggle } = useToggle(false)
+  const api = useApi()
+  const [data, setData] = useState<DataType | null>(null)
+
+  // Functions
+  const toggle = (): void => {
+    setData(null)
+  }
+
+  // Form
+  const defaultValues: FormType = {
+    handphone: ""
+  }
+  const { control, formState, handleSubmit, reset } = useForm<FormType>({
+    defaultValues,
+    resolver: yupResolver(validationSchema)
+  })
+  const onSubmit = (value: FormType): Promise<void> => {
+    return new Promise<void>((resolve) => {
+      toast.promise(
+        api.post(`/customer?handphone=${value.handphone}`),
+        {
+          loading: "Loading...",
+          success: (res) => res.data.message,
+          error: (err) => err.response.data.message ?? err.response.message
+        }
+      ).then((res: SuccessFetch<{
+        payload: {
+          address: string
+          country_name: string
+          customer_name: string
+          handphone: string
+          province_name: string
+          regency_name: string
+          subdistrict_name: string
+          village_name: string
+        }
+      }>) => {
+        // Vars
+        const item = res.data.payload
+  
+        reset()
+        setData({
+          country_name: item.country_name,
+          customer_name: item.customer_name,
+          handphone: item.handphone,
+          address: getAddress({
+            address: item.address,
+            province_name: item.province_name,
+            regency_name: item.regency_name,
+            subdistrict_name: item.subdistrict_name,
+            village_name: item.village_name
+          })
+        })
+      }).catch(() => {
+      }).finally(() => {
+        resolve()
+      })
+    })
+  }
 
   return (
     <Fragment>
-      <section className="join">
-        <input
-          className="input join-item"
-          placeholder="Mobile Number"
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <section className="join">
+          <Controller
+            name="handphone"
+            control={control}
+            render={({ field }) => (
+              <input
+                {...field}
+                className="input join-item"
+                placeholder="Mobile Number"
+              />
+            )}
+          />
+
+          <button
+            type="submit"
+            className="btn btn-primary join-item"
+          >
+            FIND
+          </button>
+        </section>
+
+        <ErrorMessage
+          name="handphone"
+          errors={formState.errors}
+          render={({ message }) => <ErrorText text={message} />}
         />
+      </form>
 
-        <button
-          className="btn btn-primary join-item"
-          onClick={toggle}
-        >
-          FIND
-        </button>
-      </section>
-
-      {isActive && (
+      {data && (
         <Modal
           isOpen
           title="CUSTOMER"
@@ -263,22 +353,22 @@ function FindCustomer(): JSX.Element {
             <tbody>
               <RowList
                 label="NAME"
-                value="-"
+                value={data.customer_name}
               />
 
               <RowList
                 label="MOBILE"
-                value="-"
+                value={data.handphone}
               />
 
               <RowList
                 label="COUNTRY"
-                value="-"
+                value={data.country_name}
               />
 
               <RowList
                 label="ADDRESS"
-                value="-"
+                value={data.address}
               />
             </tbody>
           </table>
@@ -286,7 +376,11 @@ function FindCustomer(): JSX.Element {
           <Modal.Footer>
             <Button
               color="primary"
-              onClick={toggle}
+              loading={formState.isSubmitting ? "true" : undefined}
+              onClick={() => {
+                params.onSuccess(data.customer_name)
+                toggle()
+              }}
             >
               SUBMIT
             </Button>
