@@ -4,6 +4,9 @@ import { Fragment, useContext, useEffect } from "react"
 // Assets
 import { Logo } from "@/assets"
 
+// Components
+import { Modal } from "@/components"
+
 // Contexts
 import { AuthContext } from "@/contexts"
 
@@ -16,7 +19,7 @@ import { Link } from "react-router-dom"
 import { Outlet, useNavigate } from "react-router"
 
 // Utils
-import { useHandleAuth } from "@/utils"
+import { useHandleAuth, useToggle, versionList } from "@/utils"
 
 export function Layout(): JSX.Element {
   // Vars
@@ -128,6 +131,7 @@ export function Layout(): JSX.Element {
         <section className="flex overflow-x-auto divide-x">
           <div className="p-3 !min-w-[300px] flex flex-col justify-between">
             <div>HAWK POS</div>
+            <Version />
             <div>Copyright 2024 © All Rights Reserved</div>
           </div>
 
@@ -150,5 +154,43 @@ export function Layout(): JSX.Element {
         </section>
       </div>
     </div>
+  )
+}
+
+function Version(): JSX.Element {
+  // Hooks
+  const { isActive, toggle } = useToggle(false)
+
+  return (
+    <Fragment>
+      <button
+        className="w-fit"
+        onClick={toggle}
+      >
+        Version {versionList[versionList.length - 1].version}
+      </button>
+
+      {isActive && (
+        <Modal
+          isOpen
+          title="Project Version"
+          closeModal={toggle}
+        >
+          <Modal.Body>
+            <ul>
+              {versionList.map((item, key) => (
+                <Fragment key={key}>
+                  <li className="text-xl font-bold">{item.version}</li>
+
+                  <ul className="mb-3 list-disc list-inside">
+                    {item.description.map((item, key) => <li key={key}>{item}</li>)}
+                  </ul>
+                </Fragment>
+              ))}
+            </ul>
+          </Modal.Body>
+        </Modal>
+      )}
+    </Fragment>
   )
 }

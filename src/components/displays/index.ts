@@ -1,4 +1,5 @@
 export * from "./BaseTable"
 export * from "./Card"
+export * from "./ErrorText"
 export * from "./Label"
 export * from "./RowList"
