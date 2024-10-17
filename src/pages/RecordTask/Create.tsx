@@ -8,7 +8,7 @@ import { FormSection } from "./components"
 import { submitMap } from "./functions"
 import { taskSchema, TaskType } from "./types"
 
-export default function TaskCreate() {
+export default function RecordTaskCreate() {
   const api = useApi()
   const { userTokenData } = useHandleAuth()
   const userToken = userTokenData()

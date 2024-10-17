@@ -14,6 +14,8 @@ import { AuthContext, AuthProvider } from "./contexts"
 import Login from "./pages/Login"
 import RecordSale from "./pages/RecordSale"
 import RecordTask from "./pages/RecordTask"
+import RecordTaskEdit from "./pages/RecordTask/Edit"
+import RecordTaskCreate from "./pages/RecordTask/Create"
 
 // Third-Party Libraries
 import { jwtDecode } from "jwt-decode"
@@ -59,8 +61,12 @@ export default function App(): JSX.Element {
                         element: <RecordTask />
                       },
                       {
+                        path: "record-task/create",
+                        element: <RecordTaskCreate />
+                      },
+                      {
                         path: "record-task/edit/:task_id",
-                        element: <div>Record Task Edit</div>
+                        element: <RecordTaskEdit />
                       },
                       {
                         path: "record-expense",
