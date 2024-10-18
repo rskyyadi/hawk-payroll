@@ -31,7 +31,6 @@ export function useTaskActionList({ task_id }: UseTaskActionList) {
       .get("/task_action/", { params })
       .then((res: SuccessFetch<Response>) => {
         const data = res.data.payload ?? []
-        console.log(data)
         setData(
           data?.map((item) => ({
             ...item,

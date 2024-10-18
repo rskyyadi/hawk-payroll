@@ -2,6 +2,7 @@
 
 export * from "./CardHistoryTask"
 export * from "./CardTask"
+export * from "./CardtTaskActivities"
 export * from "./CodeTask"
 export * from "./CommandButtons"
 export * from "./DateTask"

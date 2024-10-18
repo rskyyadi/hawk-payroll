@@ -5,7 +5,8 @@ import { useContext, useEffect } from "react"
 import { Logo } from "@/assets"
 
 // Components
-import { Input, RightLayout } from "@/components"
+import { Button, Input, RightLayout } from "@/components"
+import { CardTaskActivities } from "../RecordTask/components"
 
 // Contexts
 import { AuthContext } from "@/contexts"
@@ -21,6 +22,7 @@ import { useNavigate } from "react-router"
 
 // Utils
 import { getBasenamePath, useApi, useHandleAuth } from "@/utils"
+import { useTaskListSubdomain } from "../RecordTask/hooks"
 import { type FormType, validationSchema } from "./utils"
 
 export default function Login(): JSX.Element {
@@ -29,6 +31,7 @@ export default function Login(): JSX.Element {
 
   // Hooks
   const api = useApi()
+  const tasks = useTaskListSubdomain()
   const handleAuth = useHandleAuth()
   const navigate = useNavigate()
   const { token } = useContext(AuthContext)
@@ -144,7 +147,17 @@ export default function Login(): JSX.Element {
 
         <RightLayout>
           <div className="font-bold text-center text-white">TASK ACTIVITIES</div>
-          <div className="bg-base-100 h-full grow" />
+          <div className="bg-base-100 min-h-[68vh] max-h-[68vh] overflow-y-scroll ">
+            {tasks?.data?.map((item) => (
+              <CardTaskActivities data={item} />
+            ))}
+
+            {tasks?.paging?.page < tasks?.paging?.pages && (
+              <Button loading={tasks.isLoading ? "true" : undefined} color="primary" className="w-full mt-2" onClick={tasks.fetchNextPage} >
+                Load More
+              </Button>
+            )}
+          </div>
         </RightLayout>
       </div>
     </div>
