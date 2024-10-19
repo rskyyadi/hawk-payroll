@@ -58,15 +58,20 @@ export default function App(): JSX.Element {
                     children: [
                       {
                         path: "record-task",
-                        element: <RecordTask />
-                      },
-                      {
-                        path: "record-task/create",
-                        element: <RecordTaskCreate />
-                      },
-                      {
-                        path: "record-task/edit/:task_id",
-                        element: <RecordTaskEdit />
+                        children: [
+                          {
+                            path: "",
+                            element: <RecordTask />,
+                          },
+                          {
+                            path: "create",
+                            element: <RecordTaskCreate />
+                          },
+                          {
+                            path: "edit/:task_id",
+                            element: <RecordTaskEdit />
+                          },
+                        ]
                       },
                       {
                         path: "record-expense",
