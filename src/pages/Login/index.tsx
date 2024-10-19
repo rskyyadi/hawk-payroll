@@ -99,6 +99,8 @@ export default function Login(): JSX.Element {
             width={200}
           />
 
+          <div className="w-full text-center uppercase font-bold text-white">{companyName}</div>
+
           <form
             className="max-w-[300px] w-full flex flex-col gap-3"
             onSubmit={handleSubmit(onSubmit)}
