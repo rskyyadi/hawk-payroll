@@ -11,8 +11,8 @@ import { TbBook2, TbCalendarMonth, TbEdit, TbInfoCircle, TbLogout, TbMail, TbPri
 // Types
 import type { IconType } from "react-icons"
 import { Link } from "react-router-dom"
-import { useApi, useToggle } from "@/utils"
-import { FormType, getAddress, validationSchema } from "./utils"
+import { useApi, useHandleAuth, useToggle } from "@/utils"
+import { FormType, getAddress, useCodeInvoice, validationSchema } from "./utils"
 import { Controller, useForm } from "react-hook-form"
 import { yupResolver } from "@hookform/resolvers/yup"
 import { ErrorMessage } from "@hookform/error-message"
@@ -72,6 +72,9 @@ export default function RecordSale(): JSX.Element {
 
   // Hooks
   const [customer, setCustomer] = useState<null | string>(null)
+  const { userTokenData } = useHandleAuth();
+  const userToken = userTokenData()
+  const { code } = useCodeInvoice()
 
   return (
     <section className="min-h-svh flex flex-col">
@@ -89,12 +92,12 @@ export default function RecordSale(): JSX.Element {
               <section className="text-white flex gap-5">
                 <section className="text-xl">
                   <div>INVOICE ID#</div>
-                  <div>125-125463</div>
+                  <div>{code?.next_code}</div>
                 </section>
 
                 <section className="text-xl">
                   <div>SALES PERSON</div>
-                  <div>Made Suteja</div>
+                  <div>{userToken ? userToken?.employee_name: ""}</div>
                 </section>
 
                 <section className="text-xl">
