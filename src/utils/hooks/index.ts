@@ -1,4 +1,5 @@
 export * from "./useApi"
+export * from "./useDomainDetail"
 export * from "./useHandleAuth"
 export * from "./usePermissionRoute"
 export * from "./useToggle"

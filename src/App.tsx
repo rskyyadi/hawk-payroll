@@ -8,7 +8,7 @@ import { Logo } from "./assets"
 import { HomeLayout, Layout } from "./components"
 
 // Contexts
-import { AuthContext, AuthProvider } from "./contexts"
+import { AuthContext, AuthProvider, DomainProvider } from "./contexts"
 
 // Pages
 import Login from "./pages/Login"
@@ -149,8 +149,10 @@ export default function App(): JSX.Element {
 
   return (
     <AuthProvider>
-      <RouterProvider router={router} />
-      <Toaster />
+      <DomainProvider>
+        <RouterProvider router={router} />
+        <Toaster />
+      </DomainProvider>
     </AuthProvider>
   )
 }

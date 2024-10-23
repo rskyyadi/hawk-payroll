@@ -1,4 +1,5 @@
 export * from "./CommandTypes"
+export * from "./DomainType"
 export * from "./SelectOption"
 export * from "./SuccessFetch"
 export * from "./TokenData"
