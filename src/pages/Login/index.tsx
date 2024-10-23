@@ -9,7 +9,7 @@ import { Button, Input, RightLayout } from "@/components"
 import { CardTaskActivities } from "../RecordTask/components"
 
 // Contexts
-import { AuthContext } from "@/contexts"
+import { AuthContext, DomainContext } from "@/contexts"
 
 // Form
 import { Controller, useForm } from "react-hook-form"
@@ -24,12 +24,14 @@ import { useNavigate } from "react-router"
 import { getBasenamePath, useApi, useHandleAuth } from "@/utils"
 import { useTaskListSubdomain } from "../RecordTask/hooks"
 import { type FormType, validationSchema } from "./utils"
+import { generatePath } from "../RecordTask/functions"
 
 export default function Login(): JSX.Element {
   // Vars
   const { companyName } = getBasenamePath()
 
   // Hooks
+  const domain = useContext(DomainContext)
   const api = useApi()
   const tasks = useTaskListSubdomain()
   const handleAuth = useHandleAuth()
@@ -94,12 +96,12 @@ export default function Login(): JSX.Element {
           </section>
 
           <img
-            src={Logo}
+            src={domain?.logo ? generatePath(domain.logo) : Logo}
             alt="Logo"
             width={200}
           />
 
-          <div className="w-full text-center uppercase font-bold text-white">{companyName}</div>
+          <div className="w-full text-center uppercase font-bold text-white">{domain?.company_name}</div>
 
           <form
             className="max-w-[300px] w-full flex flex-col gap-3"
