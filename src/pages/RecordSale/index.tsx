@@ -3,7 +3,7 @@ import { Fragment, useState } from "react"
 
 // Components
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react"
-import { Button, ErrorText, Input, Label, Modal, RightLayout, RowList, Select } from "@/components"
+import { Button, ErrorText, Modal, RightLayout, RowList } from "@/components"
 
 // Form
 import { Controller, useForm } from "react-hook-form"
@@ -25,6 +25,7 @@ import type { SuccessFetch } from "@/types"
 // Utils
 import { useApi, useHandleAuth, useToggle } from "@/utils"
 import { FormType, getAddress, useCodeInvoice, validationSchema } from "./utils"
+import { NewCustomer } from "./components"
 
 // Types
 interface ListType {
@@ -71,7 +72,7 @@ export default function RecordSale(): JSX.Element {
 
   // Hooks
   const [customer, setCustomer] = useState<null | string>(null)
-  const { userTokenData } = useHandleAuth();
+  const { userTokenData } = useHandleAuth()
   const userToken = userTokenData()
   const { code } = useCodeInvoice()
 
@@ -83,7 +84,7 @@ export default function RecordSale(): JSX.Element {
         <div className="drawer-content overflow-auto flex flex-col">
           <div className="bg-[#4d4d4d] p-3 flex justify-between items-center">
             <FindCustomer onSuccess={setCustomer} />
-            <NewCustomer />
+            <NewCustomer onSuccess={setCustomer} />
           </div>
 
           <div className="bg-[#4d4d4d] p-3 flex gap-3">
@@ -356,29 +357,31 @@ function FindCustomer(params: { onSuccess: (customer_name: string) => void }): J
           title="CUSTOMER"
           closeModal={toggle}
         >
-          <table className="table border-none">
-            <tbody>
-              <RowList
-                label="NAME"
-                value={data.customer_name}
-              />
+          <Modal.Body>
+            <table className="table border-none">
+              <tbody>
+                <RowList
+                  label="NAME"
+                  value={data.customer_name}
+                />
 
-              <RowList
-                label="MOBILE"
-                value={data.handphone}
-              />
+                <RowList
+                  label="MOBILE"
+                  value={data.handphone}
+                />
 
-              <RowList
-                label="COUNTRY"
-                value={data.country_name}
-              />
+                <RowList
+                  label="COUNTRY"
+                  value={data.country_name}
+                />
 
-              <RowList
-                label="ADDRESS"
-                value={data.address}
-              />
-            </tbody>
-          </table>
+                <RowList
+                  label="ADDRESS"
+                  value={data.address}
+                />
+              </tbody>
+            </table>
+          </Modal.Body>
 
           <Modal.Footer>
             <Button
@@ -396,84 +399,6 @@ function FindCustomer(params: { onSuccess: (customer_name: string) => void }): J
       )}
     </Fragment>
   )
-}
-
-function NewCustomer(): JSX.Element {
-  // Hooks
-  const { isActive, toggle } = useToggle(false)
-
-  return (
-    <Fragment>
-      <Button
-        color="primary"
-        onClick={toggle}
-      >
-        NEW CUSTOMER
-      </Button>
-
-      {isActive && (
-        <Modal
-          isOpen
-          title="CUSTOMER"
-          closeModal={toggle}
-        >
-          <table className="table border-none">
-            <tbody>
-              <tr>
-                <td>
-                  <Label text="NAME" />
-                </td>
-
-                <td>
-                  <Input />
-                </td>
-              </tr>
-
-              <tr>
-                <td>
-                  <Label text="MOBLE" />
-                </td>
-
-                <td>
-                  <Input />
-                </td>
-              </tr>
-
-              <tr>
-                <td>
-                  <Label text="COUNTRY" />
-                </td>
-
-                <td>
-                  <Select />
-                </td>
-              </tr>
-
-              <tr>
-                <td>
-                  <Label text="ADDRESS" />
-                </td>
-
-                <td>
-                  <Input />
-                </td>
-              </tr>
-            </tbody>
-          </table>
-
-          <Modal.Footer>
-            <Button
-              color="primary"
-              onClick={toggle}
-            >
-              SUBMIT
-            </Button>
-          </Modal.Footer>
-        </Modal>
-      )}
-    </Fragment>
-  )
-  
 }
 
 function Payment(): JSX.Element {

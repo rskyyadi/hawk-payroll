@@ -1,0 +1,218 @@
+// React
+import { Fragment } from "react"
+
+// Components
+import { Button, Input, Label, Modal, Select } from "@/components"
+
+// Form
+import { Controller, FormProvider, useForm, useFormContext } from "react-hook-form"
+import { yupResolver } from "@hookform/resolvers/yup"
+
+// Third-Party Libraries
+import toast from "react-hot-toast"
+
+// Types
+import type { SuccessFetch } from "@/types"
+
+// Utils
+import { useApi, useToggle } from "@/utils"
+import { type FormType, useCountryList, validationSchema } from "./utils"
+
+export function NewCustomer(params: { onSuccess: (customer_name: string) => void }): JSX.Element {
+  // Hooks
+  const { isActive, toggle } = useToggle(false)
+
+  return (
+    <Fragment>
+      <Button
+        color="primary"
+        onClick={toggle}
+      >
+        NEW CUSTOMER
+      </Button>
+
+      {isActive && (
+        <ModalSection
+          onSuccess={params.onSuccess}
+          toggle={toggle}
+        />
+      )}
+    </Fragment>
+  ) 
+}
+
+function ModalSection(params: {
+  onSuccess: (customer_name: string) => void
+  toggle: () => void
+}): JSX.Element {
+  // Hooks
+  const api = useApi()
+
+  // Form
+  const defaultValues: FormType = {
+    address: "",
+    country_id: "",
+    customer_name: "",
+    handphone: ""
+  }
+  const onSubmit = (value: FormType): Promise<void> => {
+    return new Promise<void>((resolve) => {
+      toast.promise(
+        api.post(
+          "/customershop",
+          value
+        ),
+        {
+          loading: "Loading...",
+          success: (res: SuccessFetch<{ message: string }>) => res.data.message,
+          error: (err) => err.response.data?.message ?? err.response.message
+        }
+      ).then(() => {
+        params.onSuccess(value.customer_name)
+        params.toggle()
+      }).catch(() => {
+      }).finally(() => {
+        resolve()
+      })
+    })
+  }
+  const methods = useForm<FormType>({
+    defaultValues,
+    resolver: yupResolver(validationSchema)
+  })
+  
+  return (
+    <Modal
+      isOpen
+      title="CUSTOMER"
+      closeModal={params.toggle}
+    >
+      <Modal.Body>
+        <table className="table border-none">
+          <tbody>
+            <Controller
+              name="customer_name"
+              control={methods.control}
+              render={({ field, fieldState }) => (
+                <tr>
+                  <td>
+                    <Label
+                      text="NAME"
+                      error={Boolean(fieldState.error)}
+                    />
+                  </td>
+
+                  <td>
+                    <Input
+                      {...field}
+                      error={fieldState.error?.message}
+                    />
+                  </td>
+                </tr>
+              )}
+            />
+
+            <Controller
+              name="handphone"
+              control={methods.control}
+              render={({ field, fieldState }) => (
+                <tr>
+                  <td>
+                    <Label
+                      text="MOBILE"
+                      error={Boolean(fieldState.error)}
+                    />
+                  </td>
+
+                  <td>
+                    <Input
+                      {...field}
+                      type="number"
+                      error={fieldState.error?.message}
+                    />
+                  </td>
+                </tr>
+              )}
+            />
+
+            <FormProvider {...methods}>
+              <Country />
+            </FormProvider>
+
+            <Controller
+              name="address"
+              control={methods.control}
+              render={({ field, fieldState }) => (
+                <tr>
+                  <td>
+                    <Label
+                      text="ADDRESS"
+                      error={Boolean(fieldState.error)}
+                    />
+                  </td>
+
+                  <td>
+                    <Input
+                      {...field}
+                      error={fieldState.error?.message}
+                    />
+                  </td>
+                </tr>
+              )}
+            />
+          </tbody>
+        </table>
+      </Modal.Body>
+
+      <Modal.Footer>
+        <Button
+          color="primary"
+          loading={methods.formState.isSubmitting ? "true" : undefined}
+          onClick={methods.handleSubmit(onSubmit)}
+        >
+          SUBMIT
+        </Button>
+      </Modal.Footer>
+    </Modal>
+  )
+}
+
+function Country(): JSX.Element {
+  // Hooks
+  const { data, isLoading } = useCountryList()
+
+  // Form
+  const { control } = useFormContext<FormType>()
+
+  return (
+    <Controller
+      name="country_id"
+      control={control}
+      render={({ field, fieldState }) => (
+        <tr>
+          <td>
+            <Label
+              text="COUNTRY"
+              error={Boolean(fieldState.error)}
+            />
+          </td>
+
+          <td>
+            <Select
+              placeholder="Select Country"
+              error={fieldState.error?.message}
+              isLoading={isLoading}
+              options={data}
+              value={data.find(item => item.value === field.value)}
+              onChange={res => {
+                if (res) {
+                  field.onChange(res.value)
+                }
+              }}
+            />
+          </td>
+        </tr>
+      )}
+    />
+  )
+}
