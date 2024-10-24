@@ -1,10 +1,11 @@
 // React
-import { DetailedHTMLProps, InputHTMLAttributes, forwardRef } from "react"
+import { forwardRef } from "react"
+import type { DetailedHTMLProps, HTMLInputTypeAttribute, InputHTMLAttributes } from "react"
 
 interface Type extends DetailedHTMLProps<InputHTMLAttributes<HTMLInputElement>, HTMLInputElement> {
   error?: string
   label?: string
-  type?: string
+  type?: HTMLInputTypeAttribute
   className?: string
   inputClass?: string
   labelclass?: string
