@@ -12,6 +12,7 @@ import { yupResolver } from "@hookform/resolvers/yup"
 
 // Icons
 import { FaBarcode } from "react-icons/fa"
+import { IoSendSharp } from "react-icons/io5"
 import { TbBook2, TbCalendarMonth, TbEdit, TbInfoCircle, TbLogout, TbMail, TbPrinter, TbSearch, TbSettings, TbTrash, TbWallet } from "react-icons/tb"
 
 // Third-Party Libraries
@@ -453,7 +454,13 @@ function Payment(): JSX.Element {
                             <td className="h-[1px]">:</td>
 
                             <td className="text-right">
-                              <input className="input input-sm text-black" />
+                              <div className="join w-fit">
+                                <input className="input input-sm text-black join-item" />
+
+                                <Button color="primary" className="btn-sm join-item">
+                                  <IoSendSharp />
+                                </Button>
+                              </div>
                             </td>
                           </tr>
                         ))}
