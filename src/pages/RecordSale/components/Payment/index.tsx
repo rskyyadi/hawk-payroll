@@ -5,7 +5,7 @@ import { Fragment } from "react"
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react"
 import { Button } from "@/components"
 import { ButtonSection } from ".."
-import { Cash, EditButton } from "./components"
+import { Cash } from "./components"
 
 // Icons
 import { TbWallet } from "react-icons/tb"
@@ -67,11 +67,7 @@ export function Payment(): JSX.Element {
                             <td className="text-right">
                               <div className="join w-fit">
                                 <input className="input input-sm text-black join-item" />
-                                {key === 0 ? (
-                                  <Cash />
-                                ) : (
-                                  <EditButton />
-                                )}
+                                <Cash />
                               </div>
                             </td>
                           </tr>
