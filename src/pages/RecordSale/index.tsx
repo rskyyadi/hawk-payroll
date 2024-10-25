@@ -2,8 +2,8 @@
 import { Fragment, useState } from "react"
 
 // Components
-import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react"
 import { Button, ErrorText, Modal, RightLayout, RowList } from "@/components"
+import { ButtonSection, NewCustomer, Payment, ProductForm } from "./components"
 
 // Form
 import { Controller, useForm } from "react-hook-form"
@@ -11,28 +11,19 @@ import { ErrorMessage } from "@hookform/error-message"
 import { yupResolver } from "@hookform/resolvers/yup"
 
 // Icons
-import { FaBarcode } from "react-icons/fa"
-import { LuFileEdit } from "react-icons/lu"
-import { TbBook2, TbCalendarMonth, TbEdit, TbInfoCircle, TbLogout, TbMail, TbPrinter, TbSearch, TbSettings, TbTrash, TbWallet } from "react-icons/tb"
+import { TbBook2, TbCalendarMonth, TbEdit, TbInfoCircle, TbLogout, TbMail, TbPrinter, TbSearch, TbSettings, TbTrash } from "react-icons/tb"
 
 // Third-Party Libraries
 import toast from "react-hot-toast"
 import { Link } from "react-router-dom"
 
 // Types
-import type { IconType } from "react-icons"
 import type { SuccessFetch } from "@/types"
+import type { CustomerType, ListType } from "./types"
 
 // Utils
-import { useApi, useHandleAuth, useToggle } from "@/utils"
-import { FormType, getAddress, useCodeInvoice, validationSchema } from "./utils"
-import { NewCustomer } from "./components"
-
-// Types
-interface ListType {
-  icon: IconType
-  label: string
-}
+import { useApi, useHandleAuth } from "@/utils"
+import { type FormType, getAddress, useCodeInvoice, validationSchema } from "./utils"
 
 export default function RecordSale(): JSX.Element {
   // Vars
@@ -72,7 +63,7 @@ export default function RecordSale(): JSX.Element {
   ]
 
   // Hooks
-  const [customer, setCustomer] = useState<null | string>(null)
+  const [customer, setCustomer] = useState<null | CustomerType>(null)
   const { userTokenData } = useHandleAuth()
   const userToken = userTokenData()
   const { code } = useCodeInvoice()
@@ -103,30 +94,11 @@ export default function RecordSale(): JSX.Element {
 
                 <section className="text-xl">
                   <div>CUSTOMER</div>
-                  <div>{customer ?? "-"}</div>
+                  <div>{customer?.customer_name ?? "-"}</div>
                 </section>
               </section>
 
-              <section className="join gap-1">
-                <button className="btn btn-sm join-item">
-                  <FaBarcode size={24} />
-                </button>
-
-                <input
-                  placeholder="Item Code"
-                  className="input input-sm join-item"
-                />
-
-                <input
-                  placeholder="Description"
-                  className="input input-sm join-item"
-                />
-
-                <input
-                  placeholder="Qty"
-                  className="input input-sm join-item"
-                />
-              </section>
+              <ProductForm isDisabled={!Boolean(customer)} />
             </section>
 
             <section className="text-white">
@@ -239,25 +211,15 @@ export default function RecordSale(): JSX.Element {
   )
 }
 
-function ButtonSection(params: ListType): JSX.Element {
-  // Vars
-  const Icon = params.icon
-
-  return (
-    <div className="h-full bg-white p-3 flex flex-col items-center">
-      <Icon size={44} />
-      <div className="text-center text-xs">{params.label}</div>
-    </div>
-  )
-}
-
-function FindCustomer(params: { onSuccess: (customer_name: string) => void }): JSX.Element {
+function FindCustomer(params: { onSuccess: (customer: CustomerType) => void }): JSX.Element {
   // Types
   interface DataType {
     address: string
     country_name: string
+    customer_id: number
     customer_name: string
     handphone: string
+    price_level_name: string
   }
 
   // Hooks
@@ -290,8 +252,10 @@ function FindCustomer(params: { onSuccess: (customer_name: string) => void }): J
         payload: {
           address: string
           country_name: string
+          customer_id: number
           customer_name: string
           handphone: string
+          price_level_name: string
           province_name: string
           regency_name: string
           subdistrict_name: string
@@ -304,8 +268,10 @@ function FindCustomer(params: { onSuccess: (customer_name: string) => void }): J
         reset()
         setData({
           country_name: item.country_name,
+          customer_id: item.customer_id,
           customer_name: item.customer_name,
           handphone: item.handphone,
+          price_level_name: item.price_level_name,
           address: getAddress({
             address: item.address,
             province_name: item.province_name,
@@ -389,118 +355,19 @@ function FindCustomer(params: { onSuccess: (customer_name: string) => void }): J
               color="primary"
               loading={formState.isSubmitting ? "true" : undefined}
               onClick={() => {
-                params.onSuccess(data.customer_name)
                 toggle()
+
+                params.onSuccess({
+                  customer_id: data.customer_id,
+                  customer_name: data.customer_name,
+                  price_level_name: data.price_level_name
+                })
               }}
             >
               SUBMIT
             </Button>
           </Modal.Footer>
         </Modal>
-      )}
-    </Fragment>
-  )
-}
-
-function Payment(): JSX.Element {
-  // Vars
-  const paymentMethods: string[] = ["Cash", "Credit Card", "Debit Card", "Qris", "E-Money", "Voucher"]
-
-  // Hooks
-  const { isActive, toggle } = useToggle(false)
-
-  return (
-    <Fragment>
-      <button
-        type="button"
-        onClick={toggle}
-      >
-        <ButtonSection
-          icon={TbWallet}
-          label="Payment"
-        />
-      </button>
-
-      {isActive && (
-        <Dialog
-          open
-          as="div"
-          className="relative z-10 focus:outline-none"
-          onClose={toggle}
-        >
-          <div className="fixed inset-0 z-10 w-screen overflow-y-auto">
-            <div className="flex min-h-full items-center justify-center">
-              <DialogPanel
-                transition
-                className="w-full max-w-[80dvw] h-[75dvh] bg-[#4d4d4d] opacity-95 p-6 backdrop-blur-2xl duration-300 ease-out data-[closed]:transform-[scale(95%)] data-[closed]:opacity-0"
-              >
-                <DialogTitle as="h3" className="text-base/7 font-bold text-white text-4xl flex items-end gap-3">
-                  <TbWallet /> PAYMENT
-                </DialogTitle>
-
-                <section className="h-max grid grid-cols-7 divide-x text-white">
-                  <div className="p-3 col-span-4">
-                    <table className="table">
-                      <tbody>
-                        <tr className="text-3xl font-bold border-0">
-                          <td>TOTAL</td>
-                          <td className="h-[1px]">:</td>
-                          <td className="text-right">2,130,000</td>
-                        </tr>
-
-                        {paymentMethods.map((item, key) => (
-                          <tr key={key}>
-                            <td>{item}</td>
-                            <td className="h-[1px]">:</td>
-
-                            <td className="text-right">
-                              <div className="join w-fit">
-                                <input className="input input-sm text-black join-item" />
-
-                                <Button color="primary" className="btn-sm join-item">
-                                  <LuFileEdit />
-                                </Button>
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-
-                        <tr className="text-3xl font-bold border-0">
-                          <td>PAID</td>
-                          <td className="h-[1px]">:</td>
-                          <td className="text-right">2,130,000</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <div className="p-3 col-span-3 flex flex-col gap-5">
-                    <div className="text-primary text-5xl font-bold">BALANCE</div>
-                    <div className="text-white text-5xl font-bold">0</div>
-                    <div className="text-primary text-5xl font-bold">EXCHANGE</div>
-                    <div className="text-white text-5xl font-bold">20,000</div>
-
-                    <section className="flex justify-end gap-3">
-                      <Button
-                        className="bg-white"
-                        onClick={toggle}
-                      >
-                        Cancel
-                      </Button>
-
-                      <Button
-                        color="primary"
-                        onClick={toggle}
-                      >
-                        Save
-                      </Button>
-                    </section>
-                  </div>
-                </section>
-              </DialogPanel>
-            </div>
-          </div>
-        </Dialog>
       )}
     </Fragment>
   )

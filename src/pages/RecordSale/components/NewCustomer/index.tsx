@@ -13,12 +13,13 @@ import toast from "react-hot-toast"
 
 // Types
 import type { SuccessFetch } from "@/types"
+import type { CustomerType } from "../../types"
 
 // Utils
 import { useApi, useToggle } from "@/utils"
 import { type FormType, useCountryList, validationSchema } from "./utils"
 
-export function NewCustomer(params: { onSuccess: (customer_name: string) => void }): JSX.Element {
+export function NewCustomer(params: { onSuccess: (customer: CustomerType) => void }): JSX.Element {
   // Hooks
   const { isActive, toggle } = useToggle(false)
 
@@ -42,7 +43,7 @@ export function NewCustomer(params: { onSuccess: (customer_name: string) => void
 }
 
 function ModalSection(params: {
-  onSuccess: (customer_name: string) => void
+  onSuccess: (customer: CustomerType) => void
   toggle: () => void
 }): JSX.Element {
   // Hooks
@@ -64,11 +65,26 @@ function ModalSection(params: {
         ),
         {
           loading: "Loading...",
-          success: (res: SuccessFetch<{ message: string }>) => res.data.message,
-          error: (err) => err.response.data?.message ?? err.response.message
+          error: (err) => err.response.data?.message ?? err.response.message,
+          success: (res: SuccessFetch<{
+            message: string
+            payload: {
+              customer_id: number
+              customer_name: string
+              price_level_name: string
+            }
+          }>) => res.data.message
         }
-      ).then(() => {
-        params.onSuccess(value.customer_name)
+      ).then(res => {
+        // Vars
+        const payload = res.data.payload
+
+        params.onSuccess({
+          customer_id: payload.customer_id,
+          customer_name: payload.customer_name,
+          price_level_name: payload.price_level_name
+        })
+
         params.toggle()
       }).catch(() => {
       }).finally(() => {
