@@ -19,7 +19,6 @@ export function Pagination(props: {
   total: number
   size: number
 }) {
-  console.log(props)
   // Vars
   const showAllValue = [
     { label: "5", value: "5" },
