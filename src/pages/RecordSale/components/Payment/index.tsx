@@ -11,9 +11,9 @@ import { Cash } from "./components"
 import { TbWallet } from "react-icons/tb"
 
 // Utils
-import { useToggle } from "@/utils"
+import { convertNumber, useToggle } from "@/utils"
 
-export function Payment(): JSX.Element {
+export function Payment(params: { price: number }): JSX.Element {
   // Vars
   const paymentMethods: string[] = ["Cash", "Credit Card", "Debit Card", "Qris", "E-Money", "Voucher"]
 
@@ -56,7 +56,7 @@ export function Payment(): JSX.Element {
                         <tr className="text-3xl font-bold border-0">
                           <td>TOTAL</td>
                           <td className="h-[1px]">:</td>
-                          <td className="text-right">2,130,000</td>
+                          <td className="text-right">{convertNumber(params.price).intoCurrency}</td>
                         </tr>
 
                         {paymentMethods.map((item, key) => (
@@ -76,7 +76,7 @@ export function Payment(): JSX.Element {
                         <tr className="text-3xl font-bold border-0">
                           <td>PAID</td>
                           <td className="h-[1px]">:</td>
-                          <td className="text-right">2,130,000</td>
+                          <td className="text-right">0</td>
                         </tr>
                       </tbody>
                     </table>
@@ -86,7 +86,7 @@ export function Payment(): JSX.Element {
                     <div className="text-primary text-5xl font-bold">BALANCE</div>
                     <div className="text-white text-5xl font-bold">0</div>
                     <div className="text-primary text-5xl font-bold">EXCHANGE</div>
-                    <div className="text-white text-5xl font-bold">20,000</div>
+                    <div className="text-white text-5xl font-bold">0</div>
 
                     <section className="flex justify-end gap-3">
                       <Button

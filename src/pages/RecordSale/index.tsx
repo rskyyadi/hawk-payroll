@@ -255,7 +255,7 @@ export default function RecordSale(): JSX.Element {
                 label="New Document"
               />
 
-              <Payment />
+              <Payment price={sum.price} />
 
               {menuList.map((item, key) => (
                 <ButtonSection
