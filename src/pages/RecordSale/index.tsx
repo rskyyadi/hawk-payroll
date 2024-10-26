@@ -3,10 +3,13 @@ import { Fragment, useState } from "react"
 
 // Components
 import { Button, ErrorText, Modal, RightLayout, RowList } from "@/components"
-import { ButtonSection, NewCustomer, Payment, ProductForm } from "./components"
+import { ButtonSection, NewCustomer, Payment, ProductDetail, ProductForm } from "./components"
+
+// Contexts
+import { DetailContext } from "./contexts"
 
 // Form
-import { Controller, useForm } from "react-hook-form"
+import { Controller, useFieldArray, useForm } from "react-hook-form"
 import { ErrorMessage } from "@hookform/error-message"
 import { yupResolver } from "@hookform/resolvers/yup"
 
@@ -19,10 +22,10 @@ import { Link } from "react-router-dom"
 
 // Types
 import type { SuccessFetch } from "@/types"
-import type { CustomerType, ListType } from "./types"
+import type { CustomerType, ListType, ProductDetailType } from "./types"
 
 // Utils
-import { useApi, useHandleAuth } from "@/utils"
+import { convertNumber, useApi, useHandleAuth } from "@/utils"
 import { type FormType, getAddress, useCodeInvoice, validationSchema } from "./utils"
 
 export default function RecordSale(): JSX.Element {
@@ -68,6 +71,37 @@ export default function RecordSale(): JSX.Element {
   const userToken = userTokenData()
   const { code } = useCodeInvoice(userToken!.location_id!)
 
+  // Types
+  interface FormType {
+    detail: ProductDetailType[]
+  }
+
+  // Form
+  const defaultValues: FormType = {
+    detail: []
+  }
+  const { control } = useForm<FormType>({
+    defaultValues
+  })
+  const { fields, append, remove, update } = useFieldArray({
+    control,
+    name: "detail"
+  })
+
+  // Functions
+  const sum = fields.reduce((acc, item): {
+    price: number
+    qty: number
+  } => {
+    return {
+      qty: acc.qty + item.qty,
+      price: acc.price + (item.qty * item.selling_price_retail)
+    }
+  }, {
+    price: 0,
+    qty: 0
+  })
+
   return (
     <section className="min-h-svh flex flex-col">
       <div className="grow drawer drawer-end lg:drawer-open h-full divide-x">
@@ -98,7 +132,25 @@ export default function RecordSale(): JSX.Element {
                 </section>
               </section>
 
-              <ProductForm isDisabled={!Boolean(customer)} />
+              <ProductForm
+                isDisabled={!Boolean(customer)}
+                onSuccess={(value) => {
+                  // Vars
+                  const findIndex = fields.findIndex(item => item.product_id === value.product_id)
+
+                  if (findIndex !== -1) {
+                    // Vars
+                    const data = fields.find(item => item.product_id === value.product_id)!
+
+                    return update(findIndex, {
+                      ...data,
+                      qty: (data.qty ?? 0) + value.qty
+                    })
+                  }
+
+                  append(value)
+                }}
+              />
             </section>
 
             <section className="text-white">
@@ -123,6 +175,23 @@ export default function RecordSale(): JSX.Element {
                   <th>Action</th>
                 </tr>
               </thead>
+
+              <tbody>
+                {fields.map((item, key) => (
+                  <Fragment key={`${item.id}`}>
+                    <DetailContext.Provider
+                      value={{
+                        data: item,
+                        index: key + 1,
+                        onDelete: () => remove(key),
+                        onUpdate: (value) => update(key, value)
+                      }}
+                    >
+                      <ProductDetail />
+                    </DetailContext.Provider>
+                  </Fragment>
+                ))}
+              </tbody>
             </table>
           </section>
 
@@ -132,15 +201,15 @@ export default function RecordSale(): JSX.Element {
                 <tbody className="text-sm">
                   <tr>
                     <td className="text-right">Item Count:</td>
-                    <td>120</td>
+                    <td>{convertNumber(sum.qty).intoNormalAmount}</td>
                   </tr>
                   <tr>
                     <td className="text-right">Cash:</td>
-                    <td>750,000</td>
+                    <td></td>
                   </tr>
                   <tr>
                     <td className="text-right">Card:</td>
-                    <td>630,000</td>
+                    <td></td>
                   </tr>
                   <tr>
                     <td className="text-right">Check:</td>
@@ -156,22 +225,22 @@ export default function RecordSale(): JSX.Element {
 
             <section className="flex flex-col justify-center text-center">
               <div className="text-xl">Total Amount</div>
-              <div className="text-xl font-bold text-error">100,000,000</div>
+              <div className="text-xl font-bold text-error">{convertNumber(sum.price).intoCurrency}</div>
             </section>
 
             <section className="flex flex-col justify-center text-center">
               <div className="text-xl">Disc Amount</div>
-              <div className="text-xl font-bold text-error">100,000,000</div>
+              <div className="text-xl font-bold text-error">0</div>
             </section>
 
             <section className="flex flex-col justify-center text-center">
               <div className="text-xl">Payment</div>
-              <div className="text-xl font-bold text-error">100,000,000</div>
+              <div className="text-xl font-bold text-error">0</div>
             </section>
 
             <section className="flex flex-col justify-center text-center">
               <div className="text-xl">Balance</div>
-              <div className="text-xl font-bold">100,000,000</div>
+              <div className="text-xl font-bold">0</div>
             </section>
           </section>
         </div>

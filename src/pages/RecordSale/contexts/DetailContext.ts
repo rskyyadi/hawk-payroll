@@ -1,0 +1,28 @@
+// React
+import { createContext } from "react"
+
+// Types
+import type { ProductDetailType } from "../types"
+
+export const DetailContext = createContext<{
+  data: ProductDetailType
+  index: number
+  onDelete: () => void
+  onUpdate: (value: ProductDetailType) => void
+}>({
+  index: 0,
+  data: {
+    product_barcode: "",
+    product_id: 0,
+    product_name: "",
+    qty: 0,
+    selling_distributor_price: 0,
+    selling_factory_price: 0,
+    selling_online_price: 0,
+    selling_price_retail: 0,
+    selling_special_arrangement_price: 0,
+    selling_wholesales_price: 0
+  },
+  onDelete() {},
+  onUpdate(value) {}
+})

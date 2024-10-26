@@ -9,16 +9,30 @@ import { FaBarcode } from "react-icons/fa6"
 import toast from "react-hot-toast"
 import { NumericFormat } from "react-number-format"
 
+// Types
+import type { ErrorFetch, SuccessFetch } from "@/types"
+import type { ProductDetailType, Type } from "../../types"
+
 // Utils
-// import { useApi } from "@/utils"
+import { useApi } from "@/utils"
 import { type FormType, validationSchema } from "./utils"
-// import { ErrorFetch, SuccessFetch } from "@/types"
+
+// Types
+interface FetchType extends Type {
+  selling_distributor_price?: number
+  selling_factory_price?: number
+  selling_online_price?: number
+  selling_price_retail?: number
+  selling_special_arrangement_price?: number
+  selling_wholesales_price?: number
+}
 
 export function ProductForm(params: {
-  isDisabled: boolean
+  isDisabled?: boolean
+  onSuccess: (value: ProductDetailType) => void
 }): JSX.Element {
   // Hooks
-  // const api = useApi()
+  const api = useApi()
 
   // Form
   const defaultValues: FormType = {
@@ -26,7 +40,7 @@ export function ProductForm(params: {
     name: "",
     qty: 1
   }
-  const { control, handleSubmit } = useForm<FormType>({
+  const { control, formState, handleSubmit, reset } = useForm<FormType>({
     defaultValues,
     resolver: yupResolver(validationSchema)
   })
@@ -37,36 +51,50 @@ export function ProductForm(params: {
         return resolve()
       }
 
-      // toast.promise(
-      //   api.post(
-      //     "/product/sohbycode",
-      //     { product_barcode: value.product_barcode }
-      //   ),
-      //   {
-      //     loading: "Loading...",
-      //     error: (err: ErrorFetch<{ message?: string }>) => err.response.data.message ?? err.response.message,
-      //     success: (res: SuccessFetch<{
-      //       message: string
-      //       payload: {
-      //         product_barcode: string
-      //         product_name: string
-      //         selling_distributor_price?: number
-      //         selling_factory_price?: number
-      //         selling_online_price?: number
-      //         selling_price_retail?: number
-      //         selling_special_arrangement_price?: number
-      //         selling_wholesales_price?: number
-      //       }
-      //     }>)
-      //   }
-      // )
+      toast.promise(
+        api.post(
+          "/product/sohbycode",
+          { product_barcode: value.product_barcode }
+        ),
+        {
+          loading: "Loading...",
+          error: (err: ErrorFetch<{ message?: string }>) => err.response.data.message ?? err.response.message,
+          success: (res: SuccessFetch<{
+            message: string
+            payload: FetchType
+          }>) => {
+            return res.data.message
+          }
+        }
+      ).then(res => {
+        // Vars
+        const payload = res.data.payload
+
+        reset()
+        params.onSuccess({
+          ...payload,
+          qty: value.qty,
+          selling_distributor_price: payload.selling_distributor_price ?? 0,
+          selling_factory_price: payload.selling_factory_price ?? 0,
+          selling_online_price: payload.selling_online_price ?? 0,
+          selling_price_retail: payload.selling_price_retail ?? 0,
+          selling_special_arrangement_price: payload.selling_special_arrangement_price ?? 0,
+          selling_wholesales_price: payload.selling_wholesales_price ?? 0,
+        })
+      }).catch(() => {
+      }).finally(() => {
+        resolve()
+      })
     })
   }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <section className="join gap-1">
-        <button className="btn btn-sm join-item">
+        <button
+          type="button"
+          className="btn btn-sm join-item"
+        >
           <FaBarcode size={24} />
         </button>
 
@@ -76,6 +104,7 @@ export function ProductForm(params: {
           render={({ field }) => (
             <input
               {...field}
+              autoComplete="off"
               placeholder="Item Code"
               className="input input-sm join-item"
               disabled={params.isDisabled}
@@ -84,6 +113,7 @@ export function ProductForm(params: {
         />
 
         <input
+          autoComplete="off"
           placeholder="Description"
           className="input input-sm join-item"
           disabled={params.isDisabled}
@@ -95,6 +125,7 @@ export function ProductForm(params: {
           render={({ field }) => (
             <NumericFormat
               thousandSeparator
+              autoComplete="off"
               placeholder="Qty"
               className="input input-sm join-item"
               disabled={params.isDisabled}
@@ -108,6 +139,7 @@ export function ProductForm(params: {
         <button
           type="submit"
           className="btn btn-primary btn-sm join-item"
+          disabled={formState.isSubmitting || params.isDisabled}
         >
           SUBMIT
         </button>
