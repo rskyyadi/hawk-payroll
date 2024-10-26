@@ -24,5 +24,5 @@ export const DetailContext = createContext<{
     selling_wholesales_price: 0
   },
   onDelete() {},
-  onUpdate(value) {}
+  onUpdate(_value) {}
 })
