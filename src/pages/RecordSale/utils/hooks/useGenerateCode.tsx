@@ -7,14 +7,19 @@ interface codeType {
     next_code: string
 }
 
-export function useCodeInvoice(){
+export function useCodeInvoice(location_id: number){
     const api = useApi();
     const [code, setCode] = useState<codeType | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
 
     useEffect(() => {
-        api.post('/invoice/generate-code', {trx_date: moment().format('YYYY-MM-DD')})
-        .then((res: SuccessFetch<{payload: codeType}>) => {
+        api.post(
+            '/invoice/generate-code-shop',
+            {
+                location_id,
+                trx_date: moment().format('YYYY-MM-DD')
+            }
+        ).then((res: SuccessFetch<{payload: codeType}>) => {
             setCode(res.data.payload);
         }).catch(() => {
             setCode(null);

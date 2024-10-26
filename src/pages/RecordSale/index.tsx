@@ -66,7 +66,7 @@ export default function RecordSale(): JSX.Element {
   const [customer, setCustomer] = useState<null | CustomerType>(null)
   const { userTokenData } = useHandleAuth()
   const userToken = userTokenData()
-  const { code } = useCodeInvoice()
+  const { code } = useCodeInvoice(userToken!.location_id!)
 
   return (
     <section className="min-h-svh flex flex-col">
