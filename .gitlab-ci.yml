@@ -13,9 +13,9 @@ stages:
   stage: build web
   image: node:20-alpine
   script:
-    - yarn install
+    - npm install
     - echo "${ENV_APP}" > .env
-    - yarn build
+    - npm run build
   artifacts:
     untracked: false
     expire_in: "30 days"
