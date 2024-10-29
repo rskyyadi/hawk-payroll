@@ -80,6 +80,7 @@ function ModalSection(params: {
         const payload = res.data.payload
 
         params.onSuccess({
+          address: value.address,
           customer_id: payload.customer_id,
           customer_name: payload.customer_name,
           price_level_name: payload.price_level_name

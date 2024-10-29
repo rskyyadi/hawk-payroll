@@ -1,5 +1,5 @@
 // React
-import { Fragment } from "react"
+import { Fragment, useContext } from "react"
 
 // Components
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react"
@@ -7,24 +7,54 @@ import { Button } from "@/components"
 import { ButtonSection } from ".."
 import { Cash } from "./components"
 
+// Contexts
+import { PaymentContext } from "../../contexts"
+import { Context } from "./Context"
+
+// Form
+import { Controller, FormProvider, useFieldArray, useForm, useFormContext, useWatch } from "react-hook-form"
+
 // Icons
 import { TbWallet } from "react-icons/tb"
 
+// Third-Party Libraries
+import moment from "moment"
+import toast from "react-hot-toast"
+import { NumericFormat } from "react-number-format"
+
+// Types
+import type { ErrorFetch, SuccessFetch } from "@/types"
+import type { FormType } from "../../types"
+import type { PaymentFormType } from "./types"
+
 // Utils
-import { convertNumber, useToggle } from "@/utils"
+import { convertNumber, useApi, useHandleAuth, useToggle } from "@/utils"
+import { getTotal, sumOrder } from "../../utils"
+import { sumAmount } from "./utils"
 
-export function Payment(params: { price: number }): JSX.Element {
-  // Vars
-  const paymentMethods: string[] = ["Cash", "Credit Card", "Debit Card", "Qris", "E-Money", "Voucher"]
-
+export function Payment(): JSX.Element {
   // Hooks
+  const context = useContext(PaymentContext)
   const { isActive, toggle } = useToggle(false)
+
+  // Form
+  const { getValues } = useFormContext<FormType>()
 
   return (
     <Fragment>
       <button
         type="button"
-        onClick={toggle}
+        onClick={() => {
+          if (!context.customer) {
+            return toast.error("No customer selected")
+          }
+
+          if (!getValues("detail").length) {
+            return toast.error("Order is empty")
+          }
+
+          toggle()
+        }}
       >
         <ButtonSection
           icon={TbWallet}
@@ -32,23 +62,175 @@ export function Payment(params: { price: number }): JSX.Element {
         />
       </button>
 
-      {isActive && (
-        <Dialog
-          open
-          as="div"
-          className="relative z-10 focus:outline-none"
-          onClose={toggle}
-        >
-          <div className="fixed inset-0 z-10 w-screen overflow-y-auto">
-            <div className="flex min-h-full items-center justify-center">
-              <DialogPanel
-                transition
-                className="w-full max-w-[80dvw] h-[75dvh] bg-[#4d4d4d] opacity-95 p-6 backdrop-blur-2xl duration-300 ease-out data-[closed]:transform-[scale(95%)] data-[closed]:opacity-0"
-              >
-                <DialogTitle as="h3" className="text-base/7 font-bold text-white text-4xl flex items-end gap-3">
-                  <TbWallet /> PAYMENT
-                </DialogTitle>
+      {isActive && <FormSection toggle={toggle} />}
+    </Fragment>
+  )
+}
 
+function FormSection(params: { toggle: () => void }): JSX.Element {
+  // Hooks
+  const api = useApi()
+  const context = useContext(PaymentContext)
+  const { userTokenData } = useHandleAuth()
+  const userToken = userTokenData()
+
+  // Form
+  const { getValues } = useFormContext<FormType>()
+  const detail = getValues("detail")
+  const sum = sumOrder(detail)
+  const defaultValues: PaymentFormType = {
+    card: [
+      {
+        amount: 0,
+        autorisation_code: "",
+        card_name: "",
+        card_number: "",
+        name_on_card: "",
+        note: "",
+        trx: 2,
+        label: "Cash"
+      },
+      {
+        amount: 0,
+        autorisation_code: "",
+        card_name: "",
+        card_number: "",
+        name_on_card: "",
+        note: "",
+        trx: 3,
+        label: "Credit Card"
+      },
+      {
+        amount: 0,
+        autorisation_code: "",
+        card_name: "",
+        card_number: "",
+        name_on_card: "",
+        note: "",
+        trx: 4,
+        label: "Debit Card"
+      },
+      {
+        amount: 0,
+        autorisation_code: "",
+        card_name: "",
+        card_number: "",
+        name_on_card: "",
+        note: "",
+        trx: 5,
+        label: "Qris"
+      },
+      {
+        amount: 0,
+        autorisation_code: "",
+        card_name: "",
+        card_number: "",
+        name_on_card: "",
+        note: "",
+        trx: 6,
+        label: "E-Money"
+      },
+      {
+        amount: 0,
+        autorisation_code: "",
+        card_name: "",
+        card_number: "",
+        name_on_card: "",
+        note: "",
+        trx: 7,
+        label: "Voucher"
+      },
+    ]
+  }
+  const methods = useForm<PaymentFormType>({
+    defaultValues
+  })
+  const onSubmit = (value: PaymentFormType): Promise<void> => {
+    // Vars
+    const today: string = moment().format("YYYY-MM-DD")
+    const sumDetail = detail.reduce((acc, item) => acc + getTotal(item.selling_price_retail, item.qty, item.discount_value, item.tax_rate), 0)
+    const sumCard = value.card.reduce((acc, item) => acc + item.amount, 0)
+
+    return new Promise<void>((resolve) => {
+      if (sumDetail > sumCard) {
+        return toast.error("Payment Amount is Insufficient")
+      }
+
+      toast.promise(
+        api.post(
+          "/invoice/shop",
+          {
+            invoice: {
+              sales_order_id: 0,
+              trx_code: context.code,
+              customer_id: context.customer?.customer_id,
+              promise_date: today,
+              location_id: userToken!.location_id,
+              address: context.customer?.address,
+              memo: "pos transaction",
+              transaction_date: today,
+              referensi: context.code,
+              delivery_no: 1,
+              freight: 0,
+              invoice_detail: detail.map(item => {
+                return {
+                  quantity_invoice: item.qty,
+                  product_id: item.product_id,
+                  price_invoice: item.selling_price_retail,
+                  discount: item.discount_value,
+                  total: getTotal(item.selling_price_retail, item.qty, item.discount_value, item.tax_rate),
+                  tax_id: item.tax_id
+                }
+              })
+            },
+            payment: {
+              coa_id: 0,
+              deposit_amount: 0,
+              payment_amount: sum.total
+            },
+            paymentcard: {
+              card: value.card
+            }
+          }
+        ),
+        {
+          loading: "Loading...",
+          error: (err: ErrorFetch<{ message: string }>) => err.response.data.message,
+          success: (res: SuccessFetch<{ message: string }>) => res.data.message
+        }
+      ).then(() => {
+        params.toggle()
+        context.onSuccess()
+      }).catch(() => {
+      }).finally(() => {
+        resolve()
+      })
+    })
+  }
+  const { fields, update } = useFieldArray({
+    control: methods.control,
+    name: "card"
+  })
+
+  return (
+    <Dialog
+      open
+      as="div"
+      className="relative z-10 focus:outline-none"
+      onClose={params.toggle}
+    >
+      <div className="fixed inset-0 z-10 w-screen overflow-y-auto">
+        <div className="flex min-h-full items-center justify-center">
+          <DialogPanel
+            transition
+            className="w-full max-w-[80dvw] h-[75dvh] bg-[#4d4d4d] opacity-95 p-6 backdrop-blur-2xl duration-300 ease-out data-[closed]:transform-[scale(95%)] data-[closed]:opacity-0"
+          >
+            <DialogTitle className="text-base/7 font-bold text-white text-4xl flex items-center gap-3">
+              <TbWallet /> PAYMENT
+            </DialogTitle>
+
+            <FormProvider {...methods}>
+              <form onSubmit={methods.handleSubmit(onSubmit)}>
                 <section className="h-max grid grid-cols-7 divide-x text-white">
                   <div className="p-3 col-span-4">
                     <table className="table">
@@ -56,18 +238,43 @@ export function Payment(params: { price: number }): JSX.Element {
                         <tr className="text-3xl font-bold border-0">
                           <td>TOTAL</td>
                           <td className="h-[1px]">:</td>
-                          <td className="text-right">{convertNumber(params.price).intoCurrency}</td>
+                          <td className="text-right">{convertNumber(sum.total).intoCurrency}</td>
                         </tr>
 
-                        {paymentMethods.map((item, key) => (
+                        {fields.map((item, key) => (
                           <tr key={key}>
-                            <td>{item}</td>
+                            <td>{item.label}</td>
                             <td className="h-[1px]">:</td>
 
                             <td className="text-right">
                               <div className="join w-fit">
-                                <input className="input input-sm text-black join-item" />
-                                <Cash />
+                                <Controller
+                                  name={`card.${key}.amount`}
+                                  control={methods.control}
+                                  render={({ field }) => (
+                                    <NumericFormat
+                                      thousandSeparator
+                                      className="input input-sm text-black join-item"
+                                      value={field.value}
+                                      getInputRef={field.ref}
+                                      onValueChange={res => field.onChange(res.floatValue ?? 0)}
+                                    />
+                                  )}
+                                />
+
+                                <Context.Provider
+                                  value={{
+                                    index: key,
+                                    onSuccess: (value) => {
+                                      update(key, {
+                                        ...methods.getValues(`card.${key}`),
+                                        ...value
+                                      })
+                                    }
+                                  }}
+                                >
+                                  <Cash />
+                                </Context.Provider>
                               </div>
                             </td>
                           </tr>
@@ -76,40 +283,75 @@ export function Payment(params: { price: number }): JSX.Element {
                         <tr className="text-3xl font-bold border-0">
                           <td>PAID</td>
                           <td className="h-[1px]">:</td>
-                          <td className="text-right">0</td>
+                          <Paid />
                         </tr>
                       </tbody>
                     </table>
                   </div>
 
                   <div className="p-3 col-span-3 flex flex-col gap-5">
-                    <div className="text-primary text-5xl font-bold">BALANCE</div>
-                    <div className="text-white text-5xl font-bold">0</div>
-                    <div className="text-primary text-5xl font-bold">EXCHANGE</div>
-                    <div className="text-white text-5xl font-bold">0</div>
+                    <BalanceExchange amount={sum.total} />
 
                     <section className="flex justify-end gap-3">
                       <Button
+                        type="button"
                         className="bg-white"
-                        onClick={toggle}
+                        onClick={params.toggle}
                       >
                         Cancel
                       </Button>
 
                       <Button
+                        type="submit"
                         color="primary"
-                        onClick={toggle}
                       >
                         Save
                       </Button>
                     </section>
                   </div>
                 </section>
-              </DialogPanel>
-            </div>
-          </div>
-        </Dialog>
-      )}
+              </form>
+            </FormProvider>
+          </DialogPanel>
+        </div>
+      </div>
+    </Dialog>
+  )
+}
+
+function BalanceExchange(params: {
+  amount: number
+}): JSX.Element {
+  // Form
+  const { control } = useFormContext<PaymentFormType>()
+  const card = useWatch({
+    control,
+    name: "card"
+  })
+
+  // Vars
+  const amount = sumAmount(card)
+
+  return (
+    <Fragment>
+      <div className="text-primary text-5xl font-bold">BALANCE</div>
+      <div className="text-white text-5xl font-bold">{convertNumber(0).intoCurrency}</div>
+      <div className="text-primary text-5xl font-bold">EXCHANGE</div>
+      <div className="text-white text-5xl font-bold">{convertNumber(amount - params.amount).intoCurrency}</div>
     </Fragment>
   )
+}
+
+function Paid(): JSX.Element {
+  // Form
+  const { control } = useFormContext<PaymentFormType>()
+  const card = useWatch({
+    control,
+    name: "card"
+  })
+
+  // Vars
+  const amount = sumAmount(card)
+
+  return <td className="text-right">{convertNumber(amount).intoCurrency}</td>
 }

@@ -6,10 +6,10 @@ import { Button, ErrorText, Modal, RightLayout, RowList } from "@/components"
 import { ButtonSection, NewCustomer, Payment, ProductDetail, ProductForm } from "./components"
 
 // Contexts
-import { DetailContext } from "./contexts"
+import { DetailContext, PaymentContext } from "./contexts"
 
 // Form
-import { Controller, useFieldArray, useForm } from "react-hook-form"
+import { Controller, FormProvider, useFieldArray, useForm } from "react-hook-form"
 import { ErrorMessage } from "@hookform/error-message"
 import { yupResolver } from "@hookform/resolvers/yup"
 
@@ -22,11 +22,11 @@ import { Link } from "react-router-dom"
 
 // Types
 import type { SuccessFetch } from "@/types"
-import type { CustomerType, ListType, ProductDetailType } from "./types"
+import type { CustomerType, ListType, FormType } from "./types"
 
 // Utils
 import { convertNumber, useApi, useHandleAuth } from "@/utils"
-import { type FormType, getAddress, useCodeInvoice, validationSchema, sumOrder, resetAlert } from "./utils"
+import { type FormType as CustomerFormType, getAddress, useCodeInvoice, validationSchema, sumOrder, resetAlert } from "./utils"
 
 export default function RecordSale(): JSX.Element {
   // Vars
@@ -71,18 +71,15 @@ export default function RecordSale(): JSX.Element {
   const userToken = userTokenData()
   const { code } = useCodeInvoice(userToken!.location_id!)
 
-  // Types
-  interface FormType {
-    detail: ProductDetailType[]
-  }
-
   // Form
   const defaultValues: FormType = {
     detail: []
   }
-  const { control, reset } = useForm<FormType>({
+  const methods = useForm<FormType>({
     defaultValues
   })
+  const control = methods.control
+  const reset = methods.reset
   const { fields, append, remove, update } = useFieldArray({
     control,
     name: "detail"
@@ -115,6 +112,12 @@ export default function RecordSale(): JSX.Element {
       label: "Balance"
     },
   ]
+  
+  // Functions
+  const resetTransaction = () => {
+    setCustomer(null)
+    reset()
+  }
 
   return (
     <section className="min-h-svh flex flex-col">
@@ -129,20 +132,20 @@ export default function RecordSale(): JSX.Element {
 
           <div className="bg-[#4d4d4d] p-3 flex gap-3">
             <section className="grow flex flex-col gap-2">
-              <section className="text-white flex gap-5">
-                <section className="text-xl">
-                  <div>INVOICE ID#</div>
-                  <div>{code?.next_code}</div>
+              <section className="text-white flex gap-8">
+                <section>
+                  <div className="text-xl">INVOICE ID#</div>
+                  <div className="text-lg">{code?.next_code}</div>
                 </section>
 
-                <section className="text-xl">
-                  <div>SALES PERSON</div>
-                  <div>{userToken ? userToken?.employee_name: ""}</div>
+                <section>
+                  <div className="text-xl">SALES PERSON</div>
+                  <div className="text-lg">{userToken ? userToken?.employee_name: ""}</div>
                 </section>
 
-                <section className="text-xl">
-                  <div>CUSTOMER</div>
-                  <div>{customer?.customer_name ?? "-"}</div>
+                <section>
+                  <div className="text-xl">CUSTOMER</div>
+                  <div className="text-lg">{customer?.customer_name ?? "-"}</div>
                 </section>
               </section>
 
@@ -257,15 +260,20 @@ export default function RecordSale(): JSX.Element {
               <ButtonSection
                 icon={TbEdit}
                 label="New Document"
-                onClick={() => {
-                  resetAlert().then(() => {
-                    setCustomer(null)
-                    reset()
-                  })
-                }}
+                onClick={() => resetAlert().then(resetTransaction)}
               />
 
-              <Payment price={sum.price} />
+              <FormProvider {...methods}>
+                <PaymentContext.Provider
+                  value={{
+                    customer,
+                    code: code?.next_code ?? "",
+                    onSuccess: resetTransaction
+                  }}
+                >
+                  <Payment />
+                </PaymentContext.Provider>
+              </FormProvider>
 
               {menuList.map((item, key) => (
                 <ButtonSection
@@ -311,14 +319,14 @@ function FindCustomer(params: { onSuccess: (customer: CustomerType) => void }): 
   }
 
   // Form
-  const defaultValues: FormType = {
+  const defaultValues: CustomerFormType = {
     handphone: ""
   }
-  const { control, formState, handleSubmit, reset } = useForm<FormType>({
+  const { control, formState, handleSubmit, reset } = useForm<CustomerFormType>({
     defaultValues,
     resolver: yupResolver(validationSchema)
   })
-  const onSubmit = (value: FormType): Promise<void> => {
+  const onSubmit = (value: CustomerFormType): Promise<void> => {
     return new Promise<void>((resolve) => {
       toast.promise(
         api.post(`/customer?handphone=${value.handphone}`),
@@ -437,6 +445,7 @@ function FindCustomer(params: { onSuccess: (customer: CustomerType) => void }): 
                 toggle()
 
                 params.onSuccess({
+                  address: data.address,
                   customer_id: data.customer_id,
                   customer_name: data.customer_name,
                   price_level_name: data.price_level_name
