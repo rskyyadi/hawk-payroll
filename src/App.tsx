@@ -176,10 +176,12 @@ function DomainChecker(): JSX.Element {
           resetData()
           navigate("/login")
         }
-      } catch (_) {
+      } catch {
         console.error("jwt error")
       }
     }
+
+    // eslint-disable-next-line
   }, [token])
 
   if (basename === "/") {

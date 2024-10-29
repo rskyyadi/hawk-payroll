@@ -23,7 +23,7 @@ export const Input = forwardRef((props: Type, ref) => {
 
       <input
         {...props}
-        // @ts-ignore
+        // @ts-expect-error ref-error
         ref={ref}
         type={props?.type}
         placeholder={props.disabled ? "-" : props.placeholder}

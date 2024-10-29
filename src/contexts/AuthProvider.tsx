@@ -1,24 +1,10 @@
 // React
-import { PropsWithChildren, createContext, useState } from "react"
+import { PropsWithChildren, useState } from "react"
 
-export const AuthContext = createContext<{
-  permission: string[]
-  resetData: () => void
-  setAuthData: (
-    token: string,
-    permission: string[]
-  ) => void
-  token: string
-}>({
-  permission: [],
-  token: "",
-  resetData() {},
-  setAuthData(token, permission) {
-    console.log(token, permission)
-  }
-})
+// COntexts
+import { AuthContext } from "."
 
-export function AuthProvider(params: PropsWithChildren<{}>): JSX.Element {
+export function AuthProvider(params: PropsWithChildren<Record<string, unknown>>): JSX.Element {
   // Vars
   const [token, setToken] = useState<string>(localStorage.getItem("token") ?? "")
   const [permission, setPermission] = useState<string[]>(localStorage.getItem("access") ? JSON.parse(localStorage.getItem("access")!) : [])

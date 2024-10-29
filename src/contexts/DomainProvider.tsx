@@ -1,18 +1,16 @@
 // React
-import { PropsWithChildren, createContext } from "react"
+import { PropsWithChildren } from "react"
 
 // Components
 import { Loading } from "@/components"
 
-// Types
-import type { DomainType } from "@/types"
+// Contexts
+import { DomainContext } from "."
 
 // Utils
 import { useDomainDetail } from "@/utils"
 
-export const DomainContext = createContext<DomainType | null>(null)
-
-export function DomainProvider(params: PropsWithChildren<{}>): JSX.Element {
+export function DomainProvider(params: PropsWithChildren<Record<string, unknown>>): JSX.Element {
   // Hooks
   const { data, isLoading } = useDomainDetail()
 

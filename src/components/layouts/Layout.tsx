@@ -69,6 +69,8 @@ export function Layout(): JSX.Element {
     if (!token) {
       navigate("/login")
     }
+
+    // eslint-disable-next-line
   }, [token])
 
   return (

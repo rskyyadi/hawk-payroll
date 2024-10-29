@@ -7,10 +7,10 @@ import { useApi } from "@/utils"
 // Types
 import type { SelectOption, SuccessFetch } from "@/types"
 
-export function useCountryList(): {
+export const useCountryList = (): {
   data: SelectOption[],
   isLoading: boolean
-} {
+} => {
   // Hooks
   const api = useApi()
   const [data, setData] = useState<SelectOption[]>([])
@@ -41,6 +41,8 @@ export function useCountryList(): {
       setData([])
       setLoading(true)
     }
+
+    // eslint-disable-next-line
   }, [])
 
   return { data, isLoading }

@@ -26,7 +26,7 @@ export const DateInput = forwardRef((props: Type, ref) => {
 
       <ReactDatePicker
         {...props}
-        // @ts-ignore
+        // @ts-expect-error ref-error
         ref={ref}
         dateFormat={props.dateFormat ?? "dd/MM/yyyy"}
         placeholder={props.disabled ? "-" : props.placeholderText}

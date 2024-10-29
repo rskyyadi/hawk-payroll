@@ -20,6 +20,8 @@ export function HomeLayout(): JSX.Element {
     if (!token) {
       navigate("/login", { replace: true })
     }
+
+    // eslint-disable-next-line
   }, [token])
 
   return (

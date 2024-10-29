@@ -49,6 +49,8 @@ export function useDomainDetail(): {
       setData(null)
       setLoading(false)
     }
+
+    // eslint-disable-next-line
   }, [])
 
   return { data, isLoading }
