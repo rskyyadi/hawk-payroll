@@ -20,6 +20,9 @@ export function ProductDetail(): JSX.Element {
   // Hooks
   const { data, index, onDelete } = useContext(DetailContext)
   const { isActive, toggle } = useToggle(false)
+  
+  // Vars
+  const total = getTotal(data.selling_price_retail, data.qty, data.discount_value, data.tax_rate)
 
   if (isActive) {
     return <FormSection toggle={toggle} />
@@ -31,14 +34,11 @@ export function ProductDetail(): JSX.Element {
       <td>{data.product_barcode}</td>
       <td>{data.product_name}</td>
       <td className="text-right">{convertNumber(data.qty).intoNormalAmount}</td>
-      <td />
+      <td>{data.unit_sell_measure_name}</td>
       <td className="text-right">{convertNumber(data.selling_price_retail).intoCurrency}</td>
-      <td className="text-right">0%</td>
-      <td />
-
-      <td className="text-right">
-        {convertNumber(getTotal(data.selling_price_retail, data.qty)).intoCurrency}
-      </td>
+      <td className="text-right">{convertNumber(data.discount_value).intoNormalAmount}%</td>
+      <td>{data.tax_name} ({convertNumber(data.tax_rate).intoNormalAmount}%)</td>
+      <td className="text-right">{convertNumber(total).intoCurrency}</td>
 
       <td>
         <section className="flex justify-center">
@@ -53,6 +53,9 @@ export function ProductDetail(): JSX.Element {
 function FormSection(params: { toggle: () => void }): JSX.Element {
   // Hooks
   const { data, index, onUpdate } = useContext(DetailContext)
+
+  // Vars
+  const total = getTotal(data.selling_price_retail, data.qty, data.discount_value, data.tax_rate)
 
   // Form
   const defaultValues: FormType = {
@@ -90,14 +93,11 @@ function FormSection(params: { toggle: () => void }): JSX.Element {
             />
           </td>
 
-          <td />
+          <td>{data.unit_sell_measure_name}</td>
           <td className="text-right">{convertNumber(data.selling_price_retail).intoCurrency}</td>
-          <td className="text-right">0%</td>
-          <td />
-
-          <td className="text-right">
-            {convertNumber(getTotal(data.selling_price_retail, data.qty)).intoCurrency}
-          </td>
+          <td className="text-right">{convertNumber(data.discount_value).intoNormalAmount}%</td>
+          <td>{data.tax_name} ({convertNumber(data.tax_rate).intoNormalAmount}%)</td>
+          <td className="text-right">{convertNumber(total).intoCurrency}</td>
 
           <td>
             <section className="flex justify-center">
