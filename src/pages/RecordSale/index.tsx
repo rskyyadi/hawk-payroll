@@ -26,7 +26,7 @@ import type { CustomerType, ListType, ProductDetailType } from "./types"
 
 // Utils
 import { convertNumber, useApi, useHandleAuth } from "@/utils"
-import { type FormType, getAddress, useCodeInvoice, validationSchema } from "./utils"
+import { type FormType, getAddress, useCodeInvoice, validationSchema, resetAlert } from "./utils"
 
 export default function RecordSale(): JSX.Element {
   // Vars
@@ -80,7 +80,7 @@ export default function RecordSale(): JSX.Element {
   const defaultValues: FormType = {
     detail: []
   }
-  const { control } = useForm<FormType>({
+  const { control, reset } = useForm<FormType>({
     defaultValues
   })
   const { fields, append, remove, update } = useFieldArray({
@@ -253,6 +253,12 @@ export default function RecordSale(): JSX.Element {
               <ButtonSection
                 icon={TbEdit}
                 label="New Document"
+                onClick={() => {
+                  resetAlert().then(() => {
+                    setCustomer(null)
+                    reset()
+                  })
+                }}
               />
 
               <Payment price={sum.price} />
