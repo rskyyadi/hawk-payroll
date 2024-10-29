@@ -8,16 +8,24 @@ import { Logo } from "./assets"
 import { HomeLayout, Layout } from "./components"
 
 // Contexts
-import { AuthContext, AuthProvider } from "./contexts"
+import { AuthContext, AuthProvider, DomainProvider } from "./contexts"
 
 // Pages
 import Login from "./pages/Login"
 import RecordSale from "./pages/RecordSale"
+import RecordTask from "./pages/RecordTask"
+import RecordTaskEdit from "./pages/RecordTask/Edit"
+import RecordTaskCreate from "./pages/RecordTask/Create"
 
 // Third-Party Libraries
-import toast, { Toaster } from "react-hot-toast"
-import { Outlet, RouterProvider, createBrowserRouter, useNavigate } from "react-router-dom"
 import { jwtDecode } from "jwt-decode"
+import toast, { Toaster } from "react-hot-toast"
+import {
+  Outlet,
+  RouterProvider,
+  createBrowserRouter,
+  useNavigate
+} from "react-router-dom"
 
 // Utils
 import { getBasenamePath } from "./utils"
@@ -27,106 +35,124 @@ export default function App(): JSX.Element {
   const { basename } = getBasenamePath()
 
   // Vars
-  const router = createBrowserRouter([
-    {
-      path: "/",
-      element: <DomainChecker />,
-      children: [
-        {
-          path: "/",
-          element: <Layout />,
-          children: [
-            {
-              path: "/",
-              element: <HomeLayout />,
-              children: [
-                {
-                  path: "/",
-                  element: <div>Home</div>
-                },
-                {
-                  path: "/transaction",
-                  children: [
-                    {
-                      path: "record-task",
-                      element: <div>Record Task</div>
-                    },
-                    {
-                      path: "record-expense",
-                      element: <div>Record Expense</div>
-                    },
-                    {
-                      path: "checkin-checkout",
-                      element: <div>Checkin Checkout</div>
-                    }
-                  ]
-                },
-                {
-                  path: "/register",
-                  children: [
-                    {
-                      path: "sale",
-                      element: <div>Sale</div>
-                    },
-                    {
-                      path: "finance",
-                      element: <div>Finance</div>
-                    },
-                    {
-                      path: "product",
-                      element: <div>Product</div>
-                    },
-                    {
-                      path: "staff",
-                      element: <div>Staff</div>
-                    },
-                    {
-                      path: "customer",
-                      element: <div>Customer</div>
-                    },
-                    {
-                      path: "vendor",
-                      element: <div>Vendor</div>
-                    }
-                  ]
-                },
-                {
-                  path: "/administrator",
-                  children: [
-                    {
-                      path: "find-information",
-                      element: <div>Find Information</div>
-                    },
-                    {
-                      path: "report",
-                      element: <div>Report</div>
-                    },
-                    {
-                      path: "setup",
-                      element: <div>Setup</div>
-                    }
-                  ]
-                },
-              ]
-            },
-            {
-              path: "/login",
-              element: <Login />
-            }
-          ]
-        },
-        {
-          path: "/transaction/record-sale",
-          element: <RecordSale />
-        },
-      ]
-    }
-  ], { basename })
+  const router = createBrowserRouter(
+    [
+      {
+        path: "/",
+        element: <DomainChecker />,
+        children: [
+          {
+            path: "/",
+            element: <Layout />,
+            children: [
+              {
+                path: "/",
+                element: <HomeLayout />,
+                children: [
+                  {
+                    path: "/",
+                    element: <RecordTask />
+                  },
+                  {
+                    path: "/transaction",
+                    children: [
+                      {
+                        path: "record-task",
+                        children: [
+                          {
+                            path: "",
+                            element: <RecordTask />,
+                          },
+                          {
+                            path: "create",
+                            element: <RecordTaskCreate />
+                          },
+                          {
+                            path: "edit/:task_id",
+                            element: <RecordTaskEdit />
+                          },
+                        ]
+                      },
+                      {
+                        path: "record-expense",
+                        element: <div>Record Expense</div>
+                      },
+                      {
+                        path: "checkin-checkout",
+                        element: <div>Checkin Checkout</div>
+                      }
+                    ]
+                  },
+                  {
+                    path: "/register",
+                    children: [
+                      {
+                        path: "sale",
+                        element: <div>Sale</div>
+                      },
+                      {
+                        path: "finance",
+                        element: <div>Finance</div>
+                      },
+                      {
+                        path: "product",
+                        element: <div>Product</div>
+                      },
+                      {
+                        path: "staff",
+                        element: <div>Staff</div>
+                      },
+                      {
+                        path: "customer",
+                        element: <div>Customer</div>
+                      },
+                      {
+                        path: "vendor",
+                        element: <div>Vendor</div>
+                      }
+                    ]
+                  },
+                  {
+                    path: "/administrator",
+                    children: [
+                      {
+                        path: "find-information",
+                        element: <div>Find Information</div>
+                      },
+                      {
+                        path: "report",
+                        element: <div>Report</div>
+                      },
+                      {
+                        path: "setup",
+                        element: <div>Setup</div>
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                path: "/login",
+                element: <Login />
+              }
+            ]
+          },
+          {
+            path: "/transaction/record-sale",
+            element: <RecordSale />
+          }
+        ]
+      }
+    ],
+    { basename }
+  )
 
   return (
     <AuthProvider>
-      <RouterProvider router={router} />
-      <Toaster />
+      <DomainProvider>
+        <RouterProvider router={router} />
+        <Toaster />
+      </DomainProvider>
     </AuthProvider>
   )
 }

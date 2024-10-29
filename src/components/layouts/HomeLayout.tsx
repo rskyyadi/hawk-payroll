@@ -1,11 +1,27 @@
+// React
+import { useContext, useEffect } from "react"
+
 // Configs
 import { menu } from "@/configs"
 
+// Contexts
+import { AuthContext } from "@/contexts"
+
 // Third-Party Libraries
-import { Outlet } from "react-router"
 import { Link } from "react-router-dom"
+import { Outlet, useNavigate } from "react-router"
 
 export function HomeLayout(): JSX.Element {
+  // Hooks
+  const navigate = useNavigate()
+  const { token } = useContext(AuthContext)
+
+  useEffect(() => {
+    if (!token) {
+      navigate("/login", { replace: true })
+    }
+  }, [token])
+
   return (
     <div className="drawer lg:drawer-open h-full">
       <input id="my-drawer-2" type="checkbox" className="drawer-toggle" />
