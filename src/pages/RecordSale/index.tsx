@@ -26,7 +26,7 @@ import type { CustomerType, ListType, ProductDetailType } from "./types"
 
 // Utils
 import { convertNumber, useApi, useHandleAuth } from "@/utils"
-import { type FormType, getAddress, useCodeInvoice, validationSchema, resetAlert } from "./utils"
+import { type FormType, getAddress, useCodeInvoice, validationSchema, sumOrder, resetAlert } from "./utils"
 
 export default function RecordSale(): JSX.Element {
   // Vars
@@ -88,19 +88,33 @@ export default function RecordSale(): JSX.Element {
     name: "detail"
   })
 
-  // Functions
-  const sum = fields.reduce((acc, item): {
-    price: number
-    qty: number
-  } => {
-    return {
-      qty: acc.qty + item.qty,
-      price: acc.price + (item.qty * item.selling_price_retail)
-    }
-  }, {
-    price: 0,
-    qty: 0
-  })
+  // Vars
+  const sum = sumOrder(fields)
+  const accList: {
+    label: string
+    amount: number
+  }[] = [
+    {
+      amount: sum.price,
+      label: "Total Amount"
+    },
+    {
+      amount: sum.discount,
+      label: "Disc Amount"
+    },
+    {
+      amount: sum.tax,
+      label: "Tax"
+    },
+    {
+      amount: sum.total,
+      label: "Payment"
+    },
+    {
+      amount: 0,
+      label: "Balance"
+    },
+  ]
 
   return (
     <section className="min-h-svh flex flex-col">
@@ -153,10 +167,10 @@ export default function RecordSale(): JSX.Element {
               />
             </section>
 
-            <section className="text-white">
+            <div className="min-w-[100px] text-white">
               <div className="font-bold text-xl">Total</div>
-              <div className="text-2xl">2,130,000,-</div>
-            </section>
+              <div className="text-2xl">{convertNumber(sum.total).intoCurrency}</div>
+            </div>
           </div>
 
           <section className="grow border">
@@ -223,25 +237,15 @@ export default function RecordSale(): JSX.Element {
               </table>
             </section>
 
-            <section className="flex flex-col justify-center text-center">
-              <div className="text-xl">Total Amount</div>
-              <div className="text-xl font-bold text-error">{convertNumber(sum.price).intoCurrency}</div>
-            </section>
-
-            <section className="flex flex-col justify-center text-center">
-              <div className="text-xl">Disc Amount</div>
-              <div className="text-xl font-bold text-error">0</div>
-            </section>
-
-            <section className="flex flex-col justify-center text-center">
-              <div className="text-xl">Payment</div>
-              <div className="text-xl font-bold text-error">0</div>
-            </section>
-
-            <section className="flex flex-col justify-center text-center">
-              <div className="text-xl">Balance</div>
-              <div className="text-xl font-bold">0</div>
-            </section>
+            {accList.map((item, key) => (
+              <section
+                key={key}
+                className="min-w-[100px] flex flex-col justify-center text-center"
+              >
+                <div className="text-xl">{item.label}</div>
+                <div className="text-xl font-bold text-error">{convertNumber(item.amount).intoCurrency}</div>
+              </section>
+            ))}
           </section>
         </div>
 
