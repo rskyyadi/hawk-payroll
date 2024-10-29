@@ -8,7 +8,6 @@ export function resetAlert(): Promise<void> {
       title: "Are you sure want to continue?",
       text: "This transaction will be removed",
       showCancelButton: true,
-      confirmButtonText: "Save",
       customClass: {
         confirmButton: "btn btn-primary",
         cancelButton: "btn btn-error"
