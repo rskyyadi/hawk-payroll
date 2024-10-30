@@ -51,10 +51,17 @@ export default function Login(): JSX.Element {
           loading: "Loading...",
           success: (res) => {
             const token: string = res.data.access_token
-            const decode: { subdomain: string } = jwtDecode(token)
+            const decode: {
+              subdomain: string
+              location_id: number | null
+            } = jwtDecode(token)
 
             if (decode.subdomain !== companyName) {
               throw toast.error("Subdomain does not match")
+            }
+            
+            if (!decode.location_id) {
+              throw toast.error("No location selected")
             }
 
             return res?.data?.message
@@ -63,9 +70,12 @@ export default function Login(): JSX.Element {
         }
       ).then((res) => {
         const token: string = res.data.access_token
-        const decode: { subdomain: string } = jwtDecode(token)
+        const decode: {
+          subdomain: string
+          location_id: number | null
+        } = jwtDecode(token)
 
-        if (decode.subdomain !== companyName) {
+        if (decode.subdomain !== companyName || !decode.location_id) {
           return Promise.reject()
         }
 
