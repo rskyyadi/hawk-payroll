@@ -104,7 +104,7 @@ export default function RecordSale(): JSX.Element {
       label: "Tax"
     },
     {
-      amount: sum.total,
+      amount: 0,
       label: "Payment"
     },
     {
