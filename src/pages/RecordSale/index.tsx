@@ -2,7 +2,7 @@
 import { Fragment, useState } from "react"
 
 // Components
-import { Button, ErrorText, Modal, RightLayout, RowList } from "@/components"
+import { Button, ErrorText, Modal, RightLayout, RowList, Select } from "@/components"
 import { ButtonSection, NewCustomer, Payment, ProductDetail, ProductForm } from "./components"
 
 // Contexts
@@ -14,7 +14,7 @@ import { ErrorMessage } from "@hookform/error-message"
 import { yupResolver } from "@hookform/resolvers/yup"
 
 // Icons
-import { TbBook2, TbCalendarMonth, TbEdit, TbInfoCircle, TbLogout, TbMail, TbPrinter, TbSearch, TbSettings, TbTrash } from "react-icons/tb"
+import { TbBook2, TbCalendarMonth, TbEdit, TbInfoCircle, TbLogout, TbMail, TbPlus, TbPrinter, TbSearch, TbSettings, TbTrash } from "react-icons/tb"
 
 // Third-Party Libraries
 import toast from "react-hot-toast"
@@ -225,24 +225,42 @@ export default function RecordSale(): JSX.Element {
               <table>
                 <tbody className="text-sm">
                   <tr>
-                    <td className="text-right">Item Count:</td>
-                    <td>{convertNumber(sum.qty).intoNormalAmount}</td>
+                    <td className="text-right">Sales Person 1:</td>
+                    <td className="px-2">Test</td>
                   </tr>
                   <tr>
-                    <td className="text-right">Cash:</td>
-                    <td></td>
+                    <td className="text-right">Sales Person 2:</td>
+                    <td className="px-2">Test</td>
                   </tr>
                   <tr>
-                    <td className="text-right">Card:</td>
-                    <td></td>
+                    <td className="text-right">Guide:</td>
+                    <td className="px-2">
+                      <section className="join items-center gap-3">
+                        <Select
+                          controlClass="!py-0 h-[20px]"
+                          placeholder="Select Guide"
+                        />
+
+                        <Button className="primary btn-sm">
+                          <TbPlus />
+                        </Button>
+                      </section>
+                    </td>
                   </tr>
                   <tr>
-                    <td className="text-right">Check:</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td className="text-right">Custom:</td>
-                    <td></td>
+                    <td className="text-right">Driver:</td>
+                    <td className="px-2">
+                    <section className="join items-center gap-3">
+                        <Select
+                          controlClass="!py-0 h-[20px]"
+                          placeholder="Select Driver"
+                        />
+
+                        <Button className="primary btn-sm">
+                          <TbPlus />
+                        </Button>
+                      </section>
+                    </td>
                   </tr>
                 </tbody>
               </table>
