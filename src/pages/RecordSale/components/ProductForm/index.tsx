@@ -1,3 +1,9 @@
+// React
+import { useContext } from "react"
+
+// Contexts
+import { PaymentContext } from "../../contexts"
+
 // Form
 import { Controller, useForm } from "react-hook-form"
 import { yupResolver } from "@hookform/resolvers/yup"
@@ -15,7 +21,7 @@ import type { ProductDetailType, Type } from "../../types"
 
 // Utils
 import { useApi } from "@/utils"
-import { type FormType, validationSchema } from "./utils"
+import { type FormType, validationSchema, getPriceByLevel } from "./utils"
 
 // Types
 interface FetchType extends Type {
@@ -34,6 +40,7 @@ export function ProductForm(params: {
 }): JSX.Element {
   // Hooks
   const api = useApi()
+  const { customer } = useContext(PaymentContext)
 
   // Form
   const defaultValues: FormType = {
@@ -75,13 +82,8 @@ export function ProductForm(params: {
         params.onSuccess({
           ...payload,
           discount_value: payload.discount_value ?? 0,
-          qty: value.qty,
-          selling_distributor_price: payload.selling_distributor_price ?? 0,
-          selling_factory_price: payload.selling_factory_price ?? 0,
-          selling_online_price: payload.selling_online_price ?? 0,
-          selling_price_retail: payload.selling_price_retail ?? 0,
-          selling_special_arrangement_price: payload.selling_special_arrangement_price ?? 0,
-          selling_wholesales_price: payload.selling_wholesales_price ?? 0,
+          price: payload[getPriceByLevel(customer?.price_level_name ?? "")] ?? 0,
+          qty: value.qty
         })
       }).catch(() => {
       }).finally(() => {
