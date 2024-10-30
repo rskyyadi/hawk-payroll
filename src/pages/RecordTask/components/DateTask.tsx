@@ -17,7 +17,7 @@ export const DateTask = () => {
         <DateInput
           className="w-[40%]"
           placeholderText="Date Start"
-          onChange={(date: string) =>
+          onChange={(date) => 
             setValue("date_start", moment(date).format("YYYY-MM-DD"))
           }
           selected={moment(date_start).toDate()}
@@ -29,7 +29,7 @@ export const DateTask = () => {
           placeholderText="Date End"
           minDate={moment(date_start).toDate()}
           selected={moment(date_end).toDate()}
-          onChange={(date: string) =>
+          onChange={(date) =>
             setValue("date_end", moment(date).format("YYYY-MM-DD"))
           }
         />

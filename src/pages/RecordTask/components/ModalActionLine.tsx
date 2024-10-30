@@ -117,7 +117,7 @@ export const ModalActionLine = ({
                 <DateInput
                   className="w-[40%]"
                   placeholderText="Date Start"
-                  onChange={(date: string) =>
+                  onChange={(date) =>
                     methods.setValue(
                       "date_start",
                       moment(date).format("YYYY-MM-DD")
@@ -132,7 +132,7 @@ export const ModalActionLine = ({
                 <DateInput
                   className="w-[40%]"
                   placeholderText="Date End"
-                  onChange={(date: string) =>
+                  onChange={(date) =>
                     methods.setValue(
                       "date_end",
                       moment(date).format("YYYY-MM-DD")
