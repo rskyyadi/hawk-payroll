@@ -19,6 +19,7 @@ import { type FormType, validationSchema } from "./utils"
 
 // Types
 interface FetchType extends Type {
+  discount_value?: number
   selling_distributor_price?: number
   selling_factory_price?: number
   selling_online_price?: number
@@ -73,6 +74,7 @@ export function ProductForm(params: {
         reset()
         params.onSuccess({
           ...payload,
+          discount_value: payload.discount_value ?? 0,
           qty: value.qty,
           selling_distributor_price: payload.selling_distributor_price ?? 0,
           selling_factory_price: payload.selling_factory_price ?? 0,

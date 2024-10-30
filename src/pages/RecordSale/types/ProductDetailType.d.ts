@@ -1,5 +1,4 @@
 export interface Type {
-  discount_value: number
   product_barcode: string
   product_id: number
   product_name: string
@@ -9,6 +8,7 @@ export interface Type {
   unit_sell_measure_name: string
 }
 export interface ProductDetailType extends Type {
+  discount_value: number
   qty: number
   selling_distributor_price: number
   selling_factory_price: number
