@@ -48,8 +48,7 @@ function FormSection(params: {
     note: values.note
   }
   const { control, handleSubmit } = useForm<PaymentDetailType>({
-    defaultValues,
-    resolver: yupResolver(validationSchema)
+    defaultValues
   })
   const onSubmit = (value: PaymentDetailType) => {
     params.toggle()
