@@ -21,6 +21,7 @@ export const DetailContext = createContext<{
     product_id: 0,
     product_name: "",
     qty: 0,
+    quantity_unit_sell_convention: 0,
     price: 0
   },
   onDelete() {},
