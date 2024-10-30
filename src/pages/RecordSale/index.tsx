@@ -196,16 +196,24 @@ export default function RecordSale(): JSX.Element {
               <tbody>
                 {fields.map((item, key) => (
                   <Fragment key={`${item.id}`}>
-                    <DetailContext.Provider
+                    <PaymentContext.Provider
                       value={{
-                        data: item,
-                        index: key + 1,
-                        onDelete: () => remove(key),
-                        onUpdate: (value) => update(key, value)
+                        customer,
+                        code: code?.next_code ?? "",
+                        onSuccess: resetTransaction
                       }}
                     >
-                      <ProductDetail />
-                    </DetailContext.Provider>
+                      <DetailContext.Provider
+                        value={{
+                          data: item,
+                          index: key + 1,
+                          onDelete: () => remove(key),
+                          onUpdate: (value) => update(key, value)
+                        }}
+                      >
+                        <ProductDetail />
+                      </DetailContext.Provider>
+                    </PaymentContext.Provider>
                   </Fragment>
                 ))}
               </tbody>

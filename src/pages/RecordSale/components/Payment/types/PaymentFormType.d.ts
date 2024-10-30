@@ -9,4 +9,5 @@ interface Type extends PaymentDetailType {
 
 export interface PaymentFormType {
   card: Type[]
+  totalPaid: number
 }

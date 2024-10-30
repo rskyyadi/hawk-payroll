@@ -15,7 +15,7 @@ import { Context } from "./Context"
 import { Controller, FormProvider, useFieldArray, useForm, useFormContext, useWatch } from "react-hook-form"
 
 // Icons
-import { TbWallet } from "react-icons/tb"
+import { TbDownload, TbWallet } from "react-icons/tb"
 
 // Third-Party Libraries
 import moment from "moment"
@@ -24,13 +24,13 @@ import { NumericFormat } from "react-number-format"
 
 // Types
 import type { ErrorFetch, SuccessFetch } from "@/types"
-import type { FormType } from "../../types"
+import type { FormType, ProductDetailType } from "../../types"
 import type { PaymentFormType } from "./types"
 
 // Utils
 import { convertNumber, useApi, useHandleAuth, useToggle } from "@/utils"
 import { getTotal, sumOrder } from "../../utils"
-import { sumAmount } from "./utils"
+import { insufficient, sumAmount } from "./utils"
 
 export function Payment(): JSX.Element {
   // Hooks
@@ -68,17 +68,12 @@ export function Payment(): JSX.Element {
 }
 
 function FormSection(params: { toggle: () => void }): JSX.Element {
-  // Hooks
-  const api = useApi()
-  const context = useContext(PaymentContext)
-  const { userTokenData } = useHandleAuth()
-  const userToken = userTokenData()
-
   // Form
   const { getValues } = useFormContext<FormType>()
   const detail = getValues("detail")
   const sum = sumOrder(detail)
   const defaultValues: PaymentFormType = {
+    totalPaid: 0,
     card: [
       {
         amount: 0,
@@ -145,68 +140,6 @@ function FormSection(params: { toggle: () => void }): JSX.Element {
   const methods = useForm<PaymentFormType>({
     defaultValues
   })
-  const onSubmit = (value: PaymentFormType): Promise<void> => {
-    // Vars
-    const today: string = moment().format("YYYY-MM-DD")
-    const sumDetail = detail.reduce((acc, item) => acc + getTotal(item.selling_price_retail, item.qty, item.discount_value, item.tax_rate), 0)
-    const sumCard = value.card.reduce((acc, item) => acc + item.amount, 0)
-
-    return new Promise<void>((resolve) => {
-      if (sumDetail > sumCard) {
-        return toast.error("Payment Amount is Insufficient")
-      }
-
-      toast.promise(
-        api.post(
-          "/invoice/shop",
-          {
-            invoice: {
-              sales_order_id: 0,
-              trx_code: context.code,
-              customer_id: context.customer?.customer_id,
-              promise_date: today,
-              location_id: userToken!.location_id,
-              address: context.customer?.address,
-              memo: "pos transaction",
-              transaction_date: today,
-              referensi: context.code,
-              delivery_no: 1,
-              freight: 0,
-              invoice_detail: detail.map(item => {
-                return {
-                  quantity_invoice: item.qty,
-                  product_id: item.product_id,
-                  price_invoice: item.selling_price_retail,
-                  discount: item.discount_value,
-                  total: getTotal(item.selling_price_retail, item.qty, item.discount_value, item.tax_rate),
-                  tax_id: item.tax_id
-                }
-              })
-            },
-            payment: {
-              coa_id: 0,
-              deposit_amount: 0,
-              payment_amount: sum.total
-            },
-            paymentcard: {
-              card: value.card
-            }
-          }
-        ),
-        {
-          loading: "Loading...",
-          error: (err: ErrorFetch<{ message: string }>) => err.response.data.message,
-          success: (res: SuccessFetch<{ message: string }>) => res.data.message
-        }
-      ).then(() => {
-        params.toggle()
-        context.onSuccess()
-      }).catch(() => {
-      }).finally(() => {
-        resolve()
-      })
-    })
-  }
   const { fields, update } = useFieldArray({
     control: methods.control,
     name: "card"
@@ -256,7 +189,13 @@ function FormSection(params: { toggle: () => void }): JSX.Element {
                                     className="input input-sm text-black join-item"
                                     value={field.value}
                                     getInputRef={field.ref}
-                                    onValueChange={res => field.onChange(res.floatValue ?? 0)}
+                                    onValueChange={res => {
+                                      if (methods.getValues("totalPaid")) {
+                                        methods.setValue("totalPaid", 0)
+                                      }
+
+                                      field.onChange(res.floatValue ?? 0)
+                                    }}
                                   />
                                 )}
                               />
@@ -289,7 +228,8 @@ function FormSection(params: { toggle: () => void }): JSX.Element {
                 </div>
 
                 <div className="p-3 col-span-3 flex flex-col gap-5">
-                  <BalanceExchange amount={sum.total} />
+                  <Balance amount={sum.total} />
+                  <Exchange amount={sum.total} />
 
                   <section className="flex justify-end gap-3">
                     <Button
@@ -300,13 +240,10 @@ function FormSection(params: { toggle: () => void }): JSX.Element {
                       Cancel
                     </Button>
 
-                    <Button
-                      type="button"
-                      color="primary"
-                      onClick={methods.handleSubmit(onSubmit)}
-                    >
-                      Save
-                    </Button>
+                    <Save
+                      detail={getValues("detail")}
+                      toggle={params.toggle}
+                    />
                   </section>
                 </div>
               </section>
@@ -318,14 +255,18 @@ function FormSection(params: { toggle: () => void }): JSX.Element {
   )
 }
 
-function BalanceExchange(params: {
+function Balance(params: {
   amount: number
 }): JSX.Element {
   // Form
-  const { control } = useFormContext<PaymentFormType>()
+  const { control, setValue } = useFormContext<PaymentFormType>()
   const card = useWatch({
     control,
     name: "card"
+  })
+  const totalPaid = useWatch({
+    control,
+    name: "totalPaid"
   })
 
   // Vars
@@ -334,11 +275,39 @@ function BalanceExchange(params: {
   return (
     <Fragment>
       <div className="text-primary text-5xl font-bold">BALANCE</div>
-      <div className="text-white text-5xl font-bold">{convertNumber(0).intoCurrency}</div>
-      <div className="text-primary text-5xl font-bold">EXCHANGE</div>
-      <div className="text-white text-5xl font-bold">{convertNumber(amount - params.amount).intoCurrency}</div>
+      <div className="text-white text-5xl font-bold">{totalPaid ? 0 : convertNumber(params.amount - amount).intoCurrency}</div>
+
+      <section className="flex items-center gap-5">
+        <div className="text-primary text-5xl font-bold">EXCHANGE</div>
+
+        <Button
+          color="success"
+          onClick={() => {
+            if (amount < params.amount) {
+              return insufficient()
+            }
+
+            setValue("totalPaid", amount)
+          }}
+        >
+          <TbDownload size={24} />
+        </Button>
+      </section>
     </Fragment>
   )
+}
+
+function Exchange(params: {
+  amount: number
+}): JSX.Element {
+  // Form
+  const { control } = useFormContext<PaymentFormType>()
+  const totalPaid = useWatch({
+    control,
+    name: "totalPaid"
+  })
+
+  return <div className="text-white text-5xl font-bold">{totalPaid ? convertNumber(totalPaid - params.amount).intoCurrency : 0}</div>
 }
 
 function Paid(): JSX.Element {
@@ -353,4 +322,97 @@ function Paid(): JSX.Element {
   const amount = sumAmount(card)
 
   return <td className="text-right">{convertNumber(amount).intoCurrency}</td>
+}
+
+function Save(params: {
+  detail: ProductDetailType[]
+  toggle: () => void
+}): JSX.Element {
+  // Hooks
+  const api = useApi()
+  const context = useContext(PaymentContext)
+  const { userTokenData } = useHandleAuth()
+  const userToken = userTokenData()
+
+  // Form
+  const sum = sumOrder(params.detail)
+  const { control, handleSubmit } = useFormContext<PaymentFormType>()
+  const totalPaid = useWatch({
+    control,
+    name: "totalPaid"
+  })
+  const onSubmit = (value: PaymentFormType): Promise<void> => {
+    // Vars
+    const today: string = moment().format("YYYY-MM-DD")
+    const sumDetail = params.detail.reduce((acc, item) => acc + getTotal(item.price, item.qty, item.discount_value, item.tax_rate), 0)
+    const sumCard = value.card.reduce((acc, item) => acc + item.amount, 0)
+
+    return new Promise<void>((resolve) => {
+      if (sumDetail > sumCard) {
+        return insufficient()
+      }
+
+      toast.promise(
+        api.post(
+          "/invoice/shop",
+          {
+            invoice: {
+              sales_order_id: 0,
+              trx_code: context.code,
+              customer_id: context.customer?.customer_id,
+              promise_date: today,
+              location_id: userToken!.location_id,
+              address: context.customer?.address,
+              memo: "pos transaction",
+              transaction_date: today,
+              referensi: context.code,
+              delivery_no: 1,
+              freight: 0,
+              invoice_detail: params.detail.map(item => {
+                return {
+                  quantity_invoice: item.qty,
+                  product_id: item.product_id,
+                  price_invoice: item.price,
+                  discount: item.discount_value,
+                  total: getTotal(item.price, item.qty, item.discount_value, item.tax_rate),
+                  tax_id: item.tax_id
+                }
+              })
+            },
+            payment: {
+              coa_id: 0,
+              deposit_amount: 0,
+              payment_amount: sum.total
+            },
+            paymentcard: {
+              card: value.card
+            }
+          }
+        ),
+        {
+          loading: "Loading...",
+          error: (err: ErrorFetch<{ message: string }>) => err.response.data.message,
+          success: (res: SuccessFetch<{ message: string }>) => res.data.message
+        }
+      ).then(() => {
+        params.toggle()
+        context.onSuccess()
+      }).catch(() => {
+      }).finally(() => {
+        resolve()
+      })
+    })
+  }
+
+  return (
+    <Button
+      type="button"
+      color="primary"
+      className="disabled:!bg-gray-300"
+      onClick={handleSubmit(onSubmit)}
+      disabled={!totalPaid}
+    >
+      Save
+    </Button>
+  )
 }
