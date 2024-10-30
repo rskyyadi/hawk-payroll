@@ -1,28 +1,35 @@
-export const menu: {
+type menuType = {
   group: string
   list: {
     label: string
     link: string
+    permission: string
   }[]
-}[] = [
+}
+
+export const menu: menuType[] = [
   {
     group: "TRANSACTION",
     list: [
       {
         label: "Record Task",
-        link: "/transaction/record-task"
+        link: "/transaction/record-task",
+        permission: "01"
       },
       {
         label: "Record Sale",
-        link: "/transaction/record-sale"
+        link: "/transaction/record-sale",
+        permission: "02"
       },
       {
         label: "Record Expense",
-        link: "/transaction/record-expense"
+        link: "/transaction/record-expense",
+        permission: "03"
       },
       {
         label: "Checkin - Checkout",
-        link: "/transaction/checkin-checkout"
+        link: "/transaction/checkin-checkout",
+        permission: "04"
       }
     ]
   },
@@ -31,27 +38,33 @@ export const menu: {
     list: [
       {
         label: "Sale",
-        link: "/register/sale"
+        link: "/register/sale",
+        permission: "05"
       },
       {
         label: "Finance",
-        link: "/register/finance"
+        link: "/register/finance",
+        permission: "06"
       },
       {
         label: "Product",
-        link: "/register/product"
+        link: "/register/product",
+        permission: "07"
       },
       {
         label: "Staff",
-        link: "/register/staff"
+        link: "/register/staff",
+        permission: "08"
       },
       {
         label: "Customer",
-        link: "/register/customer"
+        link: "/register/customer",
+        permission: "09"
       },
       {
         label: "Vendor",
-        link: "/register/vendor"
+        link: "/register/vendor",
+        permission: "10"
       }
     ]
   },
@@ -60,15 +73,18 @@ export const menu: {
     list: [
       {
         label: "Find Information",
-        link: "/administrator/find-information"
+        link: "/administrator/find-information",
+        permission: "11"
       },
       {
         label: "Report",
-        link: "/administrator/report"
+        link: "/administrator/report",
+        permission: "12"
       },
       {
         label: "Setup",
-        link: "/administrator/setup"
+        link: "/administrator/setup",
+        permission: "13"
       }
     ]
   }

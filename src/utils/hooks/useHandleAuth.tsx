@@ -1,36 +1,20 @@
-// React
 import { useContext } from "react"
-
-// Contexts
 import { AuthContext } from "@/contexts"
-
-// Third-Party Libraries
 import { jwtDecode } from "jwt-decode"
 import { useNavigate } from "react-router-dom"
-
-// Types
 import type { SuccessFetch, TokenData } from "../../types"
 
+type loginResponse = { access_token: string; refresh_token: string; shop_access: string[] }
 export function useHandleAuth() {
-  // Vars
   const { setAuthData, resetData } = useContext(AuthContext)
   const navigate = useNavigate()
 
-  const login = (
-    res: SuccessFetch<{
-      access_token: string
-      refresh_token: string
-      scopes: string[]
-    }>
-  ) => {
-    // Vars
+  const login = (res: SuccessFetch<loginResponse>) => {
     const token: string = res.data.access_token
     const decode: { is_subscribed: boolean } = jwtDecode(token)
-    const finalScopes: string[] = res.data.scopes
+    const finalScopes: string[] = res.data.shop_access
 
-    if (decode.is_subscribed) {
-      finalScopes.push("SUBSCRIBED")
-    }
+    if (decode.is_subscribed) { finalScopes.push("SUBSCRIBED") }
 
     localStorage.setItem("token", res.data.access_token)
     localStorage.setItem("ref", res.data.refresh_token)
