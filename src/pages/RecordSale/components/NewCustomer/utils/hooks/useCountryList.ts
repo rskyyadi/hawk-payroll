@@ -41,6 +41,8 @@ export function useCountryList(): {
       setData([])
       setLoading(true)
     }
+
+    // eslint-disable-next-line
   }, [])
 
   return { data, isLoading }

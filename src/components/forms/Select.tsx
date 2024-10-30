@@ -1,5 +1,5 @@
 // React
-import { FocusEventHandler, ReactNode, Ref, forwardRef } from "react"
+import { FocusEventHandler, ReactNode, forwardRef } from "react"
 
 // React-Select
 import AsyncSelect from "react-select/async"
@@ -54,7 +54,6 @@ export const Select = forwardRef(
         }>
       >
       placeholder?: ReactNode
-      ref?: Ref<any>
       showPlaceholder?: boolean
       value?: PropsValue<{
         value: string
@@ -85,7 +84,7 @@ export const Select = forwardRef(
 
     const loadOptions = (
       inputValue: string,
-      callback: (options: any) => void
+      callback: (options: (GroupBase<{ value: string; label: string; }> | { value: string; label: string; })[]) => void
     ) => {
       setTimeout(() => {
         callback(filterColors(inputValue))
@@ -108,7 +107,7 @@ export const Select = forwardRef(
 
         <AsyncSelect
           {...props}
-          // @ts-ignore
+          // @ts-expect-error ref-error
           ref={ref}
           cacheOptions
           className={props.className}

@@ -70,9 +70,9 @@ export const ModalActionLine = ({
   const onSubmit = async (value: TaskActionType) => {
     const generatePromise = value?.task_action_id
       ? api.put(
-          `/task_action/${value.task_action_id}`,
-          submitTaskActionMap(value)
-        )
+        `/task_action/${value.task_action_id}`,
+        submitTaskActionMap(value)
+      )
       : api.post("/task_action", submitTaskActionMap(value))
 
     await toast
@@ -82,7 +82,7 @@ export const ModalActionLine = ({
         error: (err) =>
           err.response.data.detail?.message ?? err.response.data.message
       })
-      .then(() => {})
+      .then(() => { })
       .catch((err) => {
         throw new Error(err)
       })

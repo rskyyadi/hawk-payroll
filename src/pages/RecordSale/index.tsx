@@ -150,7 +150,7 @@ export default function RecordSale(): JSX.Element {
               </section>
 
               <ProductForm
-                isDisabled={!Boolean(customer)}
+                isDisabled={!customer}
                 onSuccess={(value) => {
                   // Vars
                   const findIndex = fields.findIndex(item => item.product_id === value.product_id)

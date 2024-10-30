@@ -82,6 +82,8 @@ export default function Login(): JSX.Element {
     if (token) {
       navigate("/", { replace: true })
     }
+
+    // eslint-disable-next-line
   }, [token])
 
   return (

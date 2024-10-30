@@ -10,7 +10,7 @@ import { TbCheck, TbMessage, TbPencil, TbPlus, TbTrash, TbX } from "react-icons/
 // Vars
 const className = "px-2 tooltip"
 
-export function ActionButton(params: PropsWithChildren<{}>) {
+export function ActionButton(params: PropsWithChildren<Record<string, unknown>>) {
   return <Fragment>{params.children}</Fragment>
 }
 
