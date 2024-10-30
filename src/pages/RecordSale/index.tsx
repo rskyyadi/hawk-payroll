@@ -226,22 +226,56 @@ export default function RecordSale(): JSX.Element {
                 <tbody className="text-sm">
                   <tr>
                     <td className="text-right">Sales Person 1:</td>
-                    <td className="px-2">Test</td>
+                    <td className="px-2">
+                      <section className="join items-center gap-3">
+                        <Select
+                          className="w-[160px]"
+                          controlClass="!py-0 h-[20px]"
+                          placeholder="Select Employee"
+                        />
+
+                        <Button
+                          color="primary"
+                          className="btn-sm"
+                        >
+                          <TbPlus />
+                        </Button>
+                      </section>
+                    </td>
                   </tr>
                   <tr>
                     <td className="text-right">Sales Person 2:</td>
-                    <td className="px-2">Test</td>
+                    <td className="px-2">
+                      <section className="join items-center gap-3">
+                        <Select
+                          className="w-[160px]"
+                          controlClass="!py-0 h-[20px]"
+                          placeholder="Select Employee"
+                        />
+
+                        <Button
+                          color="primary"
+                          className="btn-sm"
+                        >
+                          <TbPlus />
+                        </Button>
+                      </section>
+                    </td>
                   </tr>
                   <tr>
                     <td className="text-right">Guide:</td>
                     <td className="px-2">
                       <section className="join items-center gap-3">
                         <Select
+                          className="w-[160px]"
                           controlClass="!py-0 h-[20px]"
                           placeholder="Select Guide"
                         />
 
-                        <Button className="primary btn-sm">
+                        <Button
+                          color="primary"
+                          className="btn-sm"
+                        >
                           <TbPlus />
                         </Button>
                       </section>
@@ -250,13 +284,17 @@ export default function RecordSale(): JSX.Element {
                   <tr>
                     <td className="text-right">Driver:</td>
                     <td className="px-2">
-                    <section className="join items-center gap-3">
+                      <section className="join items-center gap-3">
                         <Select
+                          className="w-[160px]"
                           controlClass="!py-0 h-[20px]"
                           placeholder="Select Driver"
                         />
 
-                        <Button className="primary btn-sm">
+                        <Button
+                          color="primary"
+                          className="btn-sm"
+                        >
                           <TbPlus />
                         </Button>
                       </section>
