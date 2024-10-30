@@ -2,6 +2,7 @@ export interface Type {
   product_barcode: string
   product_id: number
   product_name: string
+  quantity_unit_sell_convention: number
   tax_id: number
   tax_name: string
   tax_rate: number

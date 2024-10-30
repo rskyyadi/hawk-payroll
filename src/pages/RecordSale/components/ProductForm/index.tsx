@@ -82,7 +82,7 @@ export function ProductForm(params: {
         params.onSuccess({
           ...payload,
           discount_value: payload.discount_value ?? 0,
-          price: payload[getPriceByLevel(customer?.price_level_name ?? "")] ?? 0,
+          price: (payload[getPriceByLevel(customer?.price_level_name ?? "")] ?? 0) * payload.quantity_unit_sell_convention,
           qty: value.qty
         })
       }).catch(() => {
