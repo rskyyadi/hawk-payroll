@@ -10,14 +10,13 @@ import { Context } from "../Context"
 
 // Form
 import { Controller, useForm, useFormContext } from "react-hook-form"
-import { yupResolver } from "@hookform/resolvers/yup"
 
 // Types
 import type { PaymentFormType } from "../types"
 
 // Utils
 import { useToggle } from "@/utils"
-import { type PaymentDetailType, validationSchema } from "../utils"
+import { type PaymentDetailType } from "../utils"
 
 export function Cash(): JSX.Element {
   // Hooks
