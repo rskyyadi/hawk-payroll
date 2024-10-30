@@ -37,7 +37,7 @@ export function ProductDetail(): JSX.Element {
       <td>{data.unit_sell_measure_name}</td>
       <td className="text-right">{convertNumber(data.selling_price_retail).intoCurrency}</td>
       <td className="text-right">{convertNumber(data.discount_value).intoNormalAmount}%</td>
-      <td>{data.tax_name} ({convertNumber(data.tax_rate).intoNormalAmount}%)</td>
+      <td className="text-right">{convertNumber(data.tax_rate).intoNormalAmount}%</td>
       <td className="text-right">{convertNumber(total).intoCurrency}</td>
 
       <td>
