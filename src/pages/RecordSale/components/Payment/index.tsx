@@ -230,87 +230,86 @@ function FormSection(params: { toggle: () => void }): JSX.Element {
             </DialogTitle>
 
             <FormProvider {...methods}>
-              <form onSubmit={methods.handleSubmit(onSubmit)}>
-                <section className="h-max grid grid-cols-7 divide-x text-white">
-                  <div className="p-3 col-span-4">
-                    <table className="table">
-                      <tbody>
-                        <tr className="text-3xl font-bold border-0">
-                          <td>TOTAL</td>
+              <section className="h-max grid grid-cols-7 divide-x text-white">
+                <div className="p-3 col-span-4">
+                  <table className="table">
+                    <tbody>
+                      <tr className="text-3xl font-bold border-0">
+                        <td>TOTAL</td>
+                        <td className="h-[1px]">:</td>
+                        <td className="text-right">{convertNumber(sum.total).intoCurrency}</td>
+                      </tr>
+
+                      {fields.map((item, key) => (
+                        <tr key={key}>
+                          <td>{item.label}</td>
                           <td className="h-[1px]">:</td>
-                          <td className="text-right">{convertNumber(sum.total).intoCurrency}</td>
+
+                          <td className="text-right">
+                            <div className="join w-fit">
+                              <Controller
+                                name={`card.${key}.amount`}
+                                control={methods.control}
+                                render={({ field }) => (
+                                  <NumericFormat
+                                    thousandSeparator
+                                    className="input input-sm text-black join-item"
+                                    value={field.value}
+                                    getInputRef={field.ref}
+                                    onValueChange={res => field.onChange(res.floatValue ?? 0)}
+                                  />
+                                )}
+                              />
+
+                              <Context.Provider
+                                value={{
+                                  index: key,
+                                  onSuccess: (value) => {
+                                    update(key, {
+                                      ...methods.getValues(`card.${key}`),
+                                      ...value
+                                    })
+                                  }
+                                }}
+                              >
+                                <Cash />
+                              </Context.Provider>
+                            </div>
+                          </td>
                         </tr>
+                      ))}
 
-                        {fields.map((item, key) => (
-                          <tr key={key}>
-                            <td>{item.label}</td>
-                            <td className="h-[1px]">:</td>
+                      <tr className="text-3xl font-bold border-0">
+                        <td>PAID</td>
+                        <td className="h-[1px]">:</td>
+                        <Paid />
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
 
-                            <td className="text-right">
-                              <div className="join w-fit">
-                                <Controller
-                                  name={`card.${key}.amount`}
-                                  control={methods.control}
-                                  render={({ field }) => (
-                                    <NumericFormat
-                                      thousandSeparator
-                                      className="input input-sm text-black join-item"
-                                      value={field.value}
-                                      getInputRef={field.ref}
-                                      onValueChange={res => field.onChange(res.floatValue ?? 0)}
-                                    />
-                                  )}
-                                />
+                <div className="p-3 col-span-3 flex flex-col gap-5">
+                  <BalanceExchange amount={sum.total} />
 
-                                <Context.Provider
-                                  value={{
-                                    index: key,
-                                    onSuccess: (value) => {
-                                      update(key, {
-                                        ...methods.getValues(`card.${key}`),
-                                        ...value
-                                      })
-                                    }
-                                  }}
-                                >
-                                  <Cash />
-                                </Context.Provider>
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
+                  <section className="flex justify-end gap-3">
+                    <Button
+                      type="button"
+                      className="bg-white"
+                      onClick={params.toggle}
+                    >
+                      Cancel
+                    </Button>
 
-                        <tr className="text-3xl font-bold border-0">
-                          <td>PAID</td>
-                          <td className="h-[1px]">:</td>
-                          <Paid />
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <div className="p-3 col-span-3 flex flex-col gap-5">
-                    <BalanceExchange amount={sum.total} />
-
-                    <section className="flex justify-end gap-3">
-                      <Button
-                        type="button"
-                        className="bg-white"
-                        onClick={params.toggle}
-                      >
-                        Cancel
-                      </Button>
-
-                      <Button
-                        type="submit"
-                        color="primary"
-                      >
-                        Save
-                      </Button>
-                    </section>
-                  </div>
-                </section>
-              </form>
+                    <Button
+                      type="button"
+                      color="primary"
+                      onClick={methods.handleSubmit(onSubmit)}
+                    >
+                      Save
+                    </Button>
+                  </section>
+                </div>
+              </section>
             </FormProvider>
           </DialogPanel>
         </div>
