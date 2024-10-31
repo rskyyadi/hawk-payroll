@@ -20,43 +20,9 @@ import { Outlet, useNavigate } from "react-router"
 
 // Utils
 import { useHandleAuth, useToggle, versionList } from "@/utils"
+import { useLocationDetail } from "./utils"
 
 export function Layout(): JSX.Element {
-  // Vars
-  const list: {
-    label: string
-    value: string | string[]
-  }[] = [
-    {
-      label: "LOCATION",
-      value: "CLOTH UBUD"
-    },
-    {
-      label: "PERSONELS",
-      value: ["8 Personels", "5 Males", "3 Females"]
-    },
-    {
-      label: "LEADER",
-      value: "AYU RAMINI"
-    },
-    {
-      label: "CASHIER",
-      value: "KOMANG AGUS"
-    },
-    {
-      label: "INVENTORY",
-      value: "WAYAN SENTI"
-    },
-    {
-      label: "HOUSE KEEPING",
-      value: "WAYAN SENTI"
-    },
-    {
-      label: "PERSON IN CHARGE",
-      value: "CARINA YULIANTO"
-    }
-  ]
-
   // Hooks
   const handleAuth = useHandleAuth()
   const navigate = useNavigate()
@@ -137,25 +103,78 @@ export function Layout(): JSX.Element {
             <div>Copyright 2024 © All Rights Reserved</div>
           </div>
 
-          {token && list.map((item, key) => (
-            <div
-              key={key}
-              className="p-3 !min-w-[160px] flex flex-col justify-between"
-            >
-              <div>{item.label}</div>
-
-              {typeof item.value === "string" ? (
-                <div>{item.value}</div>
-              ) : (
-                <ul className="pl-3">
-                  {item.value.map((i, k) => <li key={k}>{i}</li>)}
-                </ul>
-              )}
-            </div>
-          ))}
+          <LocationDetail />
         </section>
       </div>
     </div>
+  )
+}
+
+function LocationDetail(): JSX.Element {
+  // Hooks
+  const handleAuth = useHandleAuth()
+  const { data, refetch } = useLocationDetail()
+  const { token } = useContext(AuthContext)
+
+  // Vars
+  const tokenData = handleAuth.userTokenData()
+  const list: {
+    label: string
+    value: string | string[]
+  }[] = [
+    {
+      label: "LOCATION",
+      value: data?.location_name ?? ""
+    },
+    {
+      label: "PERSONELS",
+      value: ["8 Personels", "5 Males", "3 Females"]
+    },
+    {
+      label: "LEADER",
+      value: "AYU RAMINI"
+    },
+    {
+      label: "CASHIER",
+      value: "KOMANG AGUS"
+    },
+    {
+      label: "INVENTORY",
+      value: "WAYAN SENTI"
+    },
+    {
+      label: "HOUSE KEEPING",
+      value: "WAYAN SENTI"
+    },
+    {
+      label: "PERSON IN CHARGE",
+      value: "CARINA YULIANTO"
+    }
+  ]
+
+  useEffect(() => {
+    refetch(tokenData?.location_id ?? null)
+  }, [token])
+
+  return (
+    <Fragment>
+      {token && list.map((item, key) => (
+        <div
+          key={key}
+          className="p-3 !min-w-[160px] flex flex-col justify-between"
+        >
+          <div>{item.label}</div>
+  
+          {typeof item.value === "string" ? (
+            <div>{item.value}</div>
+          ) : (
+            <ul className="pl-3">
+              {item.value.map((i, k) => <li key={k}>{i}</li>)}
+            </ul>
+          )}
+        </div>
+      ))}
+    </Fragment>
   )
 }
 
