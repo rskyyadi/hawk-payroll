@@ -14,7 +14,7 @@ export const menu: menuType[] = [
       {
         label: "Record Task",
         link: "/transaction/record-task",
-        permission: "01"
+        permission: "ALL"
       },
       {
         label: "Record Sale",

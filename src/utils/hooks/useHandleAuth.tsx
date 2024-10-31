@@ -14,7 +14,14 @@ export function useHandleAuth() {
     const decode: { is_subscribed: boolean } = jwtDecode(token)
     const finalScopes: string[] = res.data.shop_access
 
-    if (decode.is_subscribed) { finalScopes.push("SUBSCRIBED") }
+    if (decode.is_subscribed) { 
+      finalScopes.push("SUBSCRIBED") 
+      finalScopes.push("ALL") 
+    } else {
+      finalScopes.push("ALL")
+    }
+
+    console.log(finalScopes)
 
     localStorage.setItem("token", res.data.access_token)
     localStorage.setItem("ref", res.data.refresh_token)
