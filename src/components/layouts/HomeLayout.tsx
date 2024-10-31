@@ -1,18 +1,10 @@
-// React
 import { useContext, useEffect } from "react"
-
-// Configs
 import { menu } from "@/configs"
-
-// Contexts
 import { AuthContext } from "@/contexts"
-
-// Third-Party Libraries
-import { Link } from "react-router-dom"
 import { Outlet, useNavigate } from "react-router"
+import { PermissionLink } from "../navigations"
 
 export function HomeLayout(): JSX.Element {
-  // Hooks
   const navigate = useNavigate()
   const { token } = useContext(AuthContext)
 
@@ -37,19 +29,13 @@ export function HomeLayout(): JSX.Element {
 
         <ul className="menu bg-black text-white min-h-full w-60 p-4">
           {menu.map((item, key) => (
-            <li
-              key={key}
-              className="mb-5"
-            >
+            <li key={key} className="mb-5">
               <div className="border-b rounded-none font-bold">{item.group}</div>
 
               <ul>
                 {item.list.map((i, k) => (
-                  <li
-                    key={k}
-                    className="border-b"
-                  >
-                    <Link to={i.link}>{i.label}</Link>
+                  <li key={k} className="border-b">
+                    <PermissionLink permission={i.permission} to={i.link}>{i.label}</PermissionLink> 
                   </li>
                 ))}
               </ul>

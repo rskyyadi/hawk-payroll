@@ -1,26 +1,13 @@
-// React
 import { useContext } from "react"
-
-// Contexts
 import { AuthContext } from "@/contexts"
-
-// Third-Party Libraries
 import toast from "react-hot-toast"
 
-interface Option {
-  disableAlert: boolean
-}
+type Option = { disableAlert: boolean }
 
-export function usePermissionRoute() {
-  // Hooks
+export const usePermissionRoute = () => {
   const { permission: list } = useContext(AuthContext)
-
-  // Functions
-  const checkValidity = (
-    permission: string,
-    option?: Option
-  ): boolean => {
-    // Vars
+  
+  const checkValidity = ( permission: string, option?: Option ): boolean => {
     const isValid: boolean = Boolean(list.find((val) => val.startsWith(permission)))
 
     if (!isValid && !option?.disableAlert) {

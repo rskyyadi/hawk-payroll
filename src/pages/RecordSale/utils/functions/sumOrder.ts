@@ -13,10 +13,10 @@ export function sumOrder(items: ProductDetailType[]) {
     total: number
   } => {
     // Vars
-    const subtotal = getSubTotal(item.selling_price_retail, item.qty)
+    const subtotal = getSubTotal(item.price, item.qty)
     const discountAmount = getDiscountAmount(subtotal, item.discount_value)
     const tax = getTaxAmount((subtotal - discountAmount), item.tax_rate)
-    const totalPrice = getTotal(item.selling_price_retail, item.qty, item.discount_value, item.tax_rate)
+    const totalPrice = getTotal(item.price, item.qty, item.discount_value, item.tax_rate)
 
     return {
       discount: acc.discount + discountAmount,

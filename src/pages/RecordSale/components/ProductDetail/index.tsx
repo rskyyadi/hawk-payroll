@@ -22,7 +22,7 @@ export function ProductDetail(): JSX.Element {
   const { isActive, toggle } = useToggle(false)
   
   // Vars
-  const total = getTotal(data.selling_price_retail, data.qty, data.discount_value, data.tax_rate)
+  const total = getTotal(data.price, data.qty, data.discount_value, data.tax_rate)
 
   if (isActive) {
     return <FormSection toggle={toggle} />
@@ -35,7 +35,7 @@ export function ProductDetail(): JSX.Element {
       <td>{data.product_name}</td>
       <td className="text-right">{convertNumber(data.qty).intoNormalAmount}</td>
       <td>{data.unit_sell_measure_name}</td>
-      <td className="text-right">{convertNumber(data.selling_price_retail).intoCurrency}</td>
+      <td className="text-right">{convertNumber(data.price).intoCurrency}</td>
       <td className="text-right">{convertNumber(data.discount_value).intoNormalAmount}%</td>
       <td className="text-right">{convertNumber(data.tax_rate).intoNormalAmount}%</td>
       <td className="text-right">{convertNumber(total).intoCurrency}</td>
@@ -55,7 +55,7 @@ function FormSection(params: { toggle: () => void }): JSX.Element {
   const { data, index, onUpdate } = useContext(DetailContext)
 
   // Vars
-  const total = getTotal(data.selling_price_retail, data.qty, data.discount_value, data.tax_rate)
+  const total = getTotal(data.price, data.qty, data.discount_value, data.tax_rate)
 
   // Form
   const defaultValues: FormType = {
@@ -94,7 +94,7 @@ function FormSection(params: { toggle: () => void }): JSX.Element {
           </td>
 
           <td>{data.unit_sell_measure_name}</td>
-          <td className="text-right">{convertNumber(data.selling_price_retail).intoCurrency}</td>
+          <td className="text-right">{convertNumber(data.price).intoCurrency}</td>
           <td className="text-right">{convertNumber(data.discount_value).intoNormalAmount}%</td>
           <td>{data.tax_name} ({convertNumber(data.tax_rate).intoNormalAmount}%)</td>
           <td className="text-right">{convertNumber(total).intoCurrency}</td>
