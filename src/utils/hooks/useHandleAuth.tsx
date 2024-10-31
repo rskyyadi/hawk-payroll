@@ -21,8 +21,6 @@ export function useHandleAuth() {
       finalScopes.push("ALL")
     }
 
-    console.log(finalScopes)
-
     localStorage.setItem("token", res.data.access_token)
     localStorage.setItem("ref", res.data.refresh_token)
     localStorage.setItem("access", JSON.stringify(finalScopes))
