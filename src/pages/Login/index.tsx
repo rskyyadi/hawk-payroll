@@ -45,6 +45,14 @@ export default function Login(): JSX.Element {
   }
   const onSubmit = (value: FormType) => {
     return new Promise<void>((resolve) => {
+      // Functions
+      const locationValidator = (
+        location_id: number | null,
+        is_subscribed: boolean
+      ) => {
+        return Boolean(location_id || is_subscribed)
+      }
+
       toast.promise(
         api.postForm("/auth/login", value),
         {
@@ -54,13 +62,14 @@ export default function Login(): JSX.Element {
             const decode: {
               subdomain: string
               location_id: number | null
+              is_subscribed: boolean
             } = jwtDecode(token)
 
             if (decode.subdomain !== companyName) {
               throw toast.error("Subdomain does not match")
             }
             
-            if (!decode.location_id) {
+            if (!locationValidator(decode.location_id, decode.is_subscribed)) {
               throw toast.error("No location selected")
             }
 
@@ -73,9 +82,10 @@ export default function Login(): JSX.Element {
         const decode: {
           subdomain: string
           location_id: number | null
+          is_subscribed: boolean
         } = jwtDecode(token)
 
-        if (decode.subdomain !== companyName || !decode.location_id) {
+        if (decode.subdomain !== companyName || !locationValidator(decode.location_id, decode.is_subscribed)) {
           return Promise.reject()
         }
 
