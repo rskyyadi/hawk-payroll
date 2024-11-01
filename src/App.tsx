@@ -16,6 +16,7 @@ import RecordSale from "./pages/RecordSale"
 import RecordTask from "./pages/RecordTask"
 import RecordTaskEdit from "./pages/RecordTask/Edit"
 import RecordTaskCreate from "./pages/RecordTask/Create"
+import Sale from "./pages/Sale"
 
 // Third-Party Libraries
 import { jwtDecode } from "jwt-decode"
@@ -88,7 +89,7 @@ export default function App(): JSX.Element {
                     children: [
                       {
                         path: "sale",
-                        element: <div>Sale</div>
+                        element: <Sale/>
                       },
                       {
                         path: "finance",
