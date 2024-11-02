@@ -187,6 +187,7 @@ export default function RecordSale(): JSX.Element {
                   <tr className="text-center">
                     <th>No</th>
                     <th>Item Code</th>
+                    <th>SKU</th>
                     <th>Description</th>
                     <th>Qty</th>
                     <th>Unit</th>

@@ -2,6 +2,7 @@
 import { useContext } from "react"
 
 // Contexts
+import { DomainContext } from "@/contexts"
 import { PaymentContext } from "../../contexts"
 
 // Form
@@ -40,6 +41,7 @@ export function ProductForm(params: {
 }): JSX.Element {
   // Hooks
   const api = useApi()
+  const domain = useContext(DomainContext)
   const { customer } = useContext(PaymentContext)
 
   // Form
@@ -81,6 +83,7 @@ export function ProductForm(params: {
         reset()
         params.onSuccess({
           ...payload,
+          sku: domain?.setting.barcode_type === 2 ? value.product_barcode : "",
           discount_value: payload.discount_value ?? 0,
           price: (payload[getPriceByLevel(customer?.price_level_name ?? "")] ?? 0) * payload.quantity_unit_sell_convention,
           qty: value.qty
