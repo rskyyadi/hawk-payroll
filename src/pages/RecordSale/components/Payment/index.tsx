@@ -384,7 +384,15 @@ function Save(params: {
             payment: {
               coa_id: 0,
               deposit_amount: 0,
-              payment_amount: sum.total
+              payment_amount: sum.total,
+              cash_amount: value.card[0].amount,
+              credit_card_amount: value.card[1].amount,
+              debet_card_amount: value.card[2].amount,
+              qris_amount: value.card[3].amount,
+              emoney_amount: value.card[4].amount,
+              evoucher_amount: value.card[5].amount,
+              paid: sumCard,
+              exchange: sumCard - sumDetail
             },
             paymentcard: {
               card: value.card
