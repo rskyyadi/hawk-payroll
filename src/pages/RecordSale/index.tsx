@@ -6,10 +6,10 @@ import { Button, ErrorText, Modal, RightLayout, RowList, Select } from "@/compon
 import { ButtonSection, NewCustomer, Payment, ProductDetail, ProductForm } from "./components"
 
 // Contexts
-import { DetailContext, PaymentContext } from "./contexts"
+import { DetailContext, ModalContext, PaymentContext } from "./contexts"
 
 // Form
-import { Controller, FormProvider, useFieldArray, useForm } from "react-hook-form"
+import { Controller, FormProvider, useFieldArray, useForm, useFormContext } from "react-hook-form"
 import { ErrorMessage } from "@hookform/error-message"
 import { yupResolver } from "@hookform/resolvers/yup"
 
@@ -26,7 +26,7 @@ import type { CustomerType, ListType, FormType } from "./types"
 
 // Utils
 import { convertNumber, useApi, useHandleAuth } from "@/utils"
-import { type FormType as CustomerFormType, getAddress, useCodeInvoice, validationSchema, sumOrder, resetAlert } from "./utils"
+import { type FormType as CustomerFormType, getAddress, useCodeInvoice, validationSchema, sumOrder, resetAlert, useEmployee } from "./utils"
 
 export default function RecordSale(): JSX.Element {
   // Vars
@@ -73,7 +73,11 @@ export default function RecordSale(): JSX.Element {
 
   // Form
   const defaultValues: FormType = {
-    detail: []
+    detail: [],
+    seller: [
+      { employee_id: "" },
+      { employee_id: "" }
+    ]
   }
   const methods = useForm<FormType>({
     defaultValues
@@ -124,210 +128,173 @@ export default function RecordSale(): JSX.Element {
       <div className="grow drawer drawer-end lg:drawer-open h-full divide-x">
         <input id="my-drawer-2" type="checkbox" className="drawer-toggle" />
 
-        <div className="drawer-content overflow-auto flex flex-col">
-          <div className="bg-[#4d4d4d] p-3 flex justify-between items-center">
-            <FindCustomer onSuccess={setCustomer} />
-            <NewCustomer onSuccess={setCustomer} />
-          </div>
+        <FormProvider {...methods}>
+          <div className="drawer-content overflow-auto flex flex-col">
+            <div className="bg-[#4d4d4d] p-3 flex justify-between items-center">
+              <FindCustomer onSuccess={setCustomer} />
+              <NewCustomer onSuccess={setCustomer} />
+            </div>
 
-          <div className="bg-[#4d4d4d] p-3 flex gap-3">
-            <section className="grow flex flex-col gap-2">
-              <section className="text-white flex gap-8">
-                <section>
-                  <div className="text-xl">INVOICE ID#</div>
-                  <div className="text-lg">{code?.next_code}</div>
+            <div className="bg-[#4d4d4d] p-3 flex gap-3">
+              <section className="grow flex flex-col gap-2">
+                <section className="text-white flex gap-8">
+                  <section>
+                    <div className="text-xl">INVOICE ID#</div>
+                    <div className="text-lg">{code?.next_code}</div>
+                  </section>
+
+                  <section>
+                    <div className="text-xl">SALES PERSON</div>
+                    <div className="text-lg">{userToken ? userToken?.employee_name: ""}</div>
+                  </section>
+
+                  <section>
+                    <div className="text-xl">CUSTOMER</div>
+                    <div className="text-lg">{customer?.customer_name ?? "-"}</div>
+                  </section>
                 </section>
 
-                <section>
-                  <div className="text-xl">SALES PERSON</div>
-                  <div className="text-lg">{userToken ? userToken?.employee_name: ""}</div>
-                </section>
+                <ProductForm
+                  isDisabled={!customer}
+                  onSuccess={(value) => {
+                    // Vars
+                    const findIndex = fields.findIndex(item => item.product_id === value.product_id)
 
-                <section>
-                  <div className="text-xl">CUSTOMER</div>
-                  <div className="text-lg">{customer?.customer_name ?? "-"}</div>
-                </section>
+                    if (findIndex !== -1) {
+                      // Vars
+                      const data = fields.find(item => item.product_id === value.product_id)!
+
+                      return update(findIndex, {
+                        ...data,
+                        qty: (data.qty ?? 0) + value.qty
+                      })
+                    }
+
+                    append(value)
+                  }}
+                />
               </section>
 
-              <ProductForm
-                isDisabled={!customer}
-                onSuccess={(value) => {
-                  // Vars
-                  const findIndex = fields.findIndex(item => item.product_id === value.product_id)
-
-                  if (findIndex !== -1) {
-                    // Vars
-                    const data = fields.find(item => item.product_id === value.product_id)!
-
-                    return update(findIndex, {
-                      ...data,
-                      qty: (data.qty ?? 0) + value.qty
-                    })
-                  }
-
-                  append(value)
-                }}
-              />
-            </section>
-
-            <div className="min-w-[100px] text-white">
-              <div className="font-bold text-xl">Total</div>
-              <div className="text-2xl">{convertNumber(sum.total).intoCurrency}</div>
+              <div className="min-w-[100px] text-white">
+                <div className="font-bold text-xl">Total</div>
+                <div className="text-2xl">{convertNumber(sum.total).intoCurrency}</div>
+              </div>
             </div>
-          </div>
 
-          <section className="grow border">
-            <table className="table">
-              <thead>
-                <tr className="text-center">
-                  <th>No</th>
-                  <th>Item Code</th>
-                  <th>Description</th>
-                  <th>Qty</th>
-                  <th>Unit</th>
-                  <th>Price</th>
-                  <th>Discount</th>
-                  <th>Tax</th>
-                  <th>Total</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
+            <section className="grow border">
+              <table className="table">
+                <thead>
+                  <tr className="text-center">
+                    <th>No</th>
+                    <th>Item Code</th>
+                    <th>Description</th>
+                    <th>Qty</th>
+                    <th>Unit</th>
+                    <th>Price</th>
+                    <th>Discount</th>
+                    <th>Tax</th>
+                    <th>Total</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
 
-              <tbody>
-                {fields.map((item, key) => (
-                  <Fragment key={`${item.id}`}>
-                    <PaymentContext.Provider
-                      value={{
-                        customer,
-                        code: code?.next_code ?? "",
-                        onSuccess: resetTransaction
-                      }}
-                    >
-                      <DetailContext.Provider
+                <tbody>
+                  {fields.map((item, key) => (
+                    <Fragment key={`${item.id}`}>
+                      <PaymentContext.Provider
                         value={{
-                          data: item,
-                          index: key + 1,
-                          onDelete: () => remove(key),
-                          onUpdate: (value) => update(key, value)
+                          customer,
+                          code: code?.next_code ?? "",
+                          onSuccess: resetTransaction
                         }}
                       >
-                        <ProductDetail />
-                      </DetailContext.Provider>
-                    </PaymentContext.Provider>
-                  </Fragment>
-                ))}
-              </tbody>
-            </table>
-          </section>
-
-          <section className="p-3 flex gap-5">
-            <section className="grow">
-              <table>
-                <tbody className="text-sm">
-                  <tr>
-                    <td className="text-right">Sales Person 1:</td>
-                    <td className="px-2">
-                      <section className="join items-center gap-3">
-                        <Select
-                          className="w-[160px]"
-                          controlClass="!py-0 h-[20px]"
-                          placeholder="Select Employee"
-                        />
-
-                        <Button
-                          color="primary"
-                          className="btn-sm"
+                        <DetailContext.Provider
+                          value={{
+                            data: item,
+                            index: key + 1,
+                            onDelete: () => remove(key),
+                            onUpdate: (value) => update(key, value)
+                          }}
                         >
-                          <TbPlus />
-                        </Button>
-                      </section>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="text-right">Sales Person 2:</td>
-                    <td className="px-2">
-                      <section className="join items-center gap-3">
-                        <Select
-                          className="w-[160px]"
-                          controlClass="!py-0 h-[20px]"
-                          placeholder="Select Employee"
-                        />
-
-                        <Button
-                          color="primary"
-                          className="btn-sm"
-                        >
-                          <TbPlus />
-                        </Button>
-                      </section>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="text-right">Guide:</td>
-                    <td className="px-2">
-                      <section className="join items-center gap-3">
-                        <Select
-                          className="w-[160px]"
-                          controlClass="!py-0 h-[20px]"
-                          placeholder="Select Guide"
-                        />
-
-                        <Button
-                          color="primary"
-                          className="btn-sm"
-                        >
-                          <TbPlus />
-                        </Button>
-                      </section>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="text-right">Driver:</td>
-                    <td className="px-2">
-                      <section className="join items-center gap-3">
-                        <Select
-                          className="w-[160px]"
-                          controlClass="!py-0 h-[20px]"
-                          placeholder="Select Driver"
-                        />
-
-                        <Button
-                          color="primary"
-                          className="btn-sm"
-                        >
-                          <TbPlus />
-                        </Button>
-                      </section>
-                    </td>
-                  </tr>
+                          <ProductDetail />
+                        </DetailContext.Provider>
+                      </PaymentContext.Provider>
+                    </Fragment>
+                  ))}
                 </tbody>
               </table>
             </section>
 
-            {accList.map((item, key) => (
-              <section
-                key={key}
-                className="min-w-[100px] flex flex-col justify-center text-center"
-              >
-                <div className="text-xl">{item.label}</div>
-                <div className="text-xl font-bold text-error">{convertNumber(item.amount).intoCurrency}</div>
+            <section className="p-3 flex gap-5">
+              <section className="grow">
+                <table>
+                  <tbody className="text-sm">
+                    <SalesPerson />
+                    <tr>
+                      <td className="text-right">Guide:</td>
+                      <td className="px-2">
+                        <section className="join items-center gap-3">
+                          <Select
+                            className="w-[160px]"
+                            controlClass="!py-0 h-[20px]"
+                            placeholder="Select Guide"
+                          />
+
+                          <Button
+                            color="primary"
+                            className="btn-sm"
+                          >
+                            <TbPlus />
+                          </Button>
+                        </section>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="text-right">Driver:</td>
+                      <td className="px-2">
+                        <section className="join items-center gap-3">
+                          <Select
+                            className="w-[160px]"
+                            controlClass="!py-0 h-[20px]"
+                            placeholder="Select Driver"
+                          />
+
+                          <Button
+                            color="primary"
+                            className="btn-sm"
+                          >
+                            <TbPlus />
+                          </Button>
+                        </section>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
               </section>
-            ))}
-          </section>
-        </div>
 
-        <div className="drawer-side !h-full">
-          <label htmlFor="my-drawer-2" aria-label="close sidebar" className="drawer-overlay"></label>
+              {accList.map((item, key) => (
+                <section
+                  key={key}
+                  className="min-w-[100px] flex flex-col justify-center text-center"
+                >
+                  <div className="text-xl">{item.label}</div>
+                  <div className="text-xl font-bold text-error">{convertNumber(item.amount).intoCurrency}</div>
+                </section>
+              ))}
+            </section>
+          </div>
 
-          <RightLayout>
-            <section className="grid grid-cols-2 gap-2">
-              <ButtonSection
-                icon={TbEdit}
-                label="New Document"
-                onClick={() => resetAlert().then(resetTransaction)}
-              />
+          <div className="drawer-side !h-full">
+            <label htmlFor="my-drawer-2" aria-label="close sidebar" className="drawer-overlay"></label>
 
-              <FormProvider {...methods}>
+            <RightLayout>
+              <section className="grid grid-cols-2 gap-2">
+                <ButtonSection
+                  icon={TbEdit}
+                  label="New Document"
+                  onClick={() => resetAlert().then(resetTransaction)}
+                />
+
                 <PaymentContext.Provider
                   value={{
                     customer,
@@ -337,26 +304,26 @@ export default function RecordSale(): JSX.Element {
                 >
                   <Payment />
                 </PaymentContext.Provider>
-              </FormProvider>
 
-              {menuList.map((item, key) => (
-                <ButtonSection
-                  key={key}
-                  {...item}
-                />
-              ))}
-
-              <section className="col-span-2">
-                <Link to="/">
+                {menuList.map((item, key) => (
                   <ButtonSection
-                    icon={TbLogout}
-                    label="Exit to Home"
+                    key={key}
+                    {...item}
                   />
-                </Link>
+                ))}
+
+                <section className="col-span-2">
+                  <Link to="/">
+                    <ButtonSection
+                      icon={TbLogout}
+                      label="Exit to Home"
+                    />
+                  </Link>
+                </section>
               </section>
-            </section>
-          </RightLayout>
-        </div>
+            </RightLayout>
+          </div>
+        </FormProvider>
       </div>
     </section>
   )
@@ -522,5 +489,57 @@ function FindCustomer(params: { onSuccess: (customer: CustomerType) => void }): 
         </Modal>
       )}
     </Fragment>
+  )
+}
+
+function SalesPerson(): JSX.Element {
+  // Hooks
+  const { data, isLoading, refetch } = useEmployee()
+
+  // Form
+  const { control } = useFormContext<FormType>()
+  const { fields } = useFieldArray({
+    control,
+    name: "seller"
+  })
+
+  return (
+    <ModalContext.Provider value={{ refetch }}>
+      {fields.map((item, key) => (
+        <tr key={item.id}>
+          <td className="text-right">Sales Person {key + 1}:</td>
+          <td className="px-2">
+            <section className="join items-center gap-3">
+              <Controller
+                name={`seller.${key}.employee_id`}
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    className="w-[160px]"
+                    controlClass="!py-0 h-[20px]"
+                    placeholder="Select Employee"
+                    options={data}
+                    isLoading={isLoading}
+                    value={data.find(item => item.value === field.value)}
+                    onChange={res => {
+                      if (res) {
+                        field.onChange(res.value)
+                      }
+                    }}
+                  />
+                )}
+              />
+
+              <Button
+                color="primary"
+                className="btn-sm"
+              >
+                <TbPlus />
+              </Button>
+            </section>
+          </td>
+        </tr>
+      ))}
+    </ModalContext.Provider>
   )
 }

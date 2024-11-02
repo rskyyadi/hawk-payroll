@@ -24,7 +24,7 @@ import { NumericFormat } from "react-number-format"
 
 // Types
 import type { ErrorFetch, SuccessFetch } from "@/types"
-import type { FormType, ProductDetailType } from "../../types"
+import type { FormType, ProductDetailType, SellerType } from "../../types"
 import type { PaymentFormType } from "./types"
 
 // Utils
@@ -242,6 +242,7 @@ function FormSection(params: { toggle: () => void }): JSX.Element {
 
                     <Save
                       detail={getValues("detail")}
+                      seller={getValues("seller")}
                       toggle={params.toggle}
                     />
                   </section>
@@ -326,6 +327,7 @@ function Paid(): JSX.Element {
 
 function Save(params: {
   detail: ProductDetailType[]
+  seller: SellerType[]
   toggle: () => void
 }): JSX.Element {
   // Hooks
@@ -386,6 +388,17 @@ function Save(params: {
             },
             paymentcard: {
               card: value.card
+            },
+            seller: {
+              seller: params.seller.filter(item => {
+                return item.employee_id !== ""
+              }).map((item, key) => {
+                return {
+                  ...item,
+                  total_invoice: sum.total,
+                  sales_person: key + 1
+                }
+              })
             }
           }
         ),
