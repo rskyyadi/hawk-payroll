@@ -3,7 +3,7 @@ import { Fragment, useState } from "react"
 
 // Components
 import { Button, ErrorText, Modal, RightLayout, RowList, Select } from "@/components"
-import { ButtonSection, NewCustomer, Payment, ProductDetail, ProductForm } from "./components"
+import { AddSalesPerson, AddVendor, ButtonSection, NewCustomer, Payment, ProductDetail, ProductForm } from "./components"
 
 // Contexts
 import { DetailContext, ModalContext, PaymentContext } from "./contexts"
@@ -14,7 +14,7 @@ import { ErrorMessage } from "@hookform/error-message"
 import { yupResolver } from "@hookform/resolvers/yup"
 
 // Icons
-import { TbBook2, TbCalendarMonth, TbEdit, TbInfoCircle, TbLogout, TbMail, TbPlus, TbPrinter, TbSearch, TbSettings, TbTrash } from "react-icons/tb"
+import { TbBook2, TbCalendarMonth, TbEdit, TbInfoCircle, TbLogout, TbMail, TbPrinter, TbSearch, TbSettings, TbTrash } from "react-icons/tb"
 
 // Third-Party Libraries
 import toast from "react-hot-toast"
@@ -26,7 +26,7 @@ import type { CustomerType, ListType, FormType } from "./types"
 
 // Utils
 import { convertNumber, useApi, useHandleAuth } from "@/utils"
-import { type FormType as CustomerFormType, getAddress, useCodeInvoice, validationSchema, sumOrder, resetAlert, useEmployee } from "./utils"
+import { type FormType as CustomerFormType, getAddress, useCodeInvoice, validationSchema, sumOrder, resetAlert, useEmployee, useVendor } from "./utils"
 
 export default function RecordSale(): JSX.Element {
   // Vars
@@ -331,12 +331,7 @@ function Driver(): JSX.Element {
               )}
             />
 
-            <Button
-              color="primary"
-              className="btn-sm"
-            >
-              <TbPlus />
-            </Button>
+            <AddVendor />
           </section>
         </td>
       </tr>
@@ -540,12 +535,7 @@ function Guide(): JSX.Element {
               )}
             />
 
-            <Button
-              color="primary"
-              className="btn-sm"
-            >
-              <TbPlus />
-            </Button>
+            <AddVendor />
           </section>
         </td>
       </tr>
@@ -591,12 +581,7 @@ function SalesPerson(): JSX.Element {
                 )}
               />
 
-              <Button
-                color="primary"
-                className="btn-sm"
-              >
-                <TbPlus />
-              </Button>
+              <AddSalesPerson />
             </section>
           </td>
         </tr>

@@ -1,3 +1,5 @@
+export * from "./AddSalesPerson"
+export * from "./AddVendor"
 export * from "./ButtonSection"
 export * from "./NewCustomer"
 export * from "./Payment"
