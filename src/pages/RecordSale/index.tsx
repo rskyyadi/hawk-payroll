@@ -77,6 +77,10 @@ export default function RecordSale(): JSX.Element {
     seller: [
       { employee_id: "" },
       { employee_id: "" }
+    ],
+    vendor: [
+      { vendor_id: "" },
+      { vendor_id: "" }
     ]
   }
   const methods = useForm<FormType>({
@@ -231,44 +235,8 @@ export default function RecordSale(): JSX.Element {
                 <table>
                   <tbody className="text-sm">
                     <SalesPerson />
-                    <tr>
-                      <td className="text-right">Guide:</td>
-                      <td className="px-2">
-                        <section className="join items-center gap-3">
-                          <Select
-                            className="w-[160px]"
-                            controlClass="!py-0 h-[20px]"
-                            placeholder="Select Guide"
-                          />
-
-                          <Button
-                            color="primary"
-                            className="btn-sm"
-                          >
-                            <TbPlus />
-                          </Button>
-                        </section>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="text-right">Driver:</td>
-                      <td className="px-2">
-                        <section className="join items-center gap-3">
-                          <Select
-                            className="w-[160px]"
-                            controlClass="!py-0 h-[20px]"
-                            placeholder="Select Driver"
-                          />
-
-                          <Button
-                            color="primary"
-                            className="btn-sm"
-                          >
-                            <TbPlus />
-                          </Button>
-                        </section>
-                      </td>
-                    </tr>
+                    <Guide />
+                    <Driver />
                   </tbody>
                 </table>
               </section>
@@ -327,6 +295,52 @@ export default function RecordSale(): JSX.Element {
         </FormProvider>
       </div>
     </section>
+  )
+}
+
+function Driver(): JSX.Element {
+  // Hooks
+  const { data, isLoading, refetch } = useVendor("Driver")
+
+  // Form
+  const { control } = useFormContext<FormType>()
+
+  return (
+    <ModalContext.Provider value={{ refetch }}>
+      <tr>
+        <td className="text-right">Driver:</td>
+        <td className="px-2">
+          <section className="join items-center gap-3">
+            <Controller
+              name={`vendor.1.vendor_id`}
+              control={control}
+              render={({ field }) => (
+                <Select
+                  className="w-[160px]"
+                  controlClass="!py-0 h-[20px]"
+                  placeholder="Select Driver"
+                  options={data}
+                  isLoading={isLoading}
+                  value={data.find(item => item.value === field.value)}
+                  onChange={res => {
+                    if (res) {
+                      field.onChange(res.value)
+                    }
+                  }}
+                />
+              )}
+            />
+
+            <Button
+              color="primary"
+              className="btn-sm"
+            >
+              <TbPlus />
+            </Button>
+          </section>
+        </td>
+      </tr>
+    </ModalContext.Provider>
   )
 }
 
@@ -490,6 +504,52 @@ function FindCustomer(params: { onSuccess: (customer: CustomerType) => void }): 
         </Modal>
       )}
     </Fragment>
+  )
+}
+
+function Guide(): JSX.Element {
+  // Hooks
+  const { data, isLoading, refetch } = useVendor("Guide")
+
+  // Form
+  const { control } = useFormContext<FormType>()
+
+  return (
+    <ModalContext.Provider value={{ refetch }}>
+      <tr>
+        <td className="text-right">Guide:</td>
+        <td className="px-2">
+          <section className="join items-center gap-3">
+            <Controller
+              name={`vendor.0.vendor_id`}
+              control={control}
+              render={({ field }) => (
+                <Select
+                  className="w-[160px]"
+                  controlClass="!py-0 h-[20px]"
+                  placeholder="Select Guide"
+                  options={data}
+                  isLoading={isLoading}
+                  value={data.find(item => item.value === field.value)}
+                  onChange={res => {
+                    if (res) {
+                      field.onChange(res.value)
+                    }
+                  }}
+                />
+              )}
+            />
+
+            <Button
+              color="primary"
+              className="btn-sm"
+            >
+              <TbPlus />
+            </Button>
+          </section>
+        </td>
+      </tr>
+    </ModalContext.Provider>
   )
 }
 

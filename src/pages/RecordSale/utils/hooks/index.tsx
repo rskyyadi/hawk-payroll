@@ -3,3 +3,4 @@
 export * from './useCountryList'
 export * from './useEmployee'
 export * from './useGenerateCode'
+export * from './useVendor'
