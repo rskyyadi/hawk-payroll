@@ -83,6 +83,7 @@ function FormSection(params: { toggle: () => void }): JSX.Element {
         <tr>
           <td className="text-center">{index}</td>
           <td>{data.product_barcode}</td>
+          <td>{data.sku}</td>
           <td>{data.product_name}</td>
 
           <td className="text-right">

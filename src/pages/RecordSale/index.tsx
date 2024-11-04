@@ -26,7 +26,7 @@ import type { CustomerType, ListType, FormType } from "./types"
 
 // Utils
 import { convertNumber, useApi, useHandleAuth } from "@/utils"
-import { type FormType as CustomerFormType, getAddress, useCodeInvoice, validationSchema, sumOrder, resetAlert, useEmployee, useVendor } from "./utils"
+import { type FormType as CustomerFormType, getAddress, useCodeInvoice, validationSchema, sumOrder, resetAlert, useEmployee, useVendor, checkStock } from "./utils"
 
 export default function RecordSale(): JSX.Element {
   // Vars
@@ -66,6 +66,7 @@ export default function RecordSale(): JSX.Element {
   ]
 
   // Hooks
+  const api = useApi()
   const [customer, setCustomer] = useState<null | CustomerType>(null)
   const { userTokenData } = useHandleAuth()
   const userToken = userTokenData()
@@ -160,21 +161,36 @@ export default function RecordSale(): JSX.Element {
 
                 <ProductForm
                   isDisabled={!customer}
-                  onSuccess={(value) => {
+                  onSuccess={async (value) => {
                     // Vars
                     const findIndex = fields.findIndex(item => item.product_id === value.product_id)
 
                     if (findIndex !== -1) {
                       // Vars
                       const data = fields.find(item => item.product_id === value.product_id)!
+                      const qty: number = (data.qty ?? 0) + value.qty
 
-                      return update(findIndex, {
-                        ...data,
-                        qty: (data.qty ?? 0) + value.qty
+                      return checkStock(
+                        api,
+                        value.product_id,
+                        qty,
+                        userToken!.location_id!
+                      ).then(() => {
+                        update(findIndex, {
+                          ...data,
+                          qty
+                        })
                       })
                     }
 
-                    append(value)
+                    checkStock(
+                      api,
+                      value.product_id,
+                      value.qty,
+                      userToken!.location_id!
+                    ).then(() => {
+                      append(value)
+                    })
                   }}
                 />
               </section>
@@ -218,7 +234,16 @@ export default function RecordSale(): JSX.Element {
                             data: item,
                             index: key + 1,
                             onDelete: () => remove(key),
-                            onUpdate: (value) => update(key, value)
+                            onUpdate: (value) => {
+                              checkStock(
+                                api,
+                                value.product_id,
+                                value.qty,
+                                userToken!.location_id!
+                              ).then(async () => {
+                                update(key, value)
+                              })
+                            }
                           }}
                         >
                           <ProductDetail />
