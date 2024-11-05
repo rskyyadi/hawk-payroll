@@ -2,18 +2,27 @@ import { HeaderMenu } from "@/components/widgets";
 import { Filter, Summary, TableList } from "./components";
 import { thisMonth, today } from "@/utils";
 import { useState } from "react";
+import { FilterType } from "./types";
+import { useList } from "./utils";
+import { PaginationData } from "@/components/navigations/PaginationData";
 
 export default function Sale() {
 
     const thisMonthDate = thisMonth();
     const todayDate = today();
 
-    const [fillData, setFillData] = useState({
+    const [pagination, setPagination] = useState<FilterType>({
         fromDate: thisMonthDate.fromDate,
         toDate: todayDate,
-        search: ""
+        page: 1,
+        limit: 10,
+        total: 0,
+        pages: 1,
+        size: 0,
+        keyword: "",
     });
 
+    const { data, isLoading } = useList(pagination);
 
     return (
         <section className="container my-5 flex flex-col px-5 gap-5">
@@ -23,21 +32,42 @@ export default function Sale() {
 
             <section>
                 <Filter
-                    fromDate={fillData.fromDate}
-                    toDate={fillData.toDate}
-                    search={fillData.search}
-                    onChangeDateFrom={(date: string) => setFillData({ ...fillData, fromDate: date })}
-                    onChangeDateTo={(date: string) => setFillData({ ...fillData, toDate: date })}
-                    onChangeSearch={(search: string) => setFillData({ ...fillData, search })}
+                    fromDate={pagination.fromDate}
+                    toDate={pagination.toDate}
+                    search={pagination.keyword}
+                    onChangeDateFrom={(date: string) => setPagination({ ...pagination, fromDate: date })}
+                    onChangeDateTo={(date: string) => setPagination({ ...pagination, toDate: date })}
+                    onChangeSearch={(search: string) => setPagination({ ...pagination, keyword: search })}
                 />
             </section>
 
             <section>
-                <TableList />
+                <TableList
+                    dataList={data}
+                    isLoading={isLoading}
+                />
+
+                <div className="mt-5">
+                    <PaginationData
+                        data={{
+                            pagination_data: {
+                                size: data.pagination_data?.size ?? 1
+                            }
+                        }}
+                        pagination={pagination}
+                        setPagination={setPagination}
+                    />
+                </div>
             </section>
 
             <section>
-                <Summary />
+                <div className="mt-4">
+                <Summary
+                    sumDataSales={data.payload.reduce((prev, curr) => prev + curr.total_sales, 0)}
+                    sumDataPaid={data.payload.reduce((prev, curr) => prev + curr.paid, 0)}
+                    sumDataExchange={data.payload.reduce((prev, curr) => prev + curr.exchange, 0)}
+                />
+                </div>
             </section>
 
         </section>

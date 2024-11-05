@@ -1,4 +1,14 @@
-export function Summary() {
+import { convertNumber } from "@/utils"
+
+export function Summary({
+  sumDataSales,
+  sumDataPaid,
+  sumDataExchange
+}: {
+  sumDataSales: number
+  sumDataPaid: number
+  sumDataExchange: number
+}) {
     return (
         <div>
             <div className="label-text font-bold flex justify-end text-right">
@@ -13,9 +23,9 @@ export function Summary() {
                 <div>:</div>
               </div>
               <div>
-                <div>900.000</div>
-                <div>1.000.000</div>
-                <div>100.000</div>
+                <div>{sumDataSales ? convertNumber(sumDataSales).intoCurrency : 0}</div>
+                <div>{sumDataPaid ? convertNumber(sumDataPaid).intoCurrency : 0}</div>
+                <div>{sumDataExchange ? convertNumber(sumDataExchange).intoCurrency : 0}</div>
               </div>
             </div>
         </div>

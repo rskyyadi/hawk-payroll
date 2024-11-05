@@ -3,8 +3,8 @@ import moment from "moment";
 import debounce from "lodash/debounce"
 
 interface FillData {
-    fromDate: string
-    toDate: string
+    fromDate?: string
+    toDate?: string
     search: string,
     onChangeDateTo : (date: string) => void
     onChangeDateFrom : (date: string) => void
