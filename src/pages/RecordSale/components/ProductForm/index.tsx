@@ -123,6 +123,10 @@ export function ProductForm(params: {
               placeholder="Item Code"
               className="input join-item"
               disabled={params.isDisabled}
+              onChange={res => {
+                field.onChange(res.target.value)
+                methods.setValue("name", "")
+              }}
             />
           )}
         />
@@ -167,7 +171,7 @@ function Product(params: {
   const { data, isLoading } = useProductList()
 
   // Form
-  const { control } = useFormContext<FormType>()
+  const { control, getValues, setValue } = useFormContext<FormType>()
 
   return (
     <Controller
@@ -181,9 +185,13 @@ function Product(params: {
           isDisabled={params.isDisabled}
           options={data}
           isLoading={isLoading}
-          value={data.find(item => item.value === field.value)}
+          value={data.find(item => item.value === field.value) ?? null}
           onChange={res => {
             if (res) {
+              if (getValues("product_barcode")) {
+                setValue("product_barcode", "")                
+              }
+
               field.onChange(res.value)
             }
           }}
