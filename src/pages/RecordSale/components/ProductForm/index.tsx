@@ -1,12 +1,15 @@
 // React
 import { useContext } from "react"
 
+// Components
+import { Select } from "@/components"
+
 // Contexts
 import { DomainContext } from "@/contexts"
 import { PaymentContext } from "../../contexts"
 
 // Form
-import { Controller, useForm } from "react-hook-form"
+import { Controller, FormProvider, useForm, useFormContext } from "react-hook-form"
 import { yupResolver } from "@hookform/resolvers/yup"
 
 // Icons
@@ -22,6 +25,7 @@ import type { ProductDetailType, Type } from "../../types"
 
 // Utils
 import { useApi } from "@/utils"
+import { useProductList } from "../../utils"
 import { type FormType, validationSchema, getPriceByLevel } from "./utils"
 
 // Types
@@ -50,13 +54,17 @@ export function ProductForm(params: {
     name: "",
     qty: 1
   }
-  const { control, formState, handleSubmit, reset } = useForm<FormType>({
+  const methods = useForm<FormType>({
     defaultValues,
     resolver: yupResolver(validationSchema)
   })
+  const { control, formState, handleSubmit, reset } = methods
   const onSubmit = (value: FormType): Promise<void> => {
     return new Promise<void>((resolve) => {
-      if (!value.product_barcode) {
+      // Vars
+      const barcode = value.product_barcode !== "" ? value.product_barcode : value.name
+
+      if (!value.product_barcode && !value.name) {
         toast.error("Barcode field is empty")
         return resolve()
       }
@@ -64,7 +72,7 @@ export function ProductForm(params: {
       toast.promise(
         api.post(
           "/product/sohbycode",
-          { product_barcode: value.product_barcode }
+          { product_barcode: barcode }
         ),
         {
           loading: "Loading...",
@@ -83,7 +91,7 @@ export function ProductForm(params: {
         reset()
         params.onSuccess({
           ...payload,
-          sku: domain?.setting.barcode_type === 2 ? value.product_barcode : "",
+          sku: domain?.setting.barcode_type === 2 ? barcode : "",
           discount_value: payload.discount_value ?? 0,
           price: (payload[getPriceByLevel(customer?.price_level_name ?? "")] ?? 0) * payload.quantity_unit_sell_convention,
           qty: value.qty
@@ -100,7 +108,7 @@ export function ProductForm(params: {
       <section className="join gap-1">
         <button
           type="button"
-          className="btn btn-sm join-item"
+          className="btn join-item"
         >
           <FaBarcode size={24} />
         </button>
@@ -113,18 +121,15 @@ export function ProductForm(params: {
               {...field}
               autoComplete="off"
               placeholder="Item Code"
-              className="input input-sm join-item"
+              className="input join-item"
               disabled={params.isDisabled}
             />
           )}
         />
 
-        <input
-          autoComplete="off"
-          placeholder="Description"
-          className="input input-sm join-item"
-          disabled={params.isDisabled}
-        />
+        <FormProvider {...methods}>
+          <Product isDisabled={params.isDisabled} />
+        </FormProvider>
 
         <Controller
           name="qty"
@@ -134,7 +139,7 @@ export function ProductForm(params: {
               thousandSeparator
               autoComplete="off"
               placeholder="Qty"
-              className="input input-sm join-item"
+              className="input join-item"
               disabled={params.isDisabled}
               value={field.value}
               getInputRef={field.ref}
@@ -145,12 +150,45 @@ export function ProductForm(params: {
 
         <button
           type="submit"
-          className="btn btn-primary btn-sm join-item"
+          className="btn btn-primary join-item"
           disabled={formState.isSubmitting || params.isDisabled}
         >
           SUBMIT
         </button>
       </section>
     </form>
+  )
+}
+
+function Product(params: {
+  isDisabled?: boolean
+}): JSX.Element {
+  // Hooks
+  const { data, isLoading } = useProductList()
+
+  // Form
+  const { control } = useFormContext<FormType>()
+
+  return (
+    <Controller
+      name="name"
+      control={control}
+      render={({ field }) => (
+        <Select
+          className="w-[200px]"
+          controlClass="!rounded-none"
+          placeholder="Select Product"
+          isDisabled={params.isDisabled}
+          options={data}
+          isLoading={isLoading}
+          value={data.find(item => item.value === field.value)}
+          onChange={res => {
+            if (res) {
+              field.onChange(res.value)
+            }
+          }}
+        />
+      )}
+    />
   )
 }
