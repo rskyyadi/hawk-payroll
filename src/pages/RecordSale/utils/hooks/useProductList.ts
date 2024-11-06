@@ -31,6 +31,7 @@ export function useProductList(): {
       `/product/sohbylocation?location_id=${userToken!.location_id}`
     ).then((res: SuccessFetch<{
       payload: {
+        mr_product_group_name: string
         product_barcode: string
         product_foto: string
         product_sku: { sku: string }[]
@@ -53,6 +54,7 @@ export function useProductList(): {
           return item.product_sku.length
         }).map(item => {
           return {
+            mr_product_group_name: item.mr_product_group_name,
             selling_distributor_price: item.selling_distributor_price ?? 0,
             selling_factory_price: item.selling_factory_price ?? 0,
             selling_online_price: item.selling_online_price ?? 0,
@@ -70,6 +72,7 @@ export function useProductList(): {
 
       setData(payload.map(item => {
         return {
+          mr_product_group_name: item.mr_product_group_name,
           selling_distributor_price: item.selling_distributor_price ?? 0,
           selling_factory_price: item.selling_factory_price ?? 0,
           selling_online_price: item.selling_online_price ?? 0,

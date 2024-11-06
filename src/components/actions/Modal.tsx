@@ -78,8 +78,8 @@ function Body(props: PropsWithChildren<{
   tutorialLink?: string
 }>): JSX.Element {
   return (
-    <div className={`h-[65dvh] ${props.hintText && "grid lg:grid-cols-5 divide-x"} ${props.className}`}>
-      <div className={`h-full px-6 p-3 overflow-auto ${props.hintText && "lg:col-span-2"}`}>
+    <div className={`h-[65dvh] ${props.hintText && "grid lg:grid-cols-5 divide-x"}`}>
+      <div className={`h-full px-6 p-3 overflow-auto  ${props.className} ${props.hintText && "lg:col-span-2"}`}>
         {props.children}
       </div>
 

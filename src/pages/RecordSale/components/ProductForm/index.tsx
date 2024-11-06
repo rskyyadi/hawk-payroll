@@ -2,6 +2,7 @@
 import { Fragment, useContext } from "react"
 
 // Components
+import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react"
 import { Loading, Modal, Select } from "@/components"
 
 // Contexts
@@ -207,6 +208,9 @@ function ProductGrid(params: {
   const { data, isLoading } = useContext(ProductListContext)
   const { isActive, toggle } = useToggle(false)
 
+  // Vars
+  const tabList = [...new Set(data.map(item => item.mr_product_group_name))]
+
   return (
     <Fragment>
       <button
@@ -224,28 +228,56 @@ function ProductGrid(params: {
           title="PRODUCT GRID"
           closeModal={toggle}
         >
-          <Modal.Body>
+          <Modal.Body className="!p-0">
             {isLoading || !data.length ? (
               <Loading loading={isLoading} />
             ) : (
-              <section className="flex flex-wrap items-stretch gap-3">
-                {data.map((item, key) => (
-                  <div
-                    key={key}
-                    className="w-52 p-1 border cursor-pointer"
-                  >
-                    <div
-                      className="aspect-square w-full bg-center bg-cover bg-no-repeat bg-black"
-                      style={{ backgroundImage: `url(${item.product_foto})` }}
-                    />
+              <Fragment>
+                <TabGroup>
+                  <TabList className="flex gap-3 bg-white sticky top-0 p-3">
+                    {tabList.map((name, key) => (
+                      <Tab
+                        key={key}
+                        className="rounded-full py-1 px-3 text-sm/6 font-semibold outline data-[selected]:bg-gray-900/10 data-[hover]:bg-gray-900/5 data-[selected]:data-[hover]:bg-gray-900/10 data-[focus]:outline-1 data-[focus]:outline-white"
+                      >
+                        {name}
+                      </Tab>
+                    ))}
+                  </TabList>
 
-                    <div className="p-1 text-lg font-bold">
-                      <div>{item.label} (x {item.soh})</div>
-                      <div>IDR {convertNumber(item[getPriceByLevel(customer?.price_level_name ?? "")] ?? 0).intoCurrency}</div>
-                    </div>
-                  </div>
-                ))}
-              </section>
+                  <TabPanels className="px-3 pb-3">
+                    {tabList.map((item, key) => {
+                      // Vars
+                      const filteredData = data.filter(i => i.mr_product_group_name === item)
+
+                      return (
+                        <TabPanel key={key}>
+                          <section className="flex flex-wrap items-stretch gap-3">
+                            {!filteredData.length ? (
+                              <Loading />
+                            ) : filteredData.map((item, key) => (
+                              <div
+                                key={key}
+                                className="w-52 p-1 border cursor-pointer"
+                              >
+                                <div
+                                  className="aspect-square w-full bg-center bg-cover bg-no-repeat bg-black"
+                                  style={{ backgroundImage: `url(${item.product_foto})` }}
+                                />
+
+                                <div className="p-1 text-lg font-bold">
+                                  <div>{item.label} (x {item.soh})</div>
+                                  <div>IDR {convertNumber(item[getPriceByLevel(customer?.price_level_name ?? "")] ?? 0).intoCurrency}</div>
+                                </div>
+                              </div>
+                            ))}
+                          </section>
+                        </TabPanel>
+                      )
+                    })}
+                  </TabPanels>
+                </TabGroup>
+              </Fragment>
             )}
           </Modal.Body>
         </Modal>

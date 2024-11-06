@@ -7,6 +7,7 @@ export interface Type {
   tax_name: string
   tax_rate: number
   unit_sell_measure_name: string
+  mr_product_group_name: string
 }
 export interface ProductDetailType extends Type {
   discount_value: number
