@@ -1,12 +1,12 @@
 // React
-import { useContext } from "react"
+import { Fragment, useContext } from "react"
 
 // Components
-import { Select } from "@/components"
+import { Loading, Modal, Select } from "@/components"
 
 // Contexts
 import { DomainContext } from "@/contexts"
-import { PaymentContext } from "../../contexts"
+import { PaymentContext, ProductListContext, ProductListProvider } from "../../contexts"
 
 // Form
 import { Controller, FormProvider, useForm, useFormContext } from "react-hook-form"
@@ -24,8 +24,7 @@ import type { ErrorFetch, SuccessFetch } from "@/types"
 import type { ProductDetailType, Type } from "../../types"
 
 // Utils
-import { useApi } from "@/utils"
-import { useProductList } from "../../utils"
+import { convertNumber, useApi, useToggle } from "@/utils"
 import { type FormType, validationSchema, getPriceByLevel } from "./utils"
 
 // Types
@@ -106,63 +105,60 @@ export function ProductForm(params: {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
-      <section className="join gap-1">
-        <button
-          type="button"
-          className="btn join-item"
-        >
-          <FaBarcode size={24} />
-        </button>
+    <ProductListProvider>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <section className="join gap-1">
+          <ProductGrid isDisabled={params.isDisabled} />
 
-        <Controller
-          name="product_barcode"
-          control={control}
-          render={({ field }) => (
-            <input
-              {...field}
-              autoComplete="off"
-              placeholder="Item Code"
-              className="input join-item"
-              disabled={params.isDisabled}
-              onChange={res => {
-                field.onChange(res.target.value)
-                methods.setValue("name", "")
-              }}
-            />
-          )}
-        />
+          <Controller
+            name="product_barcode"
+            control={control}
+            render={({ field }) => (
+              <input
+                {...field}
+                autoComplete="off"
+                placeholder="Item Code"
+                className="input join-item"
+                disabled={params.isDisabled}
+                onChange={res => {
+                  field.onChange(res.target.value)
+                  methods.setValue("name", "")
+                }}
+              />
+            )}
+          />
 
-        <FormProvider {...methods}>
-          <Product isDisabled={params.isDisabled} />
-        </FormProvider>
+          <FormProvider {...methods}>
+            <Product isDisabled={params.isDisabled} />
+          </FormProvider>
 
-        <Controller
-          name="qty"
-          control={control}
-          render={({ field }) => (
-            <NumericFormat
-              thousandSeparator
-              autoComplete="off"
-              placeholder="Qty"
-              className="input join-item"
-              disabled={params.isDisabled}
-              value={field.value}
-              getInputRef={field.ref}
-              onValueChange={(res) => field.onChange(res.floatValue ?? 0)}
-            />
-          )}
-        />
+          <Controller
+            name="qty"
+            control={control}
+            render={({ field }) => (
+              <NumericFormat
+                thousandSeparator
+                autoComplete="off"
+                placeholder="Qty"
+                className="input join-item"
+                disabled={params.isDisabled}
+                value={field.value}
+                getInputRef={field.ref}
+                onValueChange={(res) => field.onChange(res.floatValue ?? 0)}
+              />
+            )}
+          />
 
-        <button
-          type="submit"
-          className="btn btn-primary join-item"
-          disabled={formState.isSubmitting || params.isDisabled}
-        >
-          SUBMIT
-        </button>
-      </section>
-    </form>
+          <button
+            type="submit"
+            className="btn btn-primary join-item"
+            disabled={formState.isSubmitting || params.isDisabled}
+          >
+            SUBMIT
+          </button>
+        </section>
+      </form>
+    </ProductListProvider>
   )
 }
 
@@ -170,7 +166,7 @@ function Product(params: {
   isDisabled?: boolean
 }): JSX.Element {
   // Hooks
-  const { data, isLoading } = useProductList()
+  const { data, isLoading } = useContext(ProductListContext)
 
   // Form
   const { control, getValues, setValue } = useFormContext<FormType>()
@@ -200,5 +196,60 @@ function Product(params: {
         />
       )}
     />
+  )
+}
+
+function ProductGrid(params: {
+  isDisabled?: boolean
+}): JSX.Element {
+  // Hooks
+  const { customer } = useContext(PaymentContext)
+  const { data, isLoading } = useContext(ProductListContext)
+  const { isActive, toggle } = useToggle(false)
+
+  return (
+    <Fragment>
+      <button
+        type="button"
+        className="btn join-item"
+        disabled={params.isDisabled}
+        onClick={toggle}
+      >
+        <FaBarcode size={24} />
+      </button>
+
+      {isActive && (
+        <Modal
+          isOpen
+          title="PRODUCT GRID"
+          closeModal={toggle}
+        >
+          <Modal.Body>
+            {isLoading || !data.length ? (
+              <Loading loading={isLoading} />
+            ) : (
+              <section className="flex flex-wrap items-stretch gap-3">
+                {data.map((item, key) => (
+                  <div
+                    key={key}
+                    className="w-52 p-1 border cursor-pointer"
+                  >
+                    <div
+                      className="aspect-square w-full bg-center bg-cover bg-no-repeat bg-black"
+                      style={{ backgroundImage: `url(${item.product_foto})` }}
+                    />
+
+                    <div className="p-1 text-lg font-bold">
+                      <div>{item.label} (x {item.soh})</div>
+                      <div>IDR {convertNumber(item[getPriceByLevel(customer?.price_level_name ?? "")] ?? 0).intoCurrency}</div>
+                    </div>
+                  </div>
+                ))}
+              </section>
+            )}
+          </Modal.Body>
+        </Modal>
+      )}
+    </Fragment>
   )
 }
