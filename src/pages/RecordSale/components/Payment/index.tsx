@@ -156,15 +156,15 @@ function FormSection(params: { toggle: () => void }): JSX.Element {
         <div className="flex min-h-full items-center justify-center">
           <DialogPanel
             transition
-            className="w-full max-w-[80dvw] h-[75dvh] bg-[#4d4d4d] opacity-95 p-6 backdrop-blur-2xl duration-300 ease-out data-[closed]:transform-[scale(95%)] data-[closed]:opacity-0"
+            className="w-full max-w-[80dvw] min-h-[75dvh] bg-[#4d4d4d] opacity-95 p-6 backdrop-blur-2xl duration-300 ease-out data-[closed]:transform-[scale(95%)] data-[closed]:opacity-0"
           >
             <DialogTitle className="text-base/7 font-bold text-white text-4xl flex items-center gap-3">
               <TbWallet /> PAYMENT
             </DialogTitle>
 
             <FormProvider {...methods}>
-              <section className="h-max grid grid-cols-7 divide-x text-white">
-                <div className="p-3 col-span-4">
+              <section className="h-max grid lg:grid-cols-7 lg:divide-x text-white">
+                <div className="p-3 lg:col-span-4">
                   <table className="table">
                     <tbody>
                       <tr className="text-3xl font-bold border-0">
@@ -227,7 +227,7 @@ function FormSection(params: { toggle: () => void }): JSX.Element {
                   </table>
                 </div>
 
-                <div className="p-3 col-span-3 flex flex-col gap-5">
+                <div className="p-3 lg:col-span-3 flex flex-col gap-5">
                   <Balance amount={sum.total} />
                   <Exchange amount={sum.total} />
 
