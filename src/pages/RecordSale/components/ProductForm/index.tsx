@@ -31,6 +31,7 @@ import { type FormType, validationSchema, getPriceByLevel } from "./utils"
 // Types
 interface FetchType extends Type {
   discount_value?: number
+  product_sku: { product_sku_id: number }[]
   selling_distributor_price?: number
   selling_factory_price?: number
   selling_online_price?: number
@@ -94,7 +95,8 @@ export function ProductForm(params: {
           sku: domain?.setting.barcode_type === 2 ? barcode : "",
           discount_value: payload.discount_value ?? 0,
           price: (payload[getPriceByLevel(customer?.price_level_name ?? "")] ?? 0) * payload.quantity_unit_sell_convention,
-          qty: value.qty
+          product_sku_id: payload.product_sku.length ? payload.product_sku[0].product_sku_id : null,
+          qty: value.qty,
         })
       }).catch(() => {
       }).finally(() => {

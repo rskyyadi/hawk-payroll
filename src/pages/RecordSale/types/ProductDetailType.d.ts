@@ -13,4 +13,5 @@ export interface ProductDetailType extends Type {
   price: number
   qty: number
   sku: string
+  product_sku_id: number | null
 }
