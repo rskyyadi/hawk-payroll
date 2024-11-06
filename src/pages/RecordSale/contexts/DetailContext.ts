@@ -13,6 +13,7 @@ export const DetailContext = createContext<{
   index: 0,
   data: {
     discount_value: 0,
+    sku: "",
     tax_id: 0,
     tax_name: "",
     tax_rate: 0,
@@ -20,6 +21,7 @@ export const DetailContext = createContext<{
     product_barcode: "",
     product_id: 0,
     product_name: "",
+    product_sku_id: null,
     qty: 0,
     quantity_unit_sell_convention: 0,
     price: 0

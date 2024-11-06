@@ -24,7 +24,7 @@ import { NumericFormat } from "react-number-format"
 
 // Types
 import type { ErrorFetch, SuccessFetch } from "@/types"
-import type { FormType, ProductDetailType } from "../../types"
+import type { FormType, ProductDetailType, SellerType, VendorType } from "../../types"
 import type { PaymentFormType } from "./types"
 
 // Utils
@@ -156,15 +156,15 @@ function FormSection(params: { toggle: () => void }): JSX.Element {
         <div className="flex min-h-full items-center justify-center">
           <DialogPanel
             transition
-            className="w-full max-w-[80dvw] h-[75dvh] bg-[#4d4d4d] opacity-95 p-6 backdrop-blur-2xl duration-300 ease-out data-[closed]:transform-[scale(95%)] data-[closed]:opacity-0"
+            className="w-full max-w-[80dvw] min-h-[75dvh] bg-[#4d4d4d] opacity-95 p-6 backdrop-blur-2xl duration-300 ease-out data-[closed]:transform-[scale(95%)] data-[closed]:opacity-0"
           >
             <DialogTitle className="text-base/7 font-bold text-white text-4xl flex items-center gap-3">
               <TbWallet /> PAYMENT
             </DialogTitle>
 
             <FormProvider {...methods}>
-              <section className="h-max grid grid-cols-7 divide-x text-white">
-                <div className="p-3 col-span-4">
+              <section className="h-max grid lg:grid-cols-7 lg:divide-x text-white">
+                <div className="p-3 lg:col-span-4">
                   <table className="table">
                     <tbody>
                       <tr className="text-3xl font-bold border-0">
@@ -227,7 +227,7 @@ function FormSection(params: { toggle: () => void }): JSX.Element {
                   </table>
                 </div>
 
-                <div className="p-3 col-span-3 flex flex-col gap-5">
+                <div className="p-3 lg:col-span-3 flex flex-col gap-5">
                   <Balance amount={sum.total} />
                   <Exchange amount={sum.total} />
 
@@ -242,6 +242,8 @@ function FormSection(params: { toggle: () => void }): JSX.Element {
 
                     <Save
                       detail={getValues("detail")}
+                      seller={getValues("seller")}
+                      vendor={getValues("vendor")}
                       toggle={params.toggle}
                     />
                   </section>
@@ -326,7 +328,9 @@ function Paid(): JSX.Element {
 
 function Save(params: {
   detail: ProductDetailType[]
+  seller: SellerType[]
   toggle: () => void
+  vendor: VendorType[]
 }): JSX.Element {
   // Hooks
   const api = useApi()
@@ -372,6 +376,7 @@ function Save(params: {
                 return {
                   quantity_invoice: item.qty,
                   product_id: item.product_id,
+                  product_sku_id: item.product_sku_id,
                   price_invoice: item.price,
                   discount: item.discount_value,
                   total: getTotal(item.price, item.qty, item.discount_value, item.tax_rate),
@@ -382,10 +387,39 @@ function Save(params: {
             payment: {
               coa_id: 0,
               deposit_amount: 0,
-              payment_amount: sum.total
+              payment_amount: sum.total,
+              cash_amount: value.card[0].amount,
+              credit_card_amount: value.card[1].amount,
+              debet_card_amount: value.card[2].amount,
+              qris_amount: value.card[3].amount,
+              emoney_amount: value.card[4].amount,
+              evoucher_amount: value.card[5].amount,
+              paid: sumCard,
+              exchange: sumCard - sumDetail
             },
             paymentcard: {
               card: value.card
+            },
+            seller: {
+              seller: params.seller.filter(item => {
+                return item.employee_id !== ""
+              }).map((item, key) => {
+                return {
+                  ...item,
+                  total_invoice: sum.total,
+                  sales_person: key + 1
+                }
+              })
+            },
+            vendor: {
+              vendor: params.vendor.filter(item => {
+                return item.vendor_id !== ""
+              }).map(item => {
+                return {
+                  ...item,
+                  total_invoice: sum.total
+                }
+              })
             }
           }
         ),

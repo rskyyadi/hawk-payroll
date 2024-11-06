@@ -10,6 +10,8 @@ export interface Type {
 }
 export interface ProductDetailType extends Type {
   discount_value: number
-  qty: number
   price: number
+  qty: number
+  sku: string
+  product_sku_id: number | null
 }

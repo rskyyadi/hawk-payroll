@@ -3,13 +3,15 @@ import { Fragment, useContext } from "react"
 
 // Components
 import { Button, Input, Label, Modal } from "@/components"
-import { EditButton } from "."
 
 // Contexts
 import { Context } from "../Context"
 
 // Form
 import { Controller, useForm, useFormContext } from "react-hook-form"
+
+// Icons
+import { TbEdit } from "react-icons/tb"
 
 // Types
 import type { PaymentFormType } from "../types"
@@ -24,7 +26,13 @@ export function Cash(): JSX.Element {
 
   return (
     <Fragment>
-      <EditButton onClick={toggle} />
+      <button
+        className="btn btn-primary btn-sm join-item"
+        onClick={toggle}
+      >
+        <TbEdit />
+      </button>
+
       {isActive && <FormSection toggle={toggle} />}
     </Fragment>
   )

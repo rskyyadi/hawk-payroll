@@ -1,6 +1,8 @@
 // Types
-import type { ProductDetailType } from "."
+import type { ProductDetailType, SellerType, VendorType } from "."
 
 export interface FormType {
   detail: ProductDetailType[]
+  seller: SellerType[]
+  vendor: VendorType[]
 }

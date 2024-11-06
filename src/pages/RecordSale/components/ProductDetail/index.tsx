@@ -32,6 +32,7 @@ export function ProductDetail(): JSX.Element {
     <tr>
       <td className="text-center">{index}</td>
       <td>{data.product_barcode}</td>
+      <td>{data.sku}</td>
       <td>{data.product_name}</td>
       <td className="text-right">{convertNumber(data.qty).intoNormalAmount}</td>
       <td>{data.unit_sell_measure_name}</td>
@@ -82,6 +83,7 @@ function FormSection(params: { toggle: () => void }): JSX.Element {
         <tr>
           <td className="text-center">{index}</td>
           <td>{data.product_barcode}</td>
+          <td>{data.sku}</td>
           <td>{data.product_name}</td>
 
           <td className="text-right">
