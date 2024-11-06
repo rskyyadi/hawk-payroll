@@ -21,6 +21,7 @@ export const DetailContext = createContext<{
     product_barcode: "",
     product_id: 0,
     product_name: "",
+    product_sku_id: null,
     qty: 0,
     quantity_unit_sell_convention: 0,
     price: 0
