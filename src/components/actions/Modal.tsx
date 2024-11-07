@@ -48,7 +48,7 @@ function Modal(props: PropsWithChildren<{
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <DialogPanel className="flex flex-col w-full transform overflow-hidden rounded-2xl bg-white dark:bg-slate-600 text-left align-middle shadow-xl transition-all max-w-[80dvw]">
+              <DialogPanel className="flex flex-col w-full transform overflow-hidden rounded-2xl bg-white text-left align-middle shadow-xl transition-all max-w-[80dvw]">
                 <div className="flex justify-between items-center p-6">
                   <DialogTitle
                     as="h3"
@@ -78,8 +78,8 @@ function Body(props: PropsWithChildren<{
   tutorialLink?: string
 }>): JSX.Element {
   return (
-    <div className={`h-[65dvh] ${props.hintText && "grid lg:grid-cols-5 divide-x"} ${props.className}`}>
-      <div className={`h-full px-6 p-3 overflow-auto ${props.hintText && "lg:col-span-2"}`}>
+    <div className={`h-[65dvh] ${props.hintText && "grid lg:grid-cols-5 divide-x"}`}>
+      <div className={`h-full px-6 p-3 overflow-auto  ${props.className} ${props.hintText && "lg:col-span-2"}`}>
         {props.children}
       </div>
 

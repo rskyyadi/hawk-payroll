@@ -7,9 +7,11 @@ import { DataTypePagination } from "@/types";
 export function TableList({
     dataList,
     isLoading,
+    asModal,
 }: {
     dataList: DataTypePagination<ListType>
     isLoading: boolean,
+    asModal?: boolean,
 }) {
     return (
         <div>
@@ -18,7 +20,7 @@ export function TableList({
                     <thead>
                         <tr>
                             <th>NO</th>
-                            <th colSpan={2}>INVOICE ID#</th>
+                            <th colSpan={asModal ? 1 : 2}>INVOICE ID#</th>
                             <th>DATE</th>
                             <th>EMPLOYEE</th>
                             <th>LOCATION</th>
@@ -27,13 +29,13 @@ export function TableList({
                             <th className="whitespace-pre-line">TOTAL SALES</th>
                             <th className="whitespace-pre-line">TOTAL PAID</th>
                             <th className="whitespace-pre-line">TOTAL EXCHANGE</th>
-                            <th>ACTION</th>
+                            {!asModal && <th>ACTION</th>}
                         </tr>
                     </thead>
                     <tbody>
                         {isLoading || dataList?.payload.length === 0 ? (
                             <tr>
-                                <td colSpan={12} className="text-center">
+                                <td colSpan={asModal ? 11 : 12} className="text-center">
                                     <Loading loading={isLoading} errorText={isLoading ? "" : "No data available"} />
                                 </td>
                             </tr>
@@ -48,7 +50,7 @@ export function TableList({
                                         totalData: dataList.pagination_data?.total ?? 0
                                     })}
                                 </td>
-                                <td ><IoSendSharp /></td>
+                                {!asModal && <td ><IoSendSharp /></td>}
                                 <td>{item.trx_code}</td>
                                 <td>{item.transaction_date}</td>
                                 <td>{item.employee.employee_name}</td>
@@ -58,12 +60,14 @@ export function TableList({
                                 <td className="text-right">{item.total_sales ? convertNumber(item.total_sales).intoCurrency : 0}</td>
                                 <td className="text-right">{item.paid ? convertNumber(item.paid).intoCurrency : 0}</td>
                                 <td className="text-right">{item.exchange ? convertNumber(item.exchange).intoCurrency : 0}</td>
-                                <td>
-                                    <section className="flex justify-center">
-                                        <ActionButton.Update />
-                                        <ActionButton.Delete />
-                                    </section>
-                                </td>
+                                {!asModal && (
+                                    <td>
+                                        <section className="flex justify-center">
+                                            <ActionButton.Update />
+                                            <ActionButton.Delete />
+                                        </section>
+                                    </td>
+                                )}
                             </tr>
                         ))}
                     </tbody>

@@ -27,7 +27,7 @@ export const Input = forwardRef((props: Type, ref) => {
         ref={ref}
         type={props?.type}
         placeholder={props.disabled ? "-" : props.placeholder}
-        className={`input input-bordered dark:border-gray-400 ${props.inputClass} ${props.error && "!input-error"} ${props.textRight ? "text-right" : ""}`}
+        className={`input input-bordered ${props.inputClass} ${props.error && "!input-error"} ${props.textRight ? "text-right" : ""}`}
       />
 
       {props.error && (

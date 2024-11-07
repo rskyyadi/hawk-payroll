@@ -69,8 +69,8 @@ export const Select = forwardRef(
         value: "!text-error"
       },
       false: {
-        control: "dark:!border-gray-400",
-        value: "dark:!text-gray-400"
+        control: "",
+        value: ""
       }
     }
 
@@ -124,16 +124,10 @@ export const Select = forwardRef(
                 props.controlClass
               } ${
                 props.isDisabled
-                  ? "!bg-gray-200 dark:!bg-slate-800 dark:!border-slate-800"
+                  ? "!bg-gray-200"
                   : "!bg-base-100"
               } ${error[props.error ? "true" : "false"].control}`,
             menu: () => "!bg-base-100",
-            option: (state) =>
-              state.isFocused
-                ? "dark:!bg-gray-900"
-                : state.isSelected
-                ? "dark:!bg-gray-500"
-                : "",
             singleValue: () => `${error[props.error ? "true" : "false"].value}`,
             placeholder: () => `${error[props.error ? "true" : "false"].value}`,
             dropdownIndicator: () =>

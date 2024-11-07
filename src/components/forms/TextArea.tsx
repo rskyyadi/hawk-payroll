@@ -30,7 +30,7 @@ export const Textarea = forwardRef(
         <textarea
           {...props}
           ref={ref}
-          className={`textarea textarea-bordered dark:border-gray-400 h-24 ${
+          className={`textarea textarea-bordered h-24 ${
             props.error && "!textarea-error"
           }`}
         />
