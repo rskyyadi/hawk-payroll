@@ -3,7 +3,7 @@ import { Fragment, useState } from "react"
 
 // Components
 import { Button, ErrorText, Modal, RightLayout, RowList, Select } from "@/components"
-import { AddSalesPerson, AddVendor, ButtonSection, NewCustomer, Payment, ProductDetail, ProductForm } from "./components"
+import { AddSalesPerson, AddVendor, ButtonSection, NewCustomer, Payment, ProductDetail, ProductForm, QuickFind } from "./components"
 
 // Contexts
 import { DetailContext, ModalContext, PaymentContext } from "./contexts"
@@ -25,16 +25,12 @@ import type { SuccessFetch } from "@/types"
 import type { CustomerType, ListType, FormType } from "./types"
 
 // Utils
-import { convertNumber, useApi, useHandleAuth } from "@/utils"
+import { convertNumber, useApi, useHandleAuth, useToggle } from "@/utils"
 import { type FormType as CustomerFormType, getAddress, useCodeInvoice, validationSchema, sumOrder, resetAlert, useEmployee, useVendor, checkStock } from "./utils"
 
 export default function RecordSale(): JSX.Element {
   // Vars
   const menuList: ListType[] = [
-    {
-      icon: TbSearch,
-      label: "Quick Find"
-    },
     {
       icon: TbBook2,
       label: "Register Sales"
@@ -317,6 +313,8 @@ export default function RecordSale(): JSX.Element {
                 >
                   <Payment />
                 </PaymentContext.Provider>
+
+                <QuickFind />
 
                 {menuList.map((item, key) => (
                   <ButtonSection

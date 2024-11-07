@@ -6,7 +6,9 @@ import { FilterType } from "./types";
 import { useList } from "./utils";
 import { PaginationData } from "@/components/navigations/PaginationData";
 
-export default function Sale() {
+export default function Sale(params: {
+    asModal?: boolean
+}) {
 
     const thisMonthDate = thisMonth();
     const todayDate = today();
@@ -25,10 +27,12 @@ export default function Sale() {
     const { data, isLoading } = useList(pagination);
 
     return (
-        <section className="container my-5 flex flex-col px-5 gap-5">
-            <section>
-                <HeaderMenu title="REGISTER SALE" />
-            </section>
+        <section className={`container flex flex-col px-5 gap-5 ${!params.asModal && "my-5"}`}>
+            {!params.asModal && (
+                <section>
+                    <HeaderMenu title="REGISTER SALE" />
+                </section>
+            )}
 
             <section>
                 <Filter
@@ -43,6 +47,7 @@ export default function Sale() {
 
             <section>
                 <TableList
+                    asModal={params.asModal}
                     dataList={data}
                     isLoading={isLoading}
                 />
