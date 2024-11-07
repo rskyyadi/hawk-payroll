@@ -14,7 +14,7 @@ import { ErrorMessage } from "@hookform/error-message"
 import { yupResolver } from "@hookform/resolvers/yup"
 
 // Icons
-import { TbBook2, TbCalendarMonth, TbEdit, TbInfoCircle, TbLogout, TbMail, TbPrinter, TbSearch, TbSettings, TbTrash } from "react-icons/tb"
+import { TbBook2, TbCalendarMonth, TbCashBanknote, TbEdit, TbInfoCircle, TbLogout, TbMail, TbPrinter, TbSearch, TbSettings, TbShoppingCart, TbShoppingCartCancel, TbTrash } from "react-icons/tb"
 
 // Third-Party Libraries
 import toast from "react-hot-toast"
@@ -27,6 +27,7 @@ import type { CustomerType, ListType, FormType } from "./types"
 // Utils
 import { convertNumber, useApi, useHandleAuth, useToggle } from "@/utils"
 import { type FormType as CustomerFormType, getAddress, useCodeInvoice, validationSchema, sumOrder, resetAlert, useEmployee, useVendor, checkStock } from "./utils"
+import { IconType } from "react-icons"
 
 export default function RecordSale(): JSX.Element {
   // Vars
@@ -135,6 +136,7 @@ export default function RecordSale(): JSX.Element {
               <FindCustomer onSuccess={setCustomer} />
 
               <section className="flex gap-3">
+                <Status />
                 <NewCustomer onSuccess={setCustomer} />
 
                 <label htmlFor="my-drawer-2" aria-label="open sidebar" className="btn btn-square btn-ghost lg:hidden">
@@ -629,5 +631,50 @@ function SalesPerson(): JSX.Element {
         </tr>
       ))}
     </ModalContext.Provider>
+  )
+}
+
+function Status(): JSX.Element {
+  // Hooks
+  const [status, setStatus] = useState<number>(0)
+
+  // Vars
+  const statusList: {
+    [key: string]: {
+      color: string
+      icon: IconType
+    }
+  } = {
+    0: {
+      icon: TbShoppingCart,
+      color: "bg-success"
+    },
+    1: {
+      icon: TbShoppingCartCancel,
+      color: "bg-blue-400"
+    },
+    2: {
+      icon: TbCashBanknote,
+      color: "bg-error"
+    },
+  }
+  const Icon = statusList[status].icon
+
+  return (
+    <Button
+      color="ghost"
+      className={statusList[status].color}
+      onClick={() => {
+        toast.success("Transaction status has been changed")
+
+        if (status === 2) {
+          return setStatus(0)
+        }
+
+        setStatus(prev => prev + 1)
+      }}
+    >
+      <Icon />
+    </Button>
   )
 }
