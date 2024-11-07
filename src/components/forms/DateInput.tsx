@@ -30,7 +30,7 @@ export const DateInput = forwardRef((props: Type, ref) => {
         ref={ref}
         dateFormat={props.dateFormat ?? "dd/MM/yyyy"}
         placeholder={props.disabled ? "-" : props.placeholderText}
-        className={`w-full input input-bordered dark:border-gray-400 ${
+        className={`w-full input input-bordered ${
           props.error && "!input-error"
         } ${props.className}`}
         wrapperClassName="w-full"
