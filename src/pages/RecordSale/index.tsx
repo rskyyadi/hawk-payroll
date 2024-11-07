@@ -14,20 +14,20 @@ import { ErrorMessage } from "@hookform/error-message"
 import { yupResolver } from "@hookform/resolvers/yup"
 
 // Icons
-import { TbBook2, TbCalendarMonth, TbCashBanknote, TbEdit, TbInfoCircle, TbLogout, TbMail, TbPrinter, TbSearch, TbSettings, TbShoppingCart, TbShoppingCartCancel, TbTrash } from "react-icons/tb"
+import { TbBook2, TbCalendarMonth, TbCashBanknote, TbEdit, TbInfoCircle, TbLogout, TbMail, TbPrinter, TbSettings, TbShoppingCart, TbShoppingCartCancel, TbTrash } from "react-icons/tb"
 
 // Third-Party Libraries
 import toast from "react-hot-toast"
 import { Link } from "react-router-dom"
 
 // Types
+import type { IconType } from "react-icons"
 import type { SuccessFetch } from "@/types"
 import type { CustomerType, ListType, FormType } from "./types"
 
 // Utils
-import { convertNumber, useApi, useHandleAuth, useToggle } from "@/utils"
+import { convertNumber, useApi, useHandleAuth } from "@/utils"
 import { type FormType as CustomerFormType, getAddress, useCodeInvoice, validationSchema, sumOrder, resetAlert, useEmployee, useVendor, checkStock } from "./utils"
-import { IconType } from "react-icons"
 
 export default function RecordSale(): JSX.Element {
   // Vars
