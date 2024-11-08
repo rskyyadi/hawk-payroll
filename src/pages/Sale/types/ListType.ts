@@ -14,5 +14,6 @@ export interface ListType {
     qty_order: number,
     total_sales: number,
     paid: number,
-    exchange: number
+    exchange: number,
+    approval_status: number
 }

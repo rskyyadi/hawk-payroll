@@ -24,7 +24,16 @@ export default function Sale(params: {
         keyword: "",
     });
 
-    const { data, isLoading } = useList(pagination);
+    const dataList = useList({
+        ...pagination,
+        onSuccess: (data) => {
+            setPagination({
+                ...pagination,
+                total: data.total,
+                pages: data.pages,
+                size: data.size
+            })
+        }});
 
     return (
         <section className={`container flex flex-col px-5 gap-5 ${!params.asModal && "my-5"}`}>
@@ -48,15 +57,14 @@ export default function Sale(params: {
             <section>
                 <TableList
                     asModal={params.asModal}
-                    dataList={data}
-                    isLoading={isLoading}
+                    dataList={dataList}
                 />
 
                 <div className="mt-5">
                     <PaginationData
                         data={{
                             pagination_data: {
-                                size: data.pagination_data?.size ?? 1
+                                size: dataList?.paging?.size ?? 1
                             }
                         }}
                         pagination={pagination}
@@ -68,9 +76,9 @@ export default function Sale(params: {
             <section>
                 <div className="mt-4">
                 <Summary
-                    sumDataSales={data.payload.reduce((prev, curr) => prev + curr.total_sales, 0)}
-                    sumDataPaid={data.payload.reduce((prev, curr) => prev + curr.paid, 0)}
-                    sumDataExchange={data.payload.reduce((prev, curr) => prev + curr.exchange, 0)}
+                    sumDataSales={dataList.data.reduce((prev, curr) => prev + curr.total_sales, 0)}
+                    sumDataPaid={dataList.data.reduce((prev, curr) => prev + curr.paid, 0)}
+                    sumDataExchange={dataList.data.reduce((prev, curr) => prev + curr.exchange, 0)}
                 />
                 </div>
             </section>

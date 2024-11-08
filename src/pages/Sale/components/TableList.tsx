@@ -1,16 +1,14 @@
 import { ActionButton, BaseTable, Loading, TableNumber } from "@/components";
-import { ListType } from "../types";
-import { IoSendSharp } from "react-icons/io5";
 import { convertNumber } from "@/utils";
-import { DataTypePagination } from "@/types";
+import { Detail } from "./Detail";
+import { useList } from "../utils";
+
 
 export function TableList({
     dataList,
-    isLoading,
     asModal,
 }: {
-    dataList: DataTypePagination<ListType>
-    isLoading: boolean,
+    dataList: ReturnType<typeof useList>
     asModal?: boolean,
 }) {
     return (
@@ -33,24 +31,24 @@ export function TableList({
                         </tr>
                     </thead>
                     <tbody>
-                        {isLoading || dataList?.payload.length === 0 ? (
+                        {dataList?.isLoading || dataList?.data.length === 0 ? (
                             <tr>
                                 <td colSpan={asModal ? 11 : 12} className="text-center">
-                                    <Loading loading={isLoading} errorText={isLoading ? "" : "No data available"} />
+                                    <Loading loading={dataList?.isLoading} errorText={dataList.isLoading ? "" : "No data available"} />
                                 </td>
                             </tr>
-                        ) : dataList.payload.map((item, key) => (
+                        ) : dataList.data.map((item, key) => (
                             <tr>
                                 <td>
                                     {TableNumber({
                                         index: key,
-                                        dataLength: dataList.pagination_data?.size ?? 5,
-                                        pageCurrent: dataList.pagination_data?.page ?? 1,
-                                        limit: dataList.pagination_data?.size ?? 1,
-                                        totalData: dataList.pagination_data?.total ?? 0
+                                        dataLength: dataList?.paging?.limit ?? 5,
+                                        pageCurrent: dataList?.paging?.page ?? 1,
+                                        limit: dataList?.paging?.size ?? 1,
+                                        totalData: dataList?.paging?.total ?? 0
                                     })}
                                 </td>
-                                {!asModal && <td ><IoSendSharp /></td>}
+                                {!asModal && <td><Detail/></td>}
                                 <td>{item.trx_code}</td>
                                 <td>{item.transaction_date}</td>
                                 <td>{item.employee.employee_name}</td>
@@ -63,7 +61,7 @@ export function TableList({
                                 {!asModal && (
                                     <td>
                                         <section className="flex justify-center">
-                                            <ActionButton.Update />
+                                            {/* {item.approval_status === 1 && <ActionButton.Update />} */}
                                             <ActionButton.Delete />
                                         </section>
                                     </td>
