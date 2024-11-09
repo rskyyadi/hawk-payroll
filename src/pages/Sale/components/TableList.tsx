@@ -1,7 +1,9 @@
-import { ActionButton, BaseTable, Loading, TableNumber } from "@/components";
+import {BaseTable, Loading, TableNumber } from "@/components";
 import { convertNumber } from "@/utils";
 import { Detail } from "./Detail";
 import { useList } from "../utils";
+import { Delete } from "./Delete";
+import moment from "moment";
 
 
 export function TableList({
@@ -48,9 +50,12 @@ export function TableList({
                                         totalData: dataList?.paging?.total ?? 0
                                     })}
                                 </td>
-                                {!asModal && <td><Detail/></td>}
+                                {!asModal && 
+                                    <td>
+                                        <Detail invoiceId= {item.invoice_id}/>
+                                    </td>}
                                 <td>{item.trx_code}</td>
-                                <td>{item.transaction_date}</td>
+                                <td>{moment(item.transaction_date).format("DD/MM/YYYY")}</td>
                                 <td>{item.employee.employee_name}</td>
                                 <td>{item.location.location_name}</td>
                                 <td>{item.customer.customer_name}</td>
@@ -61,8 +66,7 @@ export function TableList({
                                 {!asModal && (
                                     <td>
                                         <section className="flex justify-center">
-                                            {/* {item.approval_status === 1 && <ActionButton.Update />} */}
-                                            <ActionButton.Delete />
+                                            {item.approval_status === 1 && <Delete data={item}/>}
                                         </section>
                                     </td>
                                 )}
