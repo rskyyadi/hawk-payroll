@@ -1,88 +1,93 @@
+import { PaginationData } from "@/components/navigations/PaginationData";
 import { HeaderMenu } from "@/components/widgets";
-import { Filter, Summary, TableList } from "./components";
 import { thisMonth, today } from "@/utils";
 import { useState } from "react";
+import { Filter, Summary, TableList } from "./components";
 import { FilterType } from "./types";
 import { useList } from "./utils";
-import { PaginationData } from "@/components/navigations/PaginationData";
+import { APPROVE_STATUS } from "./vars";
 
 export default function Sale(params: {
-    asModal?: boolean
+  asModal?: boolean
 }) {
 
-    const thisMonthDate = thisMonth();
-    const todayDate = today();
+  const thisMonthDate = thisMonth();
+  const todayDate = today();
 
-    const [pagination, setPagination] = useState<FilterType>({
-        fromDate: thisMonthDate.fromDate,
-        toDate: todayDate,
-        page: 1,
-        limit: 10,
-        total: 0,
-        pages: 1,
-        size: 0,
-        keyword: "",
-    });
+  const [pagination, setPagination] = useState<FilterType>({
+    fromDate: thisMonthDate.fromDate,
+    toDate: todayDate,
+    page: 1,
+    limit: 10,
+    total: 0,
+    pages: 1,
+    size: 0,
+    keyword: "",
+    approve_status: APPROVE_STATUS.PENDING as unknown as string,
+  });
 
-    const dataList = useList({
+  const dataList = useList({
+    ...pagination,
+    onSuccess: (data) => {
+      setPagination({
         ...pagination,
-        onSuccess: (data) => {
-            setPagination({
-                ...pagination,
-                total: data.total,
-                pages: data.pages,
-                size: data.size
-            })
-        }});
+        total: data.total,
+        pages: data.pages,
+        size: data.size
+      })
+    }
+  });
 
-    return (
-        <section className={`container flex flex-col px-5 gap-5 ${!params.asModal && "my-5"}`}>
-            {!params.asModal && (
-                <section>
-                    <HeaderMenu title="REGISTER SALE" />
-                </section>
-            )}
-
-            <section>
-                <Filter
-                    fromDate={pagination.fromDate}
-                    toDate={pagination.toDate}
-                    search={pagination.keyword}
-                    onChangeDateFrom={(date: string) => setPagination({ ...pagination, fromDate: date })}
-                    onChangeDateTo={(date: string) => setPagination({ ...pagination, toDate: date })}
-                    onChangeSearch={(search: string) => setPagination({ ...pagination, keyword: search })}
-                />
-            </section>
-
-            <section>
-                <TableList
-                    asModal={params.asModal}
-                    dataList={dataList}
-                />
-
-                <div className="mt-5">
-                    <PaginationData
-                        data={{
-                            pagination_data: {
-                                size: dataList?.paging?.size ?? 1
-                            }
-                        }}
-                        pagination={pagination}
-                        setPagination={setPagination}
-                    />
-                </div>
-            </section>
-
-            <section>
-                <div className="mt-4">
-                <Summary
-                    sumDataSales={dataList.data.reduce((prev, curr) => prev + curr.total_sales, 0)}
-                    sumDataPaid={dataList.data.reduce((prev, curr) => prev + curr.paid, 0)}
-                    sumDataExchange={dataList.data.reduce((prev, curr) => prev + curr.exchange, 0)}
-                />
-                </div>
-            </section>
-
+  return (
+    <section className={`container flex flex-col px-5 gap-5 ${!params.asModal && "my-5"}`}>
+      {!params.asModal && (
+        <section>
+          <HeaderMenu title="REGISTER SALE" />
         </section>
-    )
+      )}
+
+      <section>
+        <Filter
+          fromDate={pagination.fromDate}
+          toDate={pagination.toDate}
+          search={pagination.keyword}
+          approve_status={pagination.approve_status}
+          onChangeDateFrom={(date: string) => setPagination({ ...pagination, fromDate: date })}
+          onChangeDateTo={(date: string) => setPagination({ ...pagination, toDate: date })}
+          onChangeSearch={(search: string) => setPagination({ ...pagination, keyword: search })}
+          onChangeStatus={(status?: string) => setPagination({ ...pagination, approve_status: status ? status : undefined })}
+        />
+      </section>
+
+      <section>
+        <TableList
+          asModal={params.asModal}
+          dataList={dataList}
+        />
+
+        <div className="mt-5">
+          <PaginationData
+            data={{
+              pagination_data: {
+                size: dataList?.paging?.size ?? 1
+              }
+            }}
+            pagination={pagination}
+            setPagination={setPagination}
+          />
+        </div>
+      </section>
+
+      <section>
+        <div className="mt-4">
+          <Summary
+            sumDataSales={dataList.data.reduce((prev, curr) => prev + curr.total_sales, 0)}
+            sumDataPaid={dataList.data.reduce((prev, curr) => prev + curr.paid, 0)}
+            sumDataExchange={dataList.data.reduce((prev, curr) => prev + curr.exchange, 0)}
+          />
+        </div>
+      </section>
+
+    </section>
+  )
 }

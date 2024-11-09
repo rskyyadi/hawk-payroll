@@ -1,6 +1,7 @@
 export interface ListType {
     invoice_id: number,
     trx_code: string,
+    approve_status: number,
     transaction_date: string,
     employee: {
         employee_name: string
