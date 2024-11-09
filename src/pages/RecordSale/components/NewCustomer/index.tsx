@@ -1,11 +1,11 @@
 // React
-import { Fragment } from "react"
+import { Fragment, useEffect } from "react"
 
 // Components
 import { Button, Input, Label, Modal, Select } from "@/components"
 
 // Form
-import { Controller, FormProvider, useForm, useFormContext } from "react-hook-form"
+import { Controller, FormProvider, useForm, useFormContext, useWatch } from "react-hook-form"
 import { yupResolver } from "@hookform/resolvers/yup"
 
 // Third-Party Libraries
@@ -17,7 +17,7 @@ import type { CustomerType } from "../../types"
 
 // Utils
 import { useApi, useToggle } from "@/utils"
-import { type FormType, useCountryList, validationSchema } from "./utils"
+import { type FormType, useCountryList, useProvinceList, validationSchema } from "./utils"
 
 export function NewCustomer(params: { onSuccess: (customer: CustomerType) => void }): JSX.Element {
   // Hooks
@@ -52,7 +52,9 @@ function ModalSection(params: {
   // Form
   const defaultValues: FormType = {
     address: "",
+    email: "",
     country_id: "",
+    province_id: "",
     customer_name: "",
     handphone: ""
   }
@@ -152,8 +154,35 @@ function ModalSection(params: {
               )}
             />
 
+            <Controller
+              name="email"
+              control={methods.control}
+              render={({ field, fieldState }) => (
+                <tr>
+                  <td>
+                    <Label
+                      text="EMAIL"
+                      error={Boolean(fieldState.error)}
+                    />
+                  </td>
+
+                  <td>
+                    <Input
+                      {...field}
+                      type="email"
+                      error={fieldState.error?.message}
+                    />
+                  </td>
+                </tr>
+              )}
+            />
+
             <FormProvider {...methods}>
               <Country />
+            </FormProvider>
+
+            <FormProvider {...methods}>
+              <Province />
             </FormProvider>
 
             <Controller
@@ -217,6 +246,56 @@ function Country(): JSX.Element {
           <td>
             <Select
               placeholder="Select Country"
+              error={fieldState.error?.message}
+              isLoading={isLoading}
+              options={data}
+              value={data.find(item => item.value === field.value)}
+              onChange={res => {
+                if (res) {
+                  field.onChange(res.value)
+                }
+              }}
+            />
+          </td>
+        </tr>
+      )}
+    />
+  )
+}
+
+function Province(): JSX.Element {
+  // Hooks
+
+  // Form
+  const { control } = useFormContext<FormType>()
+
+  const country_id = useWatch({
+    control,
+    name: "country_id"
+  })
+  const { data, isLoading, refetch } = useProvinceList()
+
+  useEffect(() => {
+    refetch(country_id)
+    // eslint-disable-next-line
+  }, [country_id])
+
+  return (
+    <Controller
+      name="province_id"
+      control={control}
+      render={({ field, fieldState }) => (
+        <tr>
+          <td>
+            <Label
+              text="PROVINCE"
+              error={Boolean(fieldState.error)}
+            />
+          </td>
+
+          <td>
+            <Select
+              placeholder="Select Province"
               error={fieldState.error?.message}
               isLoading={isLoading}
               options={data}
