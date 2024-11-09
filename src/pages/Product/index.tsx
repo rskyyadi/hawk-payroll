@@ -5,7 +5,7 @@ import { FilterType } from "./types";
 import { useList } from "./utils";
 
 export default function Product(params: { asModal?: boolean }) {
-    const [pagination, setPagination] = useState<FilterType>({ product_group_id: null, search: "" });
+    const [pagination, setPagination] = useState<FilterType>({ product_group_id: null, search: "" } as FilterType);
     const { data, isLoading } = useList(pagination);
 
     return (

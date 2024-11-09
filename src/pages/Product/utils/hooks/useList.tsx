@@ -4,8 +4,7 @@ import { FilterType, ListType } from "../../types";
 import { DataTypePagination, SuccessFetch } from "@/types";
 
 
-export function useList({ fromDate, toDate, keyword, page, limit }: FilterType) { 
-   
+export function useList({ fromDate, toDate, keyword, page, limit }: FilterType) {
     const api = useApi();
     const [data, setData] = useState<DataTypePagination<ListType>>(defaultValue);
     const [isLoading, setLoading] = useState(true);
@@ -31,7 +30,7 @@ export function useList({ fromDate, toDate, keyword, page, limit }: FilterType) 
             setLoading(true);
         }
 
-          // eslint-disable-next-line
+        // eslint-disable-next-line
     }, [page, fromDate, toDate, keyword, limit])
 
     return { data, isLoading }
