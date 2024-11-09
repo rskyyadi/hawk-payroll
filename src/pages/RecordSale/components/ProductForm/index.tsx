@@ -107,7 +107,15 @@ export function ProductForm(params: {
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <section className="join gap-1">
-        <ProductGrid isDisabled={params.isDisabled} />
+        <ProductGrid
+          isDisabled={params.isDisabled}
+          onSuccess={product => {
+            // Vars
+            const sku: string = product.product_sku.length ? product.product_sku[0].sku : ""
+
+            getDetail(sku, product, 1)
+          }}
+        />
 
         <Controller
           name="product_barcode"
@@ -198,6 +206,7 @@ function Product(params: {
 
 function ProductGrid(params: {
   isDisabled?: boolean
+  onSuccess: (product: ProductListType) => void
 }): JSX.Element {
   // Hooks
   const { customer } = useContext(PaymentContext)
@@ -252,20 +261,22 @@ function ProductGrid(params: {
                             {!filteredData.length ? (
                               <Loading />
                             ) : filteredData.map((item, key) => (
-                              <div
+                              <button
                                 key={key}
-                                className="w-52 p-1 border cursor-pointer"
+                                onClick={() => params.onSuccess(item)}
                               >
-                                <div
-                                  className="aspect-square w-full bg-center bg-cover bg-no-repeat bg-black"
-                                  style={{ backgroundImage: `url(${item.product_foto})` }}
-                                />
+                                <div className="w-52 p-1 border cursor-pointer">
+                                  <div
+                                    className="aspect-square w-full bg-center bg-cover bg-no-repeat bg-black"
+                                    style={{ backgroundImage: `url(${item.product_foto})` }}
+                                  />
 
-                                <div className="p-1 text-lg font-bold">
-                                  <div>{item.label} (x {item.soh})</div>
-                                  <div>IDR {convertNumber(item[getPriceByLevel(customer?.price_level_name ?? "")] ?? 0).intoCurrency}</div>
+                                  <div className="p-1 text-lg font-bold">
+                                    <div>{item.label} (x {item.soh})</div>
+                                    <div>IDR {convertNumber(item[getPriceByLevel(customer?.price_level_name ?? "")] ?? 0).intoCurrency}</div>
+                                  </div>
                                 </div>
-                              </div>
+                              </button>
                             ))}
                           </section>
                         </TabPanel>
