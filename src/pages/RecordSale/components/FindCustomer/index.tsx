@@ -199,13 +199,13 @@ function TransactionHistory(params: { customer_id: number }): JSX.Element {
         <DateInput
           label="DATE START"
           selected={moment(filter.start_date).toDate()}
-          onChange={(res) => setDateFilter("start_date", moment(res).format("YYYY-MM-DD"))}
+          onChange={(res: Date | null) => setDateFilter("start_date", moment(res).format("YYYY-MM-DD"))}
         />
 
         <DateInput
           label="DATE END"
           selected={moment(filter.end_date).toDate()}
-          onChange={(res) => setDateFilter("end_date", moment(res).format("YYYY-MM-DD"))}
+          onChange={(res: Date | null) => setDateFilter("end_date", moment(res).format("YYYY-MM-DD"))}
         />
       </section>
 
