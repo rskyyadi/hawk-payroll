@@ -6,7 +6,7 @@ import { Button, RightLayout, Select } from "@/components"
 import { AddSalesPerson, AddVendor, ButtonSection, FindCustomer, NewCustomer, Payment, ProductDetail, ProductForm, QuickFind } from "./components"
 
 // Contexts
-import { DetailContext, ModalContext, PaymentContext } from "./contexts"
+import { DetailContext, ModalContext, PaymentContext, ProductListProvider } from "./contexts"
 
 // Form
 import { Controller, FormProvider, useFieldArray, useForm, useFormContext } from "react-hook-form"
@@ -173,40 +173,42 @@ export default function RecordSale(): JSX.Element {
                   </section>
                 </section>
 
-                <ProductForm
-                  isDisabled={!customer}
-                  onSuccess={async (value) => {
-                    // Vars
-                    const findIndex = fields.findIndex(item => item.product_id === value.product_id)
-
-                    if (findIndex !== -1) {
+                <ProductListProvider>
+                  <ProductForm
+                    isDisabled={!customer}
+                    onSuccess={async (value) => {
                       // Vars
-                      const data = fields.find(item => item.product_id === value.product_id)!
-                      const qty: number = (data.qty ?? 0) + value.qty
+                      const findIndex = fields.findIndex(item => item.product_id === value.product_id)
 
-                      return checkStock(
+                      if (findIndex !== -1) {
+                        // Vars
+                        const data = fields.find(item => item.product_id === value.product_id)!
+                        const qty: number = (data.qty ?? 0) + value.qty
+
+                        return checkStock(
+                          api,
+                          value.product_id,
+                          qty,
+                          userToken!.location_id!
+                        ).then(() => {
+                          update(findIndex, {
+                            ...data,
+                            qty
+                          })
+                        })
+                      }
+
+                      checkStock(
                         api,
                         value.product_id,
-                        qty,
+                        value.qty,
                         userToken!.location_id!
                       ).then(() => {
-                        update(findIndex, {
-                          ...data,
-                          qty
-                        })
+                        append(value)
                       })
-                    }
-
-                    checkStock(
-                      api,
-                      value.product_id,
-                      value.qty,
-                      userToken!.location_id!
-                    ).then(() => {
-                      append(value)
-                    })
-                  }}
-                />
+                    }}
+                  />
+                </ProductListProvider>
               </section>
 
               <div className="min-w-[100px] text-white">
