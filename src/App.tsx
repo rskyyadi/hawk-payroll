@@ -17,6 +17,7 @@ import RecordTask from "./pages/RecordTask"
 import RecordTaskEdit from "./pages/RecordTask/Edit"
 import RecordTaskCreate from "./pages/RecordTask/Create"
 import Sale from "./pages/Sale"
+// import Product from "./pages/Product"
 
 // Third-Party Libraries
 import { jwtDecode } from "jwt-decode"
@@ -97,6 +98,7 @@ export default function App(): JSX.Element {
                       },
                       {
                         path: "product",
+                        // element: <Product />
                         element: <div>Product</div>
                       },
                       {
