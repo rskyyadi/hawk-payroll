@@ -271,7 +271,7 @@ function ProductGrid(params: {
                                     style={{ backgroundImage: `url(${item.product_foto})` }}
                                   />
 
-                                  <div className="p-1 text-lg font-bold">
+                                  <div className="p-1 text-lg text-left font-bold">
                                     <div>{item.label} (x {item.soh})</div>
                                     <div>IDR {convertNumber(item[getPriceByLevel(customer?.price_level_name ?? "")] ?? 0).intoCurrency}</div>
                                   </div>
