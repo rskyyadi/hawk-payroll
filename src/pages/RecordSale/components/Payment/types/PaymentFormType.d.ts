@@ -2,7 +2,7 @@
 import type { SellerType } from "@/pages/RecordSale/types"
 import type { PaymentDetailType } from "../utils"
 
-interface Type extends PaymentDetailType {
+export interface Type extends PaymentDetailType {
   amount: number
   label: string
   trx: number

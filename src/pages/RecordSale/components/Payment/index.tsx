@@ -29,7 +29,7 @@ import type { PaymentFormType, SubmitType } from "./types"
 // Utils
 import { convertNumber, useApi, useHandleAuth, useToggle } from "@/utils"
 import { getTotal, submitOrder, sumOrder } from "../../utils"
-import { insufficient, sumAmount } from "./utils"
+import { defaultCardValue, insufficient, sumAmount } from "./utils"
 
 export function Payment(): JSX.Element {
   // Hooks
@@ -73,68 +73,7 @@ function FormSection(params: { toggle: () => void }): JSX.Element {
   const sum = sumOrder(detail)
   const defaultValues: PaymentFormType = {
     totalPaid: 0,
-    card: [
-      {
-        amount: 0,
-        autorisation_code: "",
-        card_name: "",
-        card_number: "",
-        name_on_card: "",
-        note: "",
-        trx: 2,
-        label: "Cash"
-      },
-      {
-        amount: 0,
-        autorisation_code: "",
-        card_name: "",
-        card_number: "",
-        name_on_card: "",
-        note: "",
-        trx: 3,
-        label: "Credit Card"
-      },
-      {
-        amount: 0,
-        autorisation_code: "",
-        card_name: "",
-        card_number: "",
-        name_on_card: "",
-        note: "",
-        trx: 4,
-        label: "Debit Card"
-      },
-      {
-        amount: 0,
-        autorisation_code: "",
-        card_name: "",
-        card_number: "",
-        name_on_card: "",
-        note: "",
-        trx: 5,
-        label: "Qris"
-      },
-      {
-        amount: 0,
-        autorisation_code: "",
-        card_name: "",
-        card_number: "",
-        name_on_card: "",
-        note: "",
-        trx: 6,
-        label: "E-Money"
-      },
-      {
-        amount: 0,
-        autorisation_code: "",
-        card_name: "",
-        card_number: "",
-        name_on_card: "",
-        note: "",
-        trx: 7,
-        label: "Voucher"
-      },
-    ]
+    card: defaultCardValue
   }
   const methods = useForm<PaymentFormType>({
     defaultValues

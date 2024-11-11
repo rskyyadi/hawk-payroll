@@ -15,16 +15,18 @@ import { Controller, FormProvider, useFieldArray, useForm, useFormContext } from
 import { TbBook2, TbCalendarMonth, TbCashBanknote, TbEdit, TbInfoCircle, TbLogout, TbMail, TbPrinter, TbSettings, TbShoppingCart, TbShoppingCartCancel, TbTrash } from "react-icons/tb"
 
 // Third-Party Libraries
+import moment from "moment"
 import toast from "react-hot-toast"
 import { Link } from "react-router-dom"
 
 // Types
 import type { IconType } from "react-icons"
-import type { CustomerType, ListType, FormType, ProductDetailType } from "./types"
+import type { CustomerType, ListType, FormType } from "./types"
 
 // Utils
-import { convertNumber, useApi, useHandleAuth } from "@/utils"
-import { useCodeInvoice, sumOrder, resetAlert, useEmployee, useVendor, checkStock } from "./utils"
+import { convertNumber, useApi, useHandleAuth, useToggle } from "@/utils"
+import { defaultCardValue } from "./components/Payment/utils"
+import { useCodeInvoice, sumOrder, resetAlert, useEmployee, useVendor, checkStock, onHold, submitOrder, getTotal } from "./utils"
 
 export default function RecordSale(): JSX.Element {
   // Vars
@@ -133,7 +135,12 @@ export default function RecordSale(): JSX.Element {
               <FindCustomer onSuccess={setCustomer} />
 
               <section className="flex gap-3">
-                <Status />
+                <Status
+                  customer={customer}
+                  code={code?.next_code ?? ""}
+                  onSuccess={resetTransaction}
+                />
+
                 <NewCustomer onSuccess={setCustomer} />
 
                 <label htmlFor="my-drawer-2" aria-label="open sidebar" className="btn btn-square btn-ghost lg:hidden">
@@ -470,11 +477,19 @@ function SalesPerson(): JSX.Element {
   )
 }
 
-function Status(): JSX.Element {
+function Status(params: {
+  customer: null | CustomerType
+  code: string
+  onSuccess: () => void
+}): JSX.Element {
   // Hooks
-  const [status, setStatus] = useState<number>(0)
+  const api = useApi()
+  const { userTokenData } = useHandleAuth()
+  const { isActive, setActive } = useToggle(false)
 
   // Vars
+  const today: string = moment().format("YYYY-MM-DD")
+  const userToken = userTokenData()
   const statusList: {
     [key: string]: {
       color: string
@@ -494,23 +509,106 @@ function Status(): JSX.Element {
       color: "bg-error"
     },
   }
-  const Icon = statusList[status].icon
+  const Icon = statusList[0].icon
 
-  return (
-    <Button
-      color="ghost"
-      className={statusList[status].color}
-      onClick={() => {
-        toast.success("Transaction status has been changed")
+  // Form
+  const { getValues } = useFormContext<FormType>()
 
-        if (status === 2) {
-          return setStatus(0)
-        }
+  if (params.customer) {
+    return (
+      <Button
+        color="ghost"
+        loading={isActive ? "true" : undefined}
+        className={statusList[0].color}
+        onClick={async () => {
+          // Vars
+          const detail = getValues("detail")
+          const sum = sumOrder(detail)
 
-        setStatus(prev => prev + 1)
-      }}
-    >
-      <Icon />
-    </Button>
-  )
+          if (!detail.length) {
+            return toast.error("No Product selected on order")
+          }
+  
+          setActive(true)
+          onHold().then(() => {
+            submitOrder(
+              api,
+              {
+                invoice: {
+                  address: params.customer?.address ?? "",
+                  approve_status: 1,
+                  customer_id: params.customer!.customer_id,
+                  delivery_no: 1,
+                  freight: 0,
+                  location_id: userToken!.location_id!,
+                  memo: "pos transaction",
+                  promise_date: today,
+                  referensi: params.code,
+                  sales_order_id: 0,
+                  transaction_date: today,
+                  trx_code: params.code,
+                  invoice_detail: getValues("detail").map(item => {
+                    return {
+                      quantity_invoice: item.qty,
+                      product_id: item.product_id,
+                      product_sku_id: item.product_sku_id,
+                      price_invoice: item.price,
+                      discount: item.discount_value,
+                      total: getTotal(item.price, item.qty, item.discount_value, item.tax_rate),
+                      tax_id: item.tax_id
+                    }
+                  })
+                },
+                payment: {
+                  cash_amount: 0,
+                  coa_id: 0,
+                  credit_card_amount: 0,
+                  debet_card_amount: 0,
+                  deposit_amount: 0,
+                  emoney_amount: 0,
+                  evoucher_amount: 0,
+                  exchange: 0,
+                  paid: 0,
+                  payment_amount: 0,
+                  qris_amount: 0
+                },
+                paymentcard: {
+                  card: defaultCardValue
+                },
+                seller: {
+                  seller: getValues("seller").filter(item => {
+                    return item.employee_id !== ""
+                  }).map((item, key) => {
+                    return {
+                      ...item,
+                      total_invoice: sum.total,
+                      sales_person: key + 1
+                    }
+                  })
+                },
+                vendor: {
+                  vendor: getValues("vendor").filter(item => {
+                    return item.vendor_id !== ""
+                  }).map(item => {
+                    return {
+                      ...item,
+                      total_invoice: sum.total
+                    }
+                  })
+                }
+              }
+            ).then(() => {
+              params.onSuccess()
+            }).finally(() => {
+              setActive(false)
+            })
+          })
+        }}
+      >
+        <Icon />
+      </Button>
+    )
+  }
+
+  return <Fragment />
 }
