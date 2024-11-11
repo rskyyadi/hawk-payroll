@@ -1,8 +1,9 @@
 import { PaginationData } from "@/components/navigations/PaginationData"
+import { DataTypePagination } from "@/types"
+import { ListType } from "./ListType"
 
-export type FilterType = Pick<PaginationData, 'keyword' | 'page' | 'limit'> & {
-    fromDate?: string
-    toDate?: string
-    product_group_id: number | null
-    search: string
+export type FilterType = PaginationData & {
+    product_group_id?: number | null
+    sort?: string
+    onSuccess?: (paging: DataTypePagination<ListType>["pagination_data"]) => void
 }

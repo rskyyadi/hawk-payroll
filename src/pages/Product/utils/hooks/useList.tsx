@@ -1,37 +1,42 @@
-import { defaultValue, useApi } from "@/utils";
+import { useApi } from "@/utils";
 import { useEffect, useState } from "react";
 import { FilterType, ListType } from "../../types";
 import { DataTypePagination, SuccessFetch } from "@/types";
 
 
-export function useList({ fromDate, toDate, keyword, page, limit }: FilterType) {
+export function useList({ product_group_id, sort, keyword, page, limit, onSuccess }: FilterType) { 
     const api = useApi();
-    const [data, setData] = useState<DataTypePagination<ListType>>(defaultValue);
+    const [data, setData] = useState<ListType[]>([]);
+    const [paging, setPaging] = useState<DataTypePagination<ListType>["pagination_data"] & { limit: number }>()
     const [isLoading, setLoading] = useState(true);
 
     const params: { [key: string]: number | string | undefined } = {}
     if (page) params.page = page;
-    if (fromDate) params.start_date = fromDate;
-    if (toDate) params.end_date = toDate;
-    if (keyword) params.search = keyword;
     if (limit) params.limit = limit;
+    if (keyword) params.search = keyword;
+    if (product_group_id) params.mr_product_group_id = product_group_id;
+    if (sort) params.sort = sort; 
 
     useEffect(() => {
-        api.get("/shop-register/sales?", { params }).then((res: SuccessFetch<DataTypePagination<ListType>>) => {
-            setData(res.data);
-        }).catch(() => {
-            setData(defaultValue);
-        }).finally(() => {
-            setLoading(false);
+        api.get("/shop-register/product?", { params })
+        .then((res: SuccessFetch<DataTypePagination<ListType>>) => {
+            const data = res.data.payload ?? []
+            const paging = res.data.pagination_data
+    
+            setData(data)
+            setPaging({ ...paging, limit: limit })
+            onSuccess?.(paging)
         })
+        .catch(() => setData([]))
+        .finally(() => setLoading(false))
 
         return () => {
-            setData(defaultValue);
+            setData([]);
             setLoading(true);
         }
 
-        // eslint-disable-next-line
-    }, [page, fromDate, toDate, keyword, limit])
+          // eslint-disable-next-line
+    }, [page, sort, product_group_id, keyword, limit])
 
-    return { data, isLoading }
+    return { data, isLoading, paging }
 }
