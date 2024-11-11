@@ -31,10 +31,11 @@ export function useProductList(): {
       `/product/sohbylocation?location_id=${userToken!.location_id}`
     ).then((res: SuccessFetch<{
       payload: {
+        discount_value?: number
         mr_product_group_name: string
         product_barcode: string
         product_foto: string
-        product_sku: { sku: string }[]
+        product_id: number
         product_name: string
         quantity_unit_sell_convention: number
         selling_distributor_price?: number
@@ -44,46 +45,39 @@ export function useProductList(): {
         selling_special_arrangement_price?: number
         selling_wholesales_price?: number
         soh: number
+        tax_id: number
+        tax_name: string
+        tax_rate: number
+        unit_sell_measure_name: string
+        product_sku: {
+          product_sku_id: number
+          sku: string
+        }[]
       }[]
     }>) => {
       // Vars
       const payload = res.data.payload
+      const isSku: boolean = subdomain?.setting.barcode_type === 2
 
-      if (subdomain?.setting.barcode_type === 2) {
-        return setData(payload.filter(item => {
+      return setData(payload.filter(item => {
+        if (isSku) {
           return item.product_sku.length
-        }).map(item => {
-          return {
-            mr_product_group_name: item.mr_product_group_name,
-            selling_distributor_price: item.selling_distributor_price ?? 0,
-            selling_factory_price: item.selling_factory_price ?? 0,
-            selling_online_price: item.selling_online_price ?? 0,
-            selling_price_retail: item.selling_price_retail ?? 0,
-            selling_special_arrangement_price: item.selling_special_arrangement_price ?? 0,
-            selling_wholesales_price: item.selling_wholesales_price ?? 0,
-            quantity_unit_sell_convention: item.quantity_unit_sell_convention,
-            soh: item.soh,
-            label: item.product_name,
-            product_foto: `${envList.base_url_api}/getimage/?imgpath=${item.product_foto}`,
-            value: item.product_sku[0].sku,
-          }
-        }))
-      }
+        }
 
-      setData(payload.map(item => {
+        return true
+      }).map(item => {
         return {
-          mr_product_group_name: item.mr_product_group_name,
+          ...item,
+          discount_value: item.discount_value ?? 0,
+          label: item.product_name,
+          product_foto: `${envList.base_url_api}/getimage/?imgpath=${item.product_foto}`,
           selling_distributor_price: item.selling_distributor_price ?? 0,
           selling_factory_price: item.selling_factory_price ?? 0,
           selling_online_price: item.selling_online_price ?? 0,
           selling_price_retail: item.selling_price_retail ?? 0,
           selling_special_arrangement_price: item.selling_special_arrangement_price ?? 0,
           selling_wholesales_price: item.selling_wholesales_price ?? 0,
-          quantity_unit_sell_convention: item.quantity_unit_sell_convention,
-          soh: item.soh,
-          label: item.product_name,
-          product_foto: `${envList.base_url_api}/getimage/?imgpath=${item.product_foto}`,
-          value: item.product_barcode
+          value: isSku ? item.product_sku[0].sku : item.product_barcode
         }
       }))
     }).catch(() => {

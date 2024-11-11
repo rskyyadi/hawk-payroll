@@ -7,7 +7,7 @@ import { Loading, Modal, Select } from "@/components"
 
 // Contexts
 import { DomainContext } from "@/contexts"
-import { PaymentContext, ProductListContext, ProductListProvider } from "../../contexts"
+import { PaymentContext, ProductListContext } from "../../contexts"
 
 // Form
 import { Controller, FormProvider, useForm, useFormContext } from "react-hook-form"
@@ -21,33 +21,47 @@ import toast from "react-hot-toast"
 import { NumericFormat } from "react-number-format"
 
 // Types
-import type { ErrorFetch, SuccessFetch } from "@/types"
-import type { ProductDetailType, Type } from "../../types"
+import type { ProductDetailType, ProductListType } from "../../types"
 
 // Utils
-import { convertNumber, useApi, useToggle } from "@/utils"
+import { convertNumber, useToggle } from "@/utils"
 import { type FormType, validationSchema, getPriceByLevel } from "./utils"
-
-// Types
-interface FetchType extends Type {
-  discount_value?: number
-  product_sku: { product_sku_id: number }[]
-  selling_distributor_price?: number
-  selling_factory_price?: number
-  selling_online_price?: number
-  selling_price_retail?: number
-  selling_special_arrangement_price?: number
-  selling_wholesales_price?: number
-}
 
 export function ProductForm(params: {
   isDisabled?: boolean
   onSuccess: (value: ProductDetailType) => void
 }): JSX.Element {
   // Hooks
-  const api = useApi()
   const domain = useContext(DomainContext)
   const { customer } = useContext(PaymentContext)
+  const { data } = useContext(ProductListContext)
+
+  // Functions
+  const isSku = (): boolean => {
+    return domain?.setting.barcode_type === 2
+  }
+  const getDetail = (
+    barcode: string,
+    product: ProductListType,
+    qty: number
+  ): void => {
+    params.onSuccess({
+      qty,
+      sku: isSku() ? barcode : "",
+      discount_value: product.discount_value,
+      price: (product[getPriceByLevel(customer?.price_level_name ?? "")] ?? 0) * product.quantity_unit_sell_convention,
+      product_sku_id: isSku() ? (product.product_sku.find(item => item.sku === barcode)?.product_sku_id ?? null) : product.product_sku.length ? product.product_sku[0].product_sku_id : null,
+      product_barcode: product.product_barcode,
+      product_id: product.product_id,
+      product_name: product.product_name,
+      quantity_unit_sell_convention: product.quantity_unit_sell_convention,
+      tax_id: product.tax_id,
+      tax_name: product.tax_name,
+      tax_rate: product.tax_rate,
+      mr_product_group_name: product.mr_product_group_name,
+      unit_sell_measure_name: product.unit_sell_measure_name
+    })
+  }
 
   // Form
   const defaultValues: FormType = {
@@ -63,103 +77,94 @@ export function ProductForm(params: {
   const onSubmit = (value: FormType): Promise<void> => {
     return new Promise<void>((resolve) => {
       // Vars
-      const barcode = value.product_barcode !== "" ? value.product_barcode : value.name
+      const isBarcode: boolean = Boolean(value.product_barcode !== "")
+      const barcode = isBarcode ? value.product_barcode : value.name
+      const isSku: boolean = domain?.setting.barcode_type === 2
+      const product = data.find(item => {
+        if (isSku) {
+          return item.product_sku.find(item => item.sku === barcode)
+        }
+        
+        return item.value === barcode
+      })
 
-      if (!value.product_barcode && !value.name) {
+      if (!barcode) {
         toast.error("Barcode field is empty")
         return resolve()
       }
 
-      toast.promise(
-        api.post(
-          "/product/sohbycode",
-          { product_barcode: barcode }
-        ),
-        {
-          loading: "Loading...",
-          error: (err: ErrorFetch<{ message?: string }>) => err.response.data.message ?? err.response.message,
-          success: (res: SuccessFetch<{
-            message: string
-            payload: FetchType
-          }>) => {
-            return res.data.message
-          }
-        }
-      ).then(res => {
-        // Vars
-        const payload = res.data.payload
+      if (!product) {
+        toast.error("No Product found")
+        return resolve()
+      }
 
-        reset()
-        params.onSuccess({
-          ...payload,
-          sku: domain?.setting.barcode_type === 2 ? barcode : "",
-          discount_value: payload.discount_value ?? 0,
-          price: (payload[getPriceByLevel(customer?.price_level_name ?? "")] ?? 0) * payload.quantity_unit_sell_convention,
-          product_sku_id: payload.product_sku.length ? payload.product_sku[0].product_sku_id : null,
-          qty: value.qty,
-        })
-      }).catch(() => {
-      }).finally(() => {
-        resolve()
-      })
+      reset()
+      resolve()
+      getDetail(barcode, product, value.qty)
     })
   }
 
   return (
-    <ProductListProvider>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <section className="join gap-1">
-          <ProductGrid isDisabled={params.isDisabled} />
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <section className="join gap-1">
+        <ProductGrid
+          isDisabled={params.isDisabled}
+          onSuccess={product => {
+            // Vars
+            const sku: string = product.product_sku.length ? product.product_sku[0].sku : ""
 
-          <Controller
-            name="product_barcode"
-            control={control}
-            render={({ field }) => (
-              <input
-                {...field}
-                autoComplete="off"
-                placeholder="Item Code"
-                className="input join-item"
-                disabled={params.isDisabled}
-                onChange={res => {
-                  field.onChange(res.target.value)
-                  methods.setValue("name", "")
-                }}
-              />
-            )}
-          />
+            getDetail(sku, product, 1)
+          }}
+        />
 
-          <FormProvider {...methods}>
-            <Product isDisabled={params.isDisabled} />
-          </FormProvider>
+        <Controller
+          name="product_barcode"
+          control={control}
+          render={({ field }) => (
+            <input
+              {...field}
+              autoComplete="off"
+              placeholder="Item Code"
+              className="input join-item"
+              disabled={params.isDisabled}
+              onChange={res => {
+                field.onChange(res.target.value)
+                methods.setValue("name", "")
+              }}
+            />
+          )}
+        />
 
-          <Controller
-            name="qty"
-            control={control}
-            render={({ field }) => (
-              <NumericFormat
-                thousandSeparator
-                autoComplete="off"
-                placeholder="Qty"
-                className="input join-item"
-                disabled={params.isDisabled}
-                value={field.value}
-                getInputRef={field.ref}
-                onValueChange={(res) => field.onChange(res.floatValue ?? 0)}
-              />
-            )}
-          />
+        <FormProvider {...methods}>
+          <Product isDisabled={params.isDisabled} />
+        </FormProvider>
 
-          <button
-            type="submit"
-            className="btn btn-primary join-item"
-            disabled={formState.isSubmitting || params.isDisabled}
-          >
-            SUBMIT
-          </button>
-        </section>
-      </form>
-    </ProductListProvider>
+        <Controller
+          name="qty"
+          control={control}
+          render={({ field }) => (
+            <NumericFormat
+              thousandSeparator
+              autoComplete="off"
+              placeholder="Qty"
+              className="input join-item"
+              disabled={params.isDisabled}
+              value={field.value}
+              getInputRef={field.ref}
+              onValueChange={(res) => field.onChange(res.floatValue ?? 0)}
+            />
+          )}
+        />
+
+        <button
+          type="submit"
+          className="btn btn-primary join-item"
+          disabled={formState.isSubmitting || params.isDisabled}
+        >
+          SUBMIT
+        </button>
+      </section>
+    </form>
   )
 }
 
@@ -167,7 +172,7 @@ function Product(params: {
   isDisabled?: boolean
 }): JSX.Element {
   // Hooks
-  const { data, isLoading } = useContext(ProductListContext)
+  const { data } = useContext(ProductListContext)
 
   // Form
   const { control, getValues, setValue } = useFormContext<FormType>()
@@ -183,7 +188,6 @@ function Product(params: {
           placeholder="Select Product"
           isDisabled={params.isDisabled}
           options={data}
-          isLoading={isLoading}
           value={data.find(item => item.value === field.value) ?? null}
           onChange={res => {
             if (res) {
@@ -202,10 +206,11 @@ function Product(params: {
 
 function ProductGrid(params: {
   isDisabled?: boolean
+  onSuccess: (product: ProductListType) => void
 }): JSX.Element {
   // Hooks
   const { customer } = useContext(PaymentContext)
-  const { data, isLoading } = useContext(ProductListContext)
+  const { data } = useContext(ProductListContext)
   const { isActive, toggle } = useToggle(false)
 
   // Vars
@@ -229,8 +234,8 @@ function ProductGrid(params: {
           closeModal={toggle}
         >
           <Modal.Body className="!p-0">
-            {isLoading || !data.length ? (
-              <Loading loading={isLoading} />
+            {!data.length ? (
+              <Loading />
             ) : (
               <Fragment>
                 <TabGroup>
@@ -256,20 +261,22 @@ function ProductGrid(params: {
                             {!filteredData.length ? (
                               <Loading />
                             ) : filteredData.map((item, key) => (
-                              <div
+                              <button
                                 key={key}
-                                className="w-52 p-1 border cursor-pointer"
+                                onClick={() => params.onSuccess(item)}
                               >
-                                <div
-                                  className="aspect-square w-full bg-center bg-cover bg-no-repeat bg-black"
-                                  style={{ backgroundImage: `url(${item.product_foto})` }}
-                                />
+                                <div className="w-52 p-1 border cursor-pointer">
+                                  <div
+                                    className="aspect-square w-full bg-center bg-cover bg-no-repeat bg-black"
+                                    style={{ backgroundImage: `url(${item.product_foto})` }}
+                                  />
 
-                                <div className="p-1 text-lg font-bold">
-                                  <div>{item.label} (x {item.soh})</div>
-                                  <div>IDR {convertNumber(item[getPriceByLevel(customer?.price_level_name ?? "")] ?? 0).intoCurrency}</div>
+                                  <div className="p-1 text-lg text-left font-bold">
+                                    <div>{item.label} (x {item.soh})</div>
+                                    <div>IDR {convertNumber(item[getPriceByLevel(customer?.price_level_name ?? "")] ?? 0).intoCurrency}</div>
+                                  </div>
                                 </div>
-                              </div>
+                              </button>
                             ))}
                           </section>
                         </TabPanel>
