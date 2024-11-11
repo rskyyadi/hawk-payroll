@@ -1,3 +1,3 @@
 export interface SellerType {
-  employee_id: ""
+  employee_id: string
 }

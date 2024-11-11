@@ -20,7 +20,7 @@ import { Link } from "react-router-dom"
 
 // Types
 import type { IconType } from "react-icons"
-import type { CustomerType, ListType, FormType } from "./types"
+import type { CustomerType, ListType, FormType, ProductDetailType } from "./types"
 
 // Utils
 import { convertNumber, useApi, useHandleAuth } from "@/utils"
