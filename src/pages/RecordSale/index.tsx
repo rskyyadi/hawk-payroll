@@ -371,7 +371,7 @@ function Driver(): JSX.Element {
                   placeholder="Select Driver"
                   options={data}
                   isLoading={isLoading}
-                  value={data.find(item => item.value === field.value)}
+                  value={data.find(item => item.value === field.value) ?? null}
                   onChange={res => {
                     if (res) {
                       field.onChange(res.value)
@@ -412,7 +412,7 @@ function Guide(): JSX.Element {
                   placeholder="Select Guide"
                   options={data}
                   isLoading={isLoading}
-                  value={data.find(item => item.value === field.value)}
+                  value={data.find(item => item.value === field.value) ?? null}
                   onChange={res => {
                     if (res) {
                       field.onChange(res.value)
@@ -458,7 +458,7 @@ function SalesPerson(): JSX.Element {
                     placeholder="Select Employee"
                     options={data}
                     isLoading={isLoading}
-                    value={data.find(item => item.value === field.value)}
+                    value={data.find(item => item.value === field.value) ?? null}
                     onChange={res => {
                       if (res) {
                         field.onChange(res.value)
@@ -529,8 +529,9 @@ function Status(params: {
             return toast.error("No Product selected on order")
           }
   
-          setActive(true)
           onHold().then(() => {
+            setActive(true)
+
             submitOrder(
               api,
               {
