@@ -22,6 +22,7 @@ export default function Sale(params: {
         pages: 1,
         size: 0,
         keyword: "",
+        invoice_status: "2"
     });
 
     const dataList = useList({
@@ -48,9 +49,11 @@ export default function Sale(params: {
                     fromDate={pagination.fromDate}
                     toDate={pagination.toDate}
                     search={pagination.keyword}
+                    invoice_status={pagination.invoice_status}
                     onChangeDateFrom={(date: string) => setPagination({ ...pagination, fromDate: date })}
                     onChangeDateTo={(date: string) => setPagination({ ...pagination, toDate: date })}
                     onChangeSearch={(search: string) => setPagination({ ...pagination, keyword: search })}
+                    onChangeInvoiceStatus={(status: string) => setPagination({ ...pagination, invoice_status: status })}
                 />
             </section>
 

@@ -4,7 +4,7 @@ import { FilterType, ListType } from "../../types";
 import { DataTypePagination, SuccessFetch } from "@/types";
 
 
-export function useList({ fromDate, toDate, keyword, page, limit, onSuccess }: FilterType) {
+export function useList({ fromDate, toDate,invoice_status , keyword, page, limit, onSuccess }: FilterType) {
 
     const api = useApi();
     const [data, setData] = useState<ListType[]>([]);
@@ -17,6 +17,7 @@ export function useList({ fromDate, toDate, keyword, page, limit, onSuccess }: F
     if (page) params.page = page;
     if (fromDate) params.start_date = fromDate;
     if (toDate) params.end_date = toDate;
+    if (invoice_status) params.invoice_status = invoice_status;
     if (keyword) params.search = keyword;
     if (limit) params.limit = limit;
 
@@ -41,7 +42,7 @@ export function useList({ fromDate, toDate, keyword, page, limit, onSuccess }: F
         }
 
         // eslint-disable-next-line
-    }, [page, fromDate, toDate, keyword, limit])
+    }, [page, fromDate, toDate, invoice_status,keyword, limit])
 
     return { data, isLoading, paging}
 }
