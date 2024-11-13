@@ -4,7 +4,7 @@ import { ListType } from "./ListType"
 
 export type FilterType = PaginationData & {
     fromDate?: string
-    toDate?: string
-    approve_status?: string
+    toDate?: string,
+    invoice_status?: string
     onSuccess?: (paging: DataTypePagination<ListType>["pagination_data"]) => void
 }

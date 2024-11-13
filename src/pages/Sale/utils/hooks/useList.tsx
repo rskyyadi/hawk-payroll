@@ -2,10 +2,10 @@ import { DataTypePagination, SuccessFetch } from "@/types";
 import { useApi } from "@/utils";
 import { useEffect, useState } from "react";
 import { FilterType, ListType } from "../../types";
-import { APPROVE_STATUS } from "../../vars";
 
 
-export function useList({ fromDate, toDate, keyword, page, limit, approve_status, onSuccess }: FilterType) {
+export function useList({ fromDate, toDate,invoice_status , keyword, page, limit, onSuccess }: FilterType) {
+
     const api = useApi();
     const [data, setData] = useState<ListType[]>([]);
     const [paging, setPaging] = useState<
@@ -17,9 +17,9 @@ export function useList({ fromDate, toDate, keyword, page, limit, approve_status
     if (page) params.page = page;
     if (fromDate) params.start_date = fromDate;
     if (toDate) params.end_date = toDate;
+    if (invoice_status) params.invoice_status = invoice_status;
     if (keyword) params.search = keyword;
     if (limit) params.limit = limit;
-    if (approve_status) params.approve_status = approve_status === APPROVE_STATUS.ALL.toString() ? undefined : approve_status;
 
     useEffect(() => {
         api.get("/shop-register/sales?", { params }).then((res: SuccessFetch<DataTypePagination<ListType>>) => {
@@ -42,7 +42,7 @@ export function useList({ fromDate, toDate, keyword, page, limit, approve_status
         }
 
         // eslint-disable-next-line
-    }, [page, fromDate, toDate, keyword, limit, approve_status])
+    }, [page, fromDate, toDate, invoice_status,keyword, limit])
 
     return { data, isLoading, paging }
 }
