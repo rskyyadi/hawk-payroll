@@ -30,10 +30,10 @@ export function Filter({
                 <div className="flex items-center mb-2 mr-2">
                     <span className="label-text font-bold w-[120px]">DATE FROM</span>
                     <div className="w-full">
-                    <DateInput
-                        selected={moment(fromDate).toDate()}
-                        onChange={(date: string) => onChangeDateFrom(moment(date).format("YYYY-MM-DD"))}
-                    />
+                        <DateInput
+                            selected={moment(fromDate).toDate()}
+                            onChange={(date: string) => onChangeDateFrom(moment(date).format("YYYY-MM-DD"))}
+                        />
                     </div>
                 </div>
 
@@ -59,9 +59,7 @@ export function Filter({
                         />
                     </div>
                 </div>
-
             </div>
-
             <div>
                 <Input
                     label="SEARCH"

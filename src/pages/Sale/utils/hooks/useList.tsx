@@ -1,7 +1,7 @@
+import { DataTypePagination, SuccessFetch } from "@/types";
 import { useApi } from "@/utils";
 import { useEffect, useState } from "react";
 import { FilterType, ListType } from "../../types";
-import { DataTypePagination, SuccessFetch } from "@/types";
 
 
 export function useList({ fromDate, toDate,invoice_status , keyword, page, limit, onSuccess }: FilterType) {
@@ -9,7 +9,7 @@ export function useList({ fromDate, toDate,invoice_status , keyword, page, limit
     const api = useApi();
     const [data, setData] = useState<ListType[]>([]);
     const [paging, setPaging] = useState<
-    DataTypePagination<ListType>["pagination_data"] & { limit: number }
+        DataTypePagination<ListType>["pagination_data"] & { limit: number }
     >()
     const [isLoading, setLoading] = useState(true);
 
@@ -25,7 +25,7 @@ export function useList({ fromDate, toDate,invoice_status , keyword, page, limit
         api.get("/shop-register/sales?", { params }).then((res: SuccessFetch<DataTypePagination<ListType>>) => {
             const data = res.data.payload ?? []
             const paging = res.data.pagination_data
-    
+
             setData(data)
             setPaging({ ...paging, limit: limit })
             onSuccess?.(paging)
@@ -44,5 +44,5 @@ export function useList({ fromDate, toDate,invoice_status , keyword, page, limit
         // eslint-disable-next-line
     }, [page, fromDate, toDate, invoice_status,keyword, limit])
 
-    return { data, isLoading, paging}
+    return { data, isLoading, paging }
 }

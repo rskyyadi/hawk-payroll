@@ -23,14 +23,13 @@ import toast from "react-hot-toast"
 import { NumericFormat } from "react-number-format"
 
 // Types
-import type { ErrorFetch, SuccessFetch } from "@/types"
 import type { FormType, ProductDetailType, SellerType, VendorType } from "../../types"
-import type { PaymentFormType } from "./types"
+import type { PaymentFormType, SubmitType } from "./types"
 
 // Utils
 import { convertNumber, useApi, useHandleAuth, useToggle } from "@/utils"
-import { getTotal, sumOrder } from "../../utils"
-import { insufficient, sumAmount } from "./utils"
+import { getTotal, submitOrder, sumOrder } from "../../utils"
+import { defaultCardValue, insufficient, sumAmount } from "./utils"
 
 export function Payment(): JSX.Element {
   // Hooks
@@ -74,68 +73,7 @@ function FormSection(params: { toggle: () => void }): JSX.Element {
   const sum = sumOrder(detail)
   const defaultValues: PaymentFormType = {
     totalPaid: 0,
-    card: [
-      {
-        amount: 0,
-        autorisation_code: "",
-        card_name: "",
-        card_number: "",
-        name_on_card: "",
-        note: "",
-        trx: 2,
-        label: "Cash"
-      },
-      {
-        amount: 0,
-        autorisation_code: "",
-        card_name: "",
-        card_number: "",
-        name_on_card: "",
-        note: "",
-        trx: 3,
-        label: "Credit Card"
-      },
-      {
-        amount: 0,
-        autorisation_code: "",
-        card_name: "",
-        card_number: "",
-        name_on_card: "",
-        note: "",
-        trx: 4,
-        label: "Debit Card"
-      },
-      {
-        amount: 0,
-        autorisation_code: "",
-        card_name: "",
-        card_number: "",
-        name_on_card: "",
-        note: "",
-        trx: 5,
-        label: "Qris"
-      },
-      {
-        amount: 0,
-        autorisation_code: "",
-        card_name: "",
-        card_number: "",
-        name_on_card: "",
-        note: "",
-        trx: 6,
-        label: "E-Money"
-      },
-      {
-        amount: 0,
-        autorisation_code: "",
-        card_name: "",
-        card_number: "",
-        name_on_card: "",
-        note: "",
-        trx: 7,
-        label: "Voucher"
-      },
-    ]
+    card: defaultCardValue
   }
   const methods = useForm<PaymentFormType>({
     defaultValues
@@ -345,7 +283,7 @@ function Save(params: {
     control,
     name: "totalPaid"
   })
-  const onSubmit = (value: PaymentFormType): Promise<void> => {
+  const onSubmit = async (value: PaymentFormType): Promise<void> => {
     // Vars
     const today: string = moment().format("YYYY-MM-DD")
     const sumDetail = params.detail.reduce((acc, item) => acc + getTotal(item.price, item.qty, item.discount_value, item.tax_rate), 0)
@@ -356,79 +294,72 @@ function Save(params: {
         return insufficient()
       }
 
-      toast.promise(
-        api.post(
-          "/invoice/shop",
-          {
-            invoice: {
-              sales_order_id: 0,
-              trx_code: context.code,
-              customer_id: context.customer?.customer_id,
-              promise_date: today,
-              location_id: userToken!.location_id,
-              address: context.customer?.address,
-              memo: "pos transaction",
-              transaction_date: today,
-              referensi: context.code,
-              delivery_no: 1,
-              freight: 0,
-              invoice_detail: params.detail.map(item => {
-                return {
-                  quantity_invoice: item.qty,
-                  product_id: item.product_id,
-                  product_sku_id: item.product_sku_id,
-                  price_invoice: item.price,
-                  discount: item.discount_value,
-                  total: getTotal(item.price, item.qty, item.discount_value, item.tax_rate),
-                  tax_id: item.tax_id
-                }
-              })
-            },
-            payment: {
-              coa_id: 0,
-              deposit_amount: 0,
-              payment_amount: sum.total,
-              cash_amount: value.card[0].amount,
-              credit_card_amount: value.card[1].amount,
-              debet_card_amount: value.card[2].amount,
-              qris_amount: value.card[3].amount,
-              emoney_amount: value.card[4].amount,
-              evoucher_amount: value.card[5].amount,
-              paid: sumCard,
-              exchange: sumCard - sumDetail
-            },
-            paymentcard: {
-              card: value.card
-            },
-            seller: {
-              seller: params.seller.filter(item => {
-                return item.employee_id !== ""
-              }).map((item, key) => {
-                return {
-                  ...item,
-                  total_invoice: sum.total,
-                  sales_person: key + 1
-                }
-              })
-            },
-            vendor: {
-              vendor: params.vendor.filter(item => {
-                return item.vendor_id !== ""
-              }).map(item => {
-                return {
-                  ...item,
-                  total_invoice: sum.total
-                }
-              })
+      const values: SubmitType = {
+        invoice: {
+          approve_status: 4,
+          sales_order_id: 0,
+          trx_code: context.code,
+          customer_id: context.customer!.customer_id,
+          promise_date: today,
+          location_id: userToken!.location_id!,
+          address: context.customer!.address,
+          memo: "pos transaction",
+          transaction_date: today,
+          referensi: context.code,
+          delivery_no: 1,
+          freight: 0,
+          invoice_detail: params.detail.map(item => {
+            return {
+              quantity_invoice: item.qty,
+              product_id: item.product_id,
+              product_sku_id: item.product_sku_id,
+              price_invoice: item.price,
+              discount: item.discount_value,
+              total: getTotal(item.price, item.qty, item.discount_value, item.tax_rate),
+              tax_id: item.tax_id
             }
-          }
-        ),
-        {
-          loading: "Loading...",
-          error: (err: ErrorFetch<{ message: string }>) => err.response.data.message,
-          success: (res: SuccessFetch<{ message: string }>) => res.data.message
+          })
+        },
+        payment: {
+          coa_id: 0,
+          deposit_amount: 0,
+          payment_amount: sum.total,
+          cash_amount: value.card[0].amount,
+          credit_card_amount: value.card[1].amount,
+          debet_card_amount: value.card[2].amount,
+          qris_amount: value.card[3].amount,
+          emoney_amount: value.card[4].amount,
+          evoucher_amount: value.card[5].amount,
+          paid: sumCard,
+          exchange: sumCard - sumDetail
+        },
+        paymentcard: {
+          card: value.card
+        },
+        seller: {
+          seller: params.seller.filter(item => {
+            return item.employee_id !== ""
+          }).map((item, key) => {
+            return {
+              ...item,
+              total_invoice: sum.total,
+              sales_person: key + 1
+            }
+          })
+        },
+        vendor: {
+          vendor: params.vendor.filter(item => {
+            return item.vendor_id !== ""
+          }).map(item => {
+            return {
+              ...item,
+              total_invoice: sum.total
+            }
+          })
         }
-      ).then(() => {
+      }
+
+      submitOrder(api, values).then(() => {
         params.toggle()
         context.onSuccess()
       }).catch(() => {

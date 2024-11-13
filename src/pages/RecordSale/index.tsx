@@ -2,32 +2,31 @@
 import { Fragment, useState } from "react"
 
 // Components
-import { Button, ErrorText, Modal, RightLayout, RowList, Select } from "@/components"
-import { AddSalesPerson, AddVendor, ButtonSection, NewCustomer, Payment, ProductDetail, ProductForm, QuickFind } from "./components"
+import { Button, RightLayout, Select } from "@/components"
+import { AddSalesPerson, AddVendor, ButtonSection, FindCustomer, NewCustomer, Payment, ProductDetail, ProductForm, QuickFind } from "./components"
 
 // Contexts
-import { DetailContext, ModalContext, PaymentContext } from "./contexts"
+import { DetailContext, ModalContext, PaymentContext, ProductListProvider } from "./contexts"
 
 // Form
 import { Controller, FormProvider, useFieldArray, useForm, useFormContext } from "react-hook-form"
-import { ErrorMessage } from "@hookform/error-message"
-import { yupResolver } from "@hookform/resolvers/yup"
 
 // Icons
 import { TbBook2, TbCalendarMonth, TbCashBanknote, TbEdit, TbInfoCircle, TbLogout, TbMail, TbPrinter, TbSettings, TbShoppingCart, TbShoppingCartCancel, TbTrash } from "react-icons/tb"
 
 // Third-Party Libraries
+import moment from "moment"
 import toast from "react-hot-toast"
 import { Link } from "react-router-dom"
 
 // Types
 import type { IconType } from "react-icons"
-import type { SuccessFetch } from "@/types"
 import type { CustomerType, ListType, FormType } from "./types"
 
 // Utils
-import { convertNumber, useApi, useHandleAuth } from "@/utils"
-import { type FormType as CustomerFormType, getAddress, useCodeInvoice, validationSchema, sumOrder, resetAlert, useEmployee, useVendor, checkStock } from "./utils"
+import { convertNumber, useApi, useHandleAuth, useToggle } from "@/utils"
+import { defaultCardValue } from "./components/Payment/utils"
+import { useCodeInvoice, sumOrder, resetAlert, useEmployee, useVendor, checkStock, onHold, submitOrder, getTotal } from "./utils"
 
 export default function RecordSale(): JSX.Element {
   // Vars
@@ -136,7 +135,12 @@ export default function RecordSale(): JSX.Element {
               <FindCustomer onSuccess={setCustomer} />
 
               <section className="flex gap-3">
-                <Status />
+                <Status
+                  customer={customer}
+                  code={code?.next_code ?? ""}
+                  onSuccess={resetTransaction}
+                />
+
                 <NewCustomer onSuccess={setCustomer} />
 
                 <label htmlFor="my-drawer-2" aria-label="open sidebar" className="btn btn-square btn-ghost lg:hidden">
@@ -176,40 +180,42 @@ export default function RecordSale(): JSX.Element {
                   </section>
                 </section>
 
-                <ProductForm
-                  isDisabled={!customer}
-                  onSuccess={async (value) => {
-                    // Vars
-                    const findIndex = fields.findIndex(item => item.product_id === value.product_id)
-
-                    if (findIndex !== -1) {
+                <ProductListProvider>
+                  <ProductForm
+                    isDisabled={!customer}
+                    onSuccess={async (value) => {
                       // Vars
-                      const data = fields.find(item => item.product_id === value.product_id)!
-                      const qty: number = (data.qty ?? 0) + value.qty
+                      const findIndex = fields.findIndex(item => item.product_id === value.product_id)
 
-                      return checkStock(
+                      if (findIndex !== -1) {
+                        // Vars
+                        const data = fields.find(item => item.product_id === value.product_id)!
+                        const qty: number = (data.qty ?? 0) + value.qty
+
+                        return checkStock(
+                          api,
+                          value.product_id,
+                          qty,
+                          userToken!.location_id!
+                        ).then(() => {
+                          update(findIndex, {
+                            ...data,
+                            qty
+                          })
+                        })
+                      }
+
+                      checkStock(
                         api,
                         value.product_id,
-                        qty,
+                        value.qty,
                         userToken!.location_id!
                       ).then(() => {
-                        update(findIndex, {
-                          ...data,
-                          qty
-                        })
+                        append(value)
                       })
-                    }
-
-                    checkStock(
-                      api,
-                      value.product_id,
-                      value.qty,
-                      userToken!.location_id!
-                    ).then(() => {
-                      append(value)
-                    })
-                  }}
-                />
+                    }}
+                  />
+                </ProductListProvider>
               </section>
 
               <div className="min-w-[100px] text-white">
@@ -365,7 +371,7 @@ function Driver(): JSX.Element {
                   placeholder="Select Driver"
                   options={data}
                   isLoading={isLoading}
-                  value={data.find(item => item.value === field.value)}
+                  value={data.find(item => item.value === field.value) ?? null}
                   onChange={res => {
                     if (res) {
                       field.onChange(res.value)
@@ -380,169 +386,6 @@ function Driver(): JSX.Element {
         </td>
       </tr>
     </ModalContext.Provider>
-  )
-}
-
-function FindCustomer(params: { onSuccess: (customer: CustomerType) => void }): JSX.Element {
-  // Types
-  interface DataType {
-    address: string
-    country_name: string
-    customer_id: number
-    customer_name: string
-    handphone: string
-    price_level_name: string
-  }
-
-  // Hooks
-  const api = useApi()
-  const [data, setData] = useState<DataType | null>(null)
-
-  // Functions
-  const toggle = (): void => {
-    setData(null)
-  }
-
-  // Form
-  const defaultValues: CustomerFormType = {
-    handphone: ""
-  }
-  const { control, formState, handleSubmit, reset } = useForm<CustomerFormType>({
-    defaultValues,
-    resolver: yupResolver(validationSchema)
-  })
-  const onSubmit = (value: CustomerFormType): Promise<void> => {
-    return new Promise<void>((resolve) => {
-      toast.promise(
-        api.post(`/customer?handphone=${value.handphone}`),
-        {
-          loading: "Loading...",
-          success: (res) => res.data.message,
-          error: (err) => err.response.data.message ?? err.response.message
-        }
-      ).then((res: SuccessFetch<{
-        payload: {
-          address: string
-          country_name: string
-          customer_id: number
-          customer_name: string
-          handphone: string
-          price_level_name: string
-          province_name: string
-          regency_name: string
-          subdistrict_name: string
-          village_name: string
-        }
-      }>) => {
-        // Vars
-        const item = res.data.payload
-  
-        reset()
-        setData({
-          country_name: item.country_name,
-          customer_id: item.customer_id,
-          customer_name: item.customer_name,
-          handphone: item.handphone,
-          price_level_name: item.price_level_name,
-          address: getAddress({
-            address: item.address,
-            province_name: item.province_name,
-            regency_name: item.regency_name,
-            subdistrict_name: item.subdistrict_name,
-            village_name: item.village_name
-          })
-        })
-      }).catch(() => {
-      }).finally(() => {
-        resolve()
-      })
-    })
-  }
-
-  return (
-    <Fragment>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <section className="join">
-          <Controller
-            name="handphone"
-            control={control}
-            render={({ field }) => (
-              <input
-                {...field}
-                className="input join-item"
-                placeholder="Mobile Number"
-              />
-            )}
-          />
-
-          <button
-            type="submit"
-            className="btn btn-primary join-item"
-          >
-            FIND
-          </button>
-        </section>
-
-        <ErrorMessage
-          name="handphone"
-          errors={formState.errors}
-          render={({ message }) => <ErrorText text={message} />}
-        />
-      </form>
-
-      {data && (
-        <Modal
-          isOpen
-          title="CUSTOMER"
-          closeModal={toggle}
-        >
-          <Modal.Body>
-            <table className="table border-none">
-              <tbody>
-                <RowList
-                  label="NAME"
-                  value={data.customer_name}
-                />
-
-                <RowList
-                  label="MOBILE"
-                  value={data.handphone}
-                />
-
-                <RowList
-                  label="COUNTRY"
-                  value={data.country_name}
-                />
-
-                <RowList
-                  label="ADDRESS"
-                  value={data.address}
-                />
-              </tbody>
-            </table>
-          </Modal.Body>
-
-          <Modal.Footer>
-            <Button
-              color="primary"
-              loading={formState.isSubmitting ? "true" : undefined}
-              onClick={() => {
-                toggle()
-
-                params.onSuccess({
-                  address: data.address,
-                  customer_id: data.customer_id,
-                  customer_name: data.customer_name,
-                  price_level_name: data.price_level_name
-                })
-              }}
-            >
-              SUBMIT
-            </Button>
-          </Modal.Footer>
-        </Modal>
-      )}
-    </Fragment>
   )
 }
 
@@ -569,7 +412,7 @@ function Guide(): JSX.Element {
                   placeholder="Select Guide"
                   options={data}
                   isLoading={isLoading}
-                  value={data.find(item => item.value === field.value)}
+                  value={data.find(item => item.value === field.value) ?? null}
                   onChange={res => {
                     if (res) {
                       field.onChange(res.value)
@@ -615,7 +458,7 @@ function SalesPerson(): JSX.Element {
                     placeholder="Select Employee"
                     options={data}
                     isLoading={isLoading}
-                    value={data.find(item => item.value === field.value)}
+                    value={data.find(item => item.value === field.value) ?? null}
                     onChange={res => {
                       if (res) {
                         field.onChange(res.value)
@@ -634,11 +477,19 @@ function SalesPerson(): JSX.Element {
   )
 }
 
-function Status(): JSX.Element {
+function Status(params: {
+  customer: null | CustomerType
+  code: string
+  onSuccess: () => void
+}): JSX.Element {
   // Hooks
-  const [status, setStatus] = useState<number>(0)
+  const api = useApi()
+  const { userTokenData } = useHandleAuth()
+  const { isActive, setActive } = useToggle(false)
 
   // Vars
+  const today: string = moment().format("YYYY-MM-DD")
+  const userToken = userTokenData()
   const statusList: {
     [key: string]: {
       color: string
@@ -658,23 +509,107 @@ function Status(): JSX.Element {
       color: "bg-error"
     },
   }
-  const Icon = statusList[status].icon
+  const Icon = statusList[0].icon
 
-  return (
-    <Button
-      color="ghost"
-      className={statusList[status].color}
-      onClick={() => {
-        toast.success("Transaction status has been changed")
+  // Form
+  const { getValues } = useFormContext<FormType>()
 
-        if (status === 2) {
-          return setStatus(0)
-        }
+  if (params.customer) {
+    return (
+      <Button
+        color="ghost"
+        loading={isActive ? "true" : undefined}
+        className={statusList[0].color}
+        onClick={async () => {
+          // Vars
+          const detail = getValues("detail")
+          const sum = sumOrder(detail)
 
-        setStatus(prev => prev + 1)
-      }}
-    >
-      <Icon />
-    </Button>
-  )
+          if (!detail.length) {
+            return toast.error("No Product selected on order")
+          }
+  
+          onHold().then(() => {
+            setActive(true)
+
+            submitOrder(
+              api,
+              {
+                invoice: {
+                  address: params.customer?.address ?? "",
+                  approve_status: 1,
+                  customer_id: params.customer!.customer_id,
+                  delivery_no: 1,
+                  freight: 0,
+                  location_id: userToken!.location_id!,
+                  memo: "pos transaction",
+                  promise_date: today,
+                  referensi: params.code,
+                  sales_order_id: 0,
+                  transaction_date: today,
+                  trx_code: params.code,
+                  invoice_detail: getValues("detail").map(item => {
+                    return {
+                      quantity_invoice: item.qty,
+                      product_id: item.product_id,
+                      product_sku_id: item.product_sku_id,
+                      price_invoice: item.price,
+                      discount: item.discount_value,
+                      total: getTotal(item.price, item.qty, item.discount_value, item.tax_rate),
+                      tax_id: item.tax_id
+                    }
+                  })
+                },
+                payment: {
+                  cash_amount: 0,
+                  coa_id: 0,
+                  credit_card_amount: 0,
+                  debet_card_amount: 0,
+                  deposit_amount: 0,
+                  emoney_amount: 0,
+                  evoucher_amount: 0,
+                  exchange: 0,
+                  paid: 0,
+                  payment_amount: 0,
+                  qris_amount: 0
+                },
+                paymentcard: {
+                  card: defaultCardValue
+                },
+                seller: {
+                  seller: getValues("seller").filter(item => {
+                    return item.employee_id !== ""
+                  }).map((item, key) => {
+                    return {
+                      ...item,
+                      total_invoice: sum.total,
+                      sales_person: key + 1
+                    }
+                  })
+                },
+                vendor: {
+                  vendor: getValues("vendor").filter(item => {
+                    return item.vendor_id !== ""
+                  }).map(item => {
+                    return {
+                      ...item,
+                      total_invoice: sum.total
+                    }
+                  })
+                }
+              }
+            ).then(() => {
+              params.onSuccess()
+            }).finally(() => {
+              setActive(false)
+            })
+          })
+        }}
+      >
+        <Icon />
+      </Button>
+    )
+  }
+
+  return <Fragment />
 }

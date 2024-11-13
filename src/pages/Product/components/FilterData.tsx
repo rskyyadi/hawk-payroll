@@ -1,6 +1,7 @@
 import { Input, Select } from "@/components";
 import debounce from "lodash/debounce"
 import { PropsWithChildren } from "react";
+import { useProductGroup } from "../utils";
 
 type FilterDataTYpe = {
     productGroup: number | null
@@ -10,7 +11,7 @@ type FilterDataTYpe = {
 }
 
 export const FilterData = (params: PropsWithChildren<FilterDataTYpe>) => {
-    const dataProductGroup = [{ value: "Satu", label: "Satu" }]
+    const { dataProduct, isLoadingProduct } = useProductGroup()
 
     return (
         <div className="flex justify-between">
@@ -18,8 +19,10 @@ export const FilterData = (params: PropsWithChildren<FilterDataTYpe>) => {
                 <Select
                     label="PRODUCT GROUP"
                     className="lg:w-[300px] md:w-full"
-                    value={params?.productGroup ? dataProductGroup.find(item => item.value === params?.productGroup?.toString()) : undefined} 
+                    value={params?.productGroup ? dataProduct.find(item => item.value === params?.productGroup?.toString()) : undefined} 
                     onChange={(e) => params?.onChangeProductGroup(e?.value ?? "")}
+                    isLoading={isLoadingProduct}
+                    options={dataProduct}
                 />
 
             </div>
