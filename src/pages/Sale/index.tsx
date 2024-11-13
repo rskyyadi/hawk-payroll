@@ -3,14 +3,15 @@ import { HeaderMenu } from "@/components/widgets";
 import { thisMonth, today } from "@/utils";
 import { useState } from "react";
 import { Filter, Summary, TableList } from "./components";
-import { FilterType } from "./types";
+import { FilterType, ListType } from "./types";
 import { useList } from "./utils";
 import { APPROVE_STATUS } from "./vars";
 
 export default function Sale(params: {
   asModal?: boolean
+  toggle?: () => void
+  handleClickItem?: (data: ListType, index: number, onComplete?: () => void) => void
 }) {
-
   const thisMonthDate = thisMonth();
   const todayDate = today();
 
@@ -63,6 +64,8 @@ export default function Sale(params: {
         <TableList
           asModal={params.asModal}
           dataList={dataList}
+          handleClickItem={params.handleClickItem}
+          toggle={params.toggle}
         />
 
         <div className="mt-5">

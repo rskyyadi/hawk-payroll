@@ -7,7 +7,7 @@ interface codeType {
     next_code: string
 }
 
-export function useCodeInvoice(location_id: number){
+export function useCodeInvoice(location_id: number) {
     const api = useApi();
     const [code, setCode] = useState<codeType | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
@@ -19,7 +19,7 @@ export function useCodeInvoice(location_id: number){
                 location_id,
                 trx_date: moment().format('YYYY-MM-DD')
             }
-        ).then((res: SuccessFetch<{payload: codeType}>) => {
+        ).then((res: SuccessFetch<{ payload: codeType }>) => {
             setCode(res.data.payload);
         }).catch(() => {
             setCode(null);
@@ -32,7 +32,7 @@ export function useCodeInvoice(location_id: number){
             setLoading(true)
         }
         // eslint-disable-next-line
-    },[])
+    }, [])
 
-    return {code, loading}
+    return { code, setCode, loading }
 }

@@ -20,13 +20,15 @@ import toast from "react-hot-toast"
 import { Link } from "react-router-dom"
 
 // Types
+import { SuccessFetch } from "@/types"
 import type { IconType } from "react-icons"
-import type { CustomerType, ListType, FormType } from "./types"
+import { ListType as SaleListType } from "../Sale/types"
+import type { CustomerType, DetailInvoice, FormType, ListType } from "./types"
 
 // Utils
 import { convertNumber, useApi, useHandleAuth, useToggle } from "@/utils"
 import { defaultCardValue } from "./components/Payment/utils"
-import { useCodeInvoice, sumOrder, resetAlert, useEmployee, useVendor, checkStock, onHold, submitOrder, getTotal } from "./utils"
+import { checkStock, getTotal, onHold, resetAlert, submitOrder, sumOrder, useCodeInvoice, useEmployee, useVendor } from "./utils"
 
 export default function RecordSale(): JSX.Element {
   // Vars
@@ -64,9 +66,10 @@ export default function RecordSale(): JSX.Element {
   // Hooks
   const api = useApi()
   const [customer, setCustomer] = useState<null | CustomerType>(null)
+  const [codeInvoiceQF, setCodeInvoiceQF] = useState("")
   const { userTokenData } = useHandleAuth()
   const userToken = userTokenData()
-  const { code } = useCodeInvoice(userToken!.location_id!)
+  const { code, setCode } = useCodeInvoice(userToken!.location_id!)
 
   // Form
   const defaultValues: FormType = {
@@ -85,7 +88,7 @@ export default function RecordSale(): JSX.Element {
   })
   const control = methods.control
   const reset = methods.reset
-  const { fields, append, remove, update } = useFieldArray({
+  const { fields, append, remove, update, replace } = useFieldArray({
     control,
     name: "detail"
   })
@@ -96,32 +99,73 @@ export default function RecordSale(): JSX.Element {
     label: string
     amount: number
   }[] = [
-    {
-      amount: sum.price,
-      label: "Total Amount"
-    },
-    {
-      amount: sum.discount,
-      label: "Disc Amount"
-    },
-    {
-      amount: sum.tax,
-      label: "Tax"
-    },
-    {
-      amount: 0,
-      label: "Payment"
-    },
-    {
-      amount: 0,
-      label: "Balance"
-    },
-  ]
-  
+      {
+        amount: sum.price,
+        label: "Total Amount"
+      },
+      {
+        amount: sum.discount,
+        label: "Disc Amount"
+      },
+      {
+        amount: sum.tax,
+        label: "Tax"
+      },
+      {
+        amount: 0,
+        label: "Payment"
+      },
+      {
+        amount: 0,
+        label: "Balance"
+      },
+    ]
+
   // Functions
   const resetTransaction = () => {
     setCustomer(null)
     reset()
+  }
+
+  const handleClickInvoiceQF = (dataInvoice: SaleListType, _index: number, onComplete?: () => void) => {
+    api
+      .get("/invoice/detailinvoice", { params: { invoice_id: dataInvoice.invoice_id } })
+      .then(async (res: SuccessFetch<{ payload: DetailInvoice }>) => {
+        const data = res.data.payload
+        const customer = await api.get("/customer/profile", { params: { customer_id: data?.datainvoice.customer_id } }).then((res) => res?.data?.payload?.[0])
+
+        setCode(null)
+
+        setCodeInvoiceQF(dataInvoice.trx_code)
+
+        setCustomer({
+          address: data.datainvoice.address,
+          customer_id: data.datainvoice.customer_id,
+          customer_name: data.datainvoice.customer_name,
+          price_level_name: customer?.price_level_name
+        })
+
+        replace(data?.detailinvoice?.map(inv => ({
+          product_barcode: inv.product_barcode,
+          product_id: inv.product_id,
+          product_name: inv.product_name,
+          quantity_unit_sell_convention: inv.quantity_unit_sell_convention,
+          tax_id: inv.tax_id,
+          tax_name: inv.tax_name,
+          tax_rate: inv.tax_rate,
+          unit_sell_measure_name: inv.unit_sell_measure_name,
+          mr_product_group_name: "",
+          discount_value: inv.discount,
+          price: inv.price_invoice,
+          qty: inv.quantity_invoice,
+          sku: "",
+          product_sku_id: inv.product_sku_id
+        })))
+
+        if (onComplete) {
+          onComplete()
+        }
+      })
   }
 
   return (
@@ -137,7 +181,7 @@ export default function RecordSale(): JSX.Element {
               <section className="flex gap-3">
                 <Status
                   customer={customer}
-                  code={code?.next_code ?? ""}
+                  code={code?.next_code ?? codeInvoiceQF}
                   onSuccess={resetTransaction}
                 />
 
@@ -166,12 +210,12 @@ export default function RecordSale(): JSX.Element {
                 <section className="text-white flex gap-8">
                   <section>
                     <div className="text-xl">INVOICE ID#</div>
-                    <div className="text-lg">{code?.next_code}</div>
+                    <div className="text-lg">{code?.next_code ?? codeInvoiceQF}</div>
                   </section>
 
                   <section>
                     <div className="text-xl">SALES PERSON</div>
-                    <div className="text-lg">{userToken ? userToken?.employee_name: ""}</div>
+                    <div className="text-lg">{userToken ? userToken?.employee_name : ""}</div>
                   </section>
 
                   <section>
@@ -248,7 +292,7 @@ export default function RecordSale(): JSX.Element {
                       <PaymentContext.Provider
                         value={{
                           customer,
-                          code: code?.next_code ?? "",
+                          code: code?.next_code ?? codeInvoiceQF,
                           onSuccess: resetTransaction
                         }}
                       >
@@ -315,14 +359,14 @@ export default function RecordSale(): JSX.Element {
                 <PaymentContext.Provider
                   value={{
                     customer,
-                    code: code?.next_code ?? "",
+                    code: code?.next_code ?? codeInvoiceQF,
                     onSuccess: resetTransaction
                   }}
                 >
                   <Payment />
                 </PaymentContext.Provider>
 
-                <QuickFind />
+                <QuickFind handleClickInvoice={handleClickInvoiceQF} />
 
                 {menuList.map((item, key) => (
                   <ButtonSection
@@ -528,7 +572,7 @@ function Status(params: {
           if (!detail.length) {
             return toast.error("No Product selected on order")
           }
-  
+
           onHold().then(() => {
             setActive(true)
 

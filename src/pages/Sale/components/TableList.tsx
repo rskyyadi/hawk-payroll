@@ -1,18 +1,23 @@
-import { BaseTable, Loading, TableNumber } from "@/components";
+import { BaseTable, Button, Loading, TableNumber } from "@/components";
 import { convertNumber } from "@/utils";
 import moment from "moment";
+import { IoSendSharp } from "react-icons/io5";
+import { ListType } from "../types";
 import { useList } from "../utils";
 import { APPROVE_STATUS } from "../vars";
 import { Delete } from "./Delete";
 import { Detail } from "./Detail";
 
-
 export function TableList({
   dataList,
   asModal,
+  handleClickItem,
+  toggle
 }: {
   dataList: ReturnType<typeof useList>
   asModal?: boolean,
+  handleClickItem?: (data: ListType, index: number, onComplete?: () => void) => void
+  toggle?: () => void
 }) {
   return (
     <div>
@@ -31,7 +36,7 @@ export function TableList({
               <th className="whitespace-pre-line">TOTAL SALES</th>
               <th className="whitespace-pre-line">TOTAL PAID</th>
               <th className="whitespace-pre-line">TOTAL EXCHANGE</th>
-              {!asModal && <th>ACTION</th>}
+              <th>ACTION</th>
             </tr>
           </thead>
           <tbody>
@@ -56,7 +61,24 @@ export function TableList({
                   <td>
                     <Detail invoiceId={item.invoice_id} />
                   </td>}
-                <td>{item.trx_code}</td>
+                <td >
+                  <section className="flex justify-start items-center">
+                    <div>
+                      <Button className="btn-ghost btn-sm p-2"
+                        onClick={() => {
+                          if (handleClickItem) {
+                            handleClickItem(item, key, toggle)
+                          }
+                        }}>
+                        <IoSendSharp />
+                      </Button>
+                    </div>
+
+                    <div className="ps-2">
+                      {item.trx_code}
+                    </div>
+                  </section>
+                </td>
                 <td>{moment(item.transaction_date).format("DD/MM/YYYY")}</td>
                 <td>{APPROVE_STATUS[item.approval_status]}</td>
                 <td>{item.employee.employee_name}</td>
@@ -66,13 +88,11 @@ export function TableList({
                 <td className="text-right">{item.total_sales ? convertNumber(item.total_sales).intoCurrency : 0}</td>
                 <td className="text-right">{item.paid ? convertNumber(item.paid).intoCurrency : 0}</td>
                 <td className="text-right">{item.exchange ? convertNumber(item.exchange).intoCurrency : 0}</td>
-                {!asModal && (
-                  <td>
-                    <section className="flex justify-center">
-                      {item.approval_status === 1 && <Delete data={item} />}
-                    </section>
-                  </td>
-                )}
+                <td>
+                  <section className="flex justify-center">
+                    {item.approval_status === 1 && <Delete data={item} />}
+                  </section>
+                </td>
               </tr>
             ))}
           </tbody>

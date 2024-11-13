@@ -8,11 +8,16 @@ import { ButtonSection } from "."
 import { TbSearch } from "react-icons/tb"
 
 // Utils
-import { useToggle } from "@/utils"
 import { Modal } from "@/components"
 import Sale from "@/pages/Sale"
+import { ListType } from "@/pages/Sale/types"
+import { useToggle } from "@/utils"
 
-export function QuickFind(): JSX.Element {
+type QuickFindProps = {
+  handleClickInvoice?: (data: ListType, index: number, onComplete?: () => void) => void
+}
+
+export function QuickFind({ handleClickInvoice }: QuickFindProps): JSX.Element {
   // Hooks
   const { isActive, toggle } = useToggle(false)
 
@@ -24,12 +29,12 @@ export function QuickFind(): JSX.Element {
         onClick={toggle}
       />
 
-      {isActive && <ModalSection toggle={toggle} />}
+      {isActive && <ModalSection handleClickInvoice={handleClickInvoice} toggle={toggle} />}
     </Fragment>
   )
 }
 
-function ModalSection(params: {
+function ModalSection(params: QuickFindProps & {
   toggle: () => void
 }): JSX.Element {
   return (
@@ -39,7 +44,7 @@ function ModalSection(params: {
       closeModal={params.toggle}
     >
       <Modal.Body>
-        <Sale asModal />
+        <Sale asModal handleClickItem={params.handleClickInvoice} toggle={params.toggle} />
       </Modal.Body>
     </Modal>
   )
