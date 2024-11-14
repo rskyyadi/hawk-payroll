@@ -63,16 +63,18 @@ export function TableList({
                   </td>}
                 <td >
                   <section className="flex justify-start items-center">
-                    <div>
-                      <Button className="btn-ghost btn-sm p-2"
-                        onClick={() => {
-                          if (handleClickItem) {
-                            handleClickItem(item, key, toggle)
-                          }
-                        }}>
-                        <IoSendSharp />
-                      </Button>
-                    </div>
+                    {asModal && (
+                      <div>
+                        <Button className="btn-ghost btn-sm p-2"
+                          onClick={() => {
+                            if (handleClickItem) {
+                              handleClickItem(item, key, toggle)
+                            }
+                          }}>
+                          <IoSendSharp />
+                        </Button>
+                      </div>
+                    )}
 
                     <div className="ps-2">
                       {item.trx_code}
