@@ -237,7 +237,7 @@ function TransactionHistory(params: { customer_id: number }): JSX.Element {
               <td>{moment(item.transaction_date).format("DD/MM/YYYY")}</td>
               <td>{item.trx_code}</td>
               <td>{item.location.location_name}</td>
-              <td>{item.sales_person.employee_name}</td>
+              <td>{item.sales_person?.employee_name}</td>
               <td className="text-right">{convertNumber(item.subtotal).intoCurrency}</td>
             </tr>
           ))}

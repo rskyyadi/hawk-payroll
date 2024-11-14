@@ -13,7 +13,7 @@ import { useApi } from "@/utils"
 // Types
 interface DataType {
   location: { location_name: string }
-  sales_person: { employee_name: string }
+  sales_person?: { employee_name: string }
   subtotal: number
   trx_code: string
   transaction_date: string
@@ -57,7 +57,7 @@ export function useTransactionHistory(customer_id: number): {
   const [filter, setFilter] = useState<FilterType>({
     page: 1,
     end_date: moment().format("YYYY-MM-DD"),
-    start_date: moment().format("YYYY-MM-DD")
+    start_date: moment().startOf("months").format("YYYY-MM-DD")
   })
   const [isLoading, setLoading] = useState<boolean>(false)
   const [pagination, setPagination] = useState<PaginationType>(defaultPagination)
