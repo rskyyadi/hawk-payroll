@@ -31,6 +31,7 @@ import {
 
 // Utils
 import { getBasenamePath } from "./utils"
+import Customer from "./pages/Customer"
 
 export default function App(): JSX.Element {
   // Hooks
@@ -106,7 +107,7 @@ export default function App(): JSX.Element {
                       },
                       {
                         path: "customer",
-                        element: <div>Customer</div>
+                        element: <Customer />
                       },
                       {
                         path: "vendor",
