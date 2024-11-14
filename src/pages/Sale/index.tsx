@@ -2,6 +2,7 @@ import { PaginationData } from "@/components/navigations/PaginationData";
 import { HeaderMenu } from "@/components/widgets";
 import { thisMonth, today } from "@/utils";
 import { useState } from "react";
+import { useLocation } from "react-router";
 import { Filter, Summary, TableList } from "./components";
 import { FilterType, ListType } from "./types";
 import { useList } from "./utils";
@@ -11,20 +12,24 @@ export default function Sale(params: {
   toggle?: () => void
   handleClickItem?: (data: ListType, index: number, onComplete?: () => void) => void
 }) {
+  const location = useLocation()
   const thisMonthDate = thisMonth();
   const todayDate = today();
+  const isRegisterSale = location.pathname.includes("register/sale")
+  const isRecordSale = location.pathname.includes("record-sale")
 
-    const [pagination, setPagination] = useState<FilterType>({
-        fromDate: thisMonthDate.fromDate,
-        toDate: todayDate,
-        page: 1,
-        limit: 10,
-        total: 0,
-        pages: 1,
-        size: 0,
-        keyword: "",
-        invoice_status: "2"
-    });
+  const [pagination, setPagination] = useState<FilterType>({
+    fromDate: thisMonthDate.fromDate,
+    toDate: todayDate,
+    page: 1,
+    limit: 10,
+    total: 0,
+    pages: 1,
+    size: 0,
+    keyword: "",
+    invoice_status: isRegisterSale ? "2" : undefined,
+    approve_status: isRecordSale ? "1" : undefined
+  });
 
   const dataList = useList({
     ...pagination,
@@ -46,18 +51,22 @@ export default function Sale(params: {
         </section>
       )}
 
-            <section>
-                <Filter
-                    fromDate={pagination.fromDate}
-                    toDate={pagination.toDate}
-                    search={pagination.keyword}
-                    invoice_status={pagination.invoice_status}
-                    onChangeDateFrom={(date: string) => setPagination({ ...pagination, fromDate: date })}
-                    onChangeDateTo={(date: string) => setPagination({ ...pagination, toDate: date })}
-                    onChangeSearch={(search: string) => setPagination({ ...pagination, keyword: search })}
-                    onChangeInvoiceStatus={(status: string) => setPagination({ ...pagination, invoice_status: status })}
-                />
-            </section>
+      <section>
+        <Filter
+          fromDate={pagination.fromDate}
+          toDate={pagination.toDate}
+          search={pagination.keyword}
+          invoice_status={pagination.invoice_status}
+          approve_status={pagination.approve_status}
+          showFilterInvoiceStatus={isRegisterSale}
+          showFilterApproveStatus={isRecordSale}
+          onChangeDateFrom={(date: string) => setPagination({ ...pagination, fromDate: date })}
+          onChangeDateTo={(date: string) => setPagination({ ...pagination, toDate: date })}
+          onChangeSearch={(search: string) => setPagination({ ...pagination, keyword: search })}
+          onChangeInvoiceStatus={(status: string) => setPagination({ ...pagination, invoice_status: status })}
+          onChangeApproveStatus={(status?: string) => setPagination({ ...pagination, approve_status: status ? status : undefined })}
+        />
+      </section>
 
       <section>
         <TableList
