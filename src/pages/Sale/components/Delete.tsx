@@ -71,7 +71,7 @@ function ModalSection(props: {
                     <Input disabled label="CUSTOMER" value={props.data.customer.customer_name}/>
                     <Input disabled label="QTY ORDER" value={props.data.qty_order ? convertNumber(props.data.qty_order).intoNormalAmount : 0}/>
                     <Input disabled label="TOTAL SALES" value={props.data.total_sales ?convertNumber(props.data.total_sales).intoCurrency : 0}/>
-                    <Input disabled label="TOTAL PAID" value={props.data.paid ? convertNumber(props.data.paid).intoNormalAmount : 0}/>
+                    <Input disabled label="TOTAL PAID" value={props.data.total_paid ? convertNumber(props.data.total_paid).intoNormalAmount : 0}/>
                     <Input disabled label="TOTAL EXCHANGE" value={props.data.exchange ? convertNumber(props.data.exchange).intoNormalAmount : 0}/>
 
                 </Fragment>
