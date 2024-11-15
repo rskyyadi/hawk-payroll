@@ -1,5 +1,5 @@
 // React
-import { Fragment, useEffect, useState } from "react"
+import { Fragment, useState } from "react"
 
 // Components
 import { Button, RightLayout, Select } from "@/components"
@@ -17,7 +17,7 @@ import { TbBook2, TbCalendarMonth, TbCashBanknote, TbEdit, TbInfoCircle, TbLogou
 // Third-Party Libraries
 import moment from "moment"
 import toast from "react-hot-toast"
-import { Link, useNavigate } from "react-router-dom"
+import { Link } from "react-router-dom"
 
 // Types
 import { SuccessFetch } from "@/types"
@@ -65,19 +65,11 @@ export default function RecordSale(): JSX.Element {
 
   // Hooks
   const api = useApi()
-  const navigate = useNavigate()
   const [customer, setCustomer] = useState<null | CustomerType>(null)
   const [codeInvoiceQF, setCodeInvoiceQF] = useState("")
   const { userTokenData } = useHandleAuth()
   const userToken = userTokenData()
   const { code, setCode } = useCodeInvoice(userToken!.location_id!)
-
-  useEffect(() => {
-    if (!userToken?.location_id) {
-      toast.error("You don't have any location")
-      navigate(-1)
-    }
-  }, [])
 
   // Form
   const defaultValues: FormType = {
