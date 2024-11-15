@@ -111,10 +111,9 @@ export default function RecordSale(): JSX.Element {
   // Hooks
   const api = useApi()
   const [customer, setCustomer] = useState<null | CustomerType>(null)
-  const [codeInvoiceQF, setCodeInvoiceQF] = useState("")
   const { userTokenData } = useHandleAuth()
   const userToken = userTokenData()
-  const { code, setCode } = useCodeInvoice(userToken!.location_id!)
+  const { code, refetch, setCode } = useCodeInvoice(userToken!.location_id!)
 
   // Form
   const defaultValues: FormType = {
@@ -163,6 +162,7 @@ export default function RecordSale(): JSX.Element {
   // Functions
   const resetTransaction = () => {
     setCustomer(null)
+    refetch()
     reset()
   }
 
@@ -180,9 +180,7 @@ export default function RecordSale(): JSX.Element {
         const customer = await api.get("/customer/profile", { params: { customer_id: data?.datainvoice.customer_id } }).then((res) => res?.data?.payload?.[0])
         const vendor = await api.get(`/invoice/${dataInvoice.invoice_id}/shop/seller-vendor`).then( (res: SuccessFetch<{ payload: DetailVendorInvoice }>) => res.data.payload)
 
-        setCode(null)
-
-        setCodeInvoiceQF(dataInvoice.trx_code)
+        setCode(dataInvoice.trx_code)
 
         setCustomer({
           address: data.datainvoice.address,
@@ -243,7 +241,7 @@ export default function RecordSale(): JSX.Element {
               <section className="flex gap-3">
                 <Status
                   customer={customer}
-                  code={code?.next_code ?? codeInvoiceQF}
+                  code={code}
                   onSuccess={resetTransaction}
                 />
 
@@ -275,9 +273,7 @@ export default function RecordSale(): JSX.Element {
                 <section className="text-white flex gap-8">
                   <section>
                     <div className="text-xl">INVOICE ID#</div>
-                    <div className="text-lg">
-                      {code?.next_code ?? codeInvoiceQF}
-                    </div>
+                    <div className="text-lg">{code}</div>
                   </section>
 
                   <section>
@@ -369,7 +365,7 @@ export default function RecordSale(): JSX.Element {
                       <PaymentContext.Provider
                         value={{
                           customer,
-                          code: code?.next_code ?? codeInvoiceQF,
+                          code: code,
                           onSuccess: resetTransaction
                         }}>
                         <DetailContext.Provider
@@ -438,7 +434,7 @@ export default function RecordSale(): JSX.Element {
                 <PaymentContext.Provider
                   value={{
                     customer,
-                    code: code?.next_code ?? codeInvoiceQF,
+                    code: code,
                     onSuccess: resetTransaction
                   }}>
                   <Payment />
