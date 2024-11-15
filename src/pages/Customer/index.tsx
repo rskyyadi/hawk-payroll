@@ -3,14 +3,19 @@ import { useState } from "react";
 import { Filter, TableList } from "./components";
 import { FilterType, ListType } from "./types";
 import { useList } from "./utils";
+import { useHandleAuth } from "@/utils";
 
 export default function Customer(params: {
   asModal?: boolean
   toggle?: () => void
   handleClickItem?: (data: ListType, index: number, onComplete?: () => void) => void
 }) {
+
+  const { userTokenData } = useHandleAuth()
+  const userToken = userTokenData()
+
     const [pagination, setPagination] = useState<FilterType>({
-        location_id: "",
+        location_id: userToken?.location_id ? userToken?.location_id.toString() : undefined,
         page: 1,
         limit: 10,
         total: 0,

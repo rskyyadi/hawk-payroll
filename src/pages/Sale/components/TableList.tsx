@@ -88,7 +88,7 @@ export function TableList({
                 <td>{item.customer.customer_name}</td>
                 <td className="text-center">{item.qty_order ? convertNumber(item.qty_order).intoNormalAmount : 0}</td>
                 <td className="text-right">{item.total_sales ? convertNumber(item.total_sales).intoCurrency : 0}</td>
-                <td className="text-right">{item.paid ? convertNumber(item.paid).intoCurrency : 0}</td>
+                <td className="text-right">{item.total_paid ? convertNumber(item.total_paid).intoCurrency : 0}</td>
                 <td className="text-right">{item.exchange ? convertNumber(item.exchange).intoCurrency : 0}</td>
                 <td>
                   <section className="flex justify-center">

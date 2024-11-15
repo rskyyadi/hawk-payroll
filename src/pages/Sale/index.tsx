@@ -93,7 +93,7 @@ export default function Sale(params: {
         <div className="mt-4">
           <Summary
             sumDataSales={dataList.data.reduce((prev, curr) => prev + curr.total_sales, 0)}
-            sumDataPaid={dataList.data.reduce((prev, curr) => prev + curr.paid, 0)}
+            sumDataPaid={dataList.data.reduce((prev, curr) => prev + curr.total_paid, 0)}
             sumDataExchange={dataList.data.reduce((prev, curr) => prev + curr.exchange, 0)}
           />
         </div>

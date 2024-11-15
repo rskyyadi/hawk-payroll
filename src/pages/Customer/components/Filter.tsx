@@ -1,4 +1,5 @@
-import {Input, Select } from "@/components";
+import { Input, Select } from "@/components";
+import { useLocation } from "@/utils";
 import debounce from "lodash/debounce"
 
 interface FillData {
@@ -10,11 +11,24 @@ interface FillData {
 
 export function Filter({
     onChangeSearch,
+    location_id,
+    onChangeLocation
 }: FillData) {
+
+    const locationList = useLocation()
 
     return (
         <div>
             <div className="lg:flex gap-2 justify-between items-center">
+                <div className="w-full">
+                    <Select
+                        label="LOCATION"
+                        options={[{ value: "", label: "ALL" }, ...locationList.data]}
+                        value={locationList.data.find((item) => item.value === location_id) || { label: 'All', value: "" }}
+                        onChange={(status) => onChangeLocation(status?.value ?? "")}
+                        className="lg:w-[300px]"
+                    />
+                </div>
                 <div>
                     <Input
                         label="SEARCH"
@@ -25,17 +39,6 @@ export function Filter({
                                 onChangeSearch(e.target.value))
                         }
                     />
-                </div>
-                <div className="flex items-center">
-                    <div className="w-full">
-                        <Select
-                            label="LOCATION"
-                            // options={[{ value: "", label: "ALL" }, ...STATUS_OPTIONS]}
-                            // value={STATUS_OPTIONS.find((item) => item.value === invoice_status) || { label: 'All', value: "" }}
-                            // onChange={(status) => onChangeInvoiceStatus(status?.value ?? "")}
-                            className="lg:w-[300px]"
-                        />
-                    </div>
                 </div>
             </div>
         </div>
