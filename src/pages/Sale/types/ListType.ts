@@ -10,6 +10,7 @@ export interface ListType {
         location_name: string
     },
     customer: {
+        customer_id: number
         customer_name: string
     }
     qty_order: number,

@@ -173,59 +173,86 @@ export default function RecordSale(): JSX.Element {
   ) => {
     methods.reset(defaultValues)
 
-    api
-      .get("/invoice/detailinvoice", { params: { invoice_id: dataInvoice.invoice_id }})
-      .then(async (res: SuccessFetch<{ payload: DetailInvoice }>) => {
-        const data = res.data.payload
-        const customer = await api.get("/customer/profile", { params: { customer_id: data?.datainvoice.customer_id } }).then((res) => res?.data?.payload?.[0])
-        const vendor = await api.get(`/invoice/${dataInvoice.invoice_id}/shop/seller-vendor`).then( (res: SuccessFetch<{ payload: DetailVendorInvoice }>) => res.data.payload)
-
-        setCode(dataInvoice.trx_code)
-
-        setCustomer({
-          address: data.datainvoice.address,
-          customer_id: data.datainvoice.customer_id,
-          customer_name: data.datainvoice.customer_name,
-          price_level_name: customer?.price_level_name
+    const fetchVendor = (): Promise<DetailVendorInvoice> => {
+      return new Promise<DetailVendorInvoice>(async (resolve) => {
+        return await api.get(
+          `/invoice/${dataInvoice.invoice_id}/shop/seller-vendor`
+        ).then((res: SuccessFetch<{
+          payload: DetailVendorInvoice
+        }>) => {
+          resolve(res.data.payload)
+        }).catch(() => {
+          resolve({
+            seller: [],
+            vendor: []
+          })
         })
-
-        vendor.seller?.forEach((s, index) => {
-          methods.setValue(
-            `seller.${index}.employee_id`,
-            s.employee.employee_id.toString()
-          )
-        })
-
-        vendor.vendor.forEach((v, index) => {
-          methods.setValue(
-            `vendor.${index}.vendor_id`,
-            v.vendor.vendor_id.toString()
-          )
-        })
-
-        replace(
-          data?.detailinvoice?.map((inv) => ({
-            product_barcode: inv.product_barcode,
-            product_id: inv.product_id,
-            product_name: inv.product_name,
-            quantity_unit_sell_convention: inv.quantity_unit_sell_convention,
-            tax_id: inv.tax_id,
-            tax_name: inv.tax_name,
-            tax_rate: inv.tax_rate,
-            unit_sell_measure_name: inv.unit_sell_measure_name,
-            mr_product_group_name: "",
-            discount_value: inv.discount,
-            price: inv.price_invoice,
-            qty: inv.quantity_invoice,
-            sku: "",
-            product_sku_id: inv.product_sku_id
-          }))
-        )
-
-        if (onComplete) {
-          onComplete()
-        }
       })
+    }
+
+    Promise.all([
+      api.get(
+        "/invoice/detailinvoice",
+        { params: { invoice_id: dataInvoice.invoice_id }}
+      ),
+      api.get(
+        "/customer/profile",
+        { params: { customer_id: dataInvoice.customer.customer_id } }
+      ),
+      fetchVendor()
+    ]).then((values) => {
+      // Vars
+      const result: SuccessFetch<{ payload: DetailInvoice }> = values[0]
+      const customer = values[1].data?.payload?.[0]
+      const vendor = values[2]
+      const data = result.data.payload
+
+      setCode(dataInvoice.trx_code)
+
+      setCustomer({
+        address: data.datainvoice.address,
+        customer_id: data.datainvoice.customer_id,
+        customer_name: data.datainvoice.customer_name,
+        price_level_name: customer?.price_level_name
+      })
+
+      replace(
+        data?.detailinvoice?.map((inv) => ({
+          product_barcode: inv.product_barcode,
+          product_id: inv.product_id,
+          product_name: inv.product_name,
+          quantity_unit_sell_convention: inv.quantity_unit_sell_convention,
+          tax_id: inv.tax_id,
+          tax_name: inv.tax_name,
+          tax_rate: inv.tax_rate,
+          unit_sell_measure_name: inv.unit_sell_measure_name,
+          mr_product_group_name: "",
+          discount_value: inv.discount,
+          price: inv.price_invoice,
+          qty: inv.quantity_invoice,
+          sku: "",
+          product_sku_id: inv.product_sku_id
+        }))
+      )
+
+      vendor?.seller?.forEach((s, index) => {
+        methods.setValue(
+          `seller.${index}.employee_id`,
+          s.employee.employee_id.toString()
+        )
+      })
+
+      vendor?.vendor?.forEach((v, index) => {
+        methods.setValue(
+          `vendor.${index}.vendor_id`,
+          v.vendor.vendor_id.toString()
+        )
+      })
+
+      if (onComplete) {
+        onComplete()
+      }
+    })
   }
 
   return (
