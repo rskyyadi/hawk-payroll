@@ -1,11 +1,23 @@
-import { PaginationData } from "@/components/navigations/PaginationData";
-import { HeaderMenu } from "@/components/widgets";
-import { thisMonth, today } from "@/utils";
-import { useState } from "react";
-import { useLocation } from "react-router";
-import { Filter, Summary, TableList } from "./components";
-import { FilterType, ListType } from "./types";
-import { useList } from "./utils";
+// React
+import { useState } from "react"
+
+// Components
+import { PaginationData } from "@/components/navigations/PaginationData"
+import { HeaderMenu } from "@/components/widgets"
+import { Filter, Summary, TableList } from "./components"
+
+// Contexts
+import { ListContext } from "./contexts"
+
+// Third-Party Libraries
+import { useLocation } from "react-router"
+
+// Types
+import type { FilterType, ListType } from "./types"
+
+// Utils
+import { thisMonth, today } from "@/utils"
+import { useList } from "./utils"
 
 export default function Sale(params: {
   asModal?: boolean
@@ -13,8 +25,8 @@ export default function Sale(params: {
   handleClickItem?: (data: ListType, index: number, onComplete?: () => void) => void
 }) {
   const location = useLocation()
-  const thisMonthDate = thisMonth();
-  const todayDate = today();
+  const thisMonthDate = thisMonth()
+  const todayDate = today()
   const isRegisterSale = location.pathname.includes("register/sale")
   const isRecordSale = location.pathname.includes("record-sale")
 
@@ -29,7 +41,7 @@ export default function Sale(params: {
     keyword: "",
     invoice_status: isRegisterSale ? "2" : undefined,
     approve_status: isRecordSale ? "1" : undefined
-  });
+  })
 
   const dataList = useList({
     ...pagination,
@@ -41,7 +53,7 @@ export default function Sale(params: {
         size: data.size
       })
     }
-  });
+  })
 
   return (
     <section className={`container flex flex-col px-5 gap-5 ${!params.asModal && "my-5"}`}>
@@ -69,12 +81,13 @@ export default function Sale(params: {
       </section>
 
       <section>
-        <TableList
-          asModal={params.asModal}
-          dataList={dataList}
-          handleClickItem={params.handleClickItem}
-          toggle={params.toggle}
-        />
+        <ListContext.Provider value={dataList}>
+          <TableList
+            asModal={params.asModal}
+            handleClickItem={params.handleClickItem}
+            toggle={params.toggle}
+          />
+        </ListContext.Provider>
 
         <div className="mt-5">
           <PaginationData

@@ -1,38 +1,47 @@
+// React
+import { SetStateAction, useEffect, useState } from "react"
+
+// Third-Party Libraries
 import moment from "moment"
-import { useEffect, useState } from "react";
-import { SuccessFetch } from "@/types";
-import { useApi } from "@/utils";
 
-interface codeType {
-    next_code: string
-}
+// Types
+import type { SuccessFetch } from "@/types"
 
-export function useCodeInvoice(location_id: number) {
-    const api = useApi();
-    const [code, setCode] = useState<codeType | null>(null);
-    const [loading, setLoading] = useState<boolean>(true);
+// Utils
+import { useApi } from "@/utils"
 
-    useEffect(() => {
-        api.post(
-            '/invoice/generate-code-shop',
-            {
-                location_id,
-                trx_date: moment().format('YYYY-MM-DD')
-            }
-        ).then((res: SuccessFetch<{ payload: codeType }>) => {
-            setCode(res.data.payload);
-        }).catch(() => {
-            setCode(null);
-        }).finally(() => {
-            setLoading(false);
-        })
+export function useCodeInvoice(location_id: number): {
+	code: string
+	refetch: () => void
+	setCode: (value: SetStateAction<string>) => void
+} {
+	// Hooks
+	const api = useApi()
+	const [code, setCode] = useState<string>("")
 
-        return () => {
-            setCode(code)
-            setLoading(true)
-        }
-        // eslint-disable-next-line
-    }, [])
+	useEffect(() => {
+		refetch()
 
-    return { code, setCode, loading }
+		return () => setCode("")
+		// eslint-disable-next-line
+	}, [])
+
+	// Functions
+	const refetch = () => {
+		api.post(
+			'/invoice/generate-code-shop',
+			{
+				location_id,
+				trx_date: moment().format('YYYY-MM-DD')
+			}
+		).then((res: SuccessFetch<{ payload: {
+			next_code: string
+		} }>) => {
+			setCode(res.data.payload.next_code)
+		}).catch(() => {
+			setCode("")
+		})
+	}
+
+	return { code, refetch, setCode }
 }

@@ -3,16 +3,50 @@ import { Fragment, useState } from "react"
 
 // Components
 import { Button, RightLayout, Select } from "@/components"
-import { AddSalesPerson, AddVendor, ButtonSection, FindCustomer, NewCustomer, Payment, ProductDetail, ProductForm, QuickFind } from "./components"
+import {
+  AddSalesPerson,
+  AddVendor,
+  ButtonSection,
+  FindCustomer,
+  NewCustomer,
+  Payment,
+  ProductDetail,
+  ProductForm,
+  QuickFind
+} from "./components"
 
 // Contexts
-import { DetailContext, ModalContext, PaymentContext, ProductListProvider } from "./contexts"
+import {
+  DetailContext,
+  ModalContext,
+  PaymentContext,
+  ProductListProvider
+} from "./contexts"
 
 // Form
-import { Controller, FormProvider, useFieldArray, useForm, useFormContext } from "react-hook-form"
+import {
+  Controller,
+  FormProvider,
+  useFieldArray,
+  useForm,
+  useFormContext
+} from "react-hook-form"
 
 // Icons
-import { TbBook2, TbCalendarMonth, TbCashBanknote, TbEdit, TbInfoCircle, TbLogout, TbMail, TbPrinter, TbSettings, TbShoppingCart, TbShoppingCartCancel, TbTrash } from "react-icons/tb"
+import {
+  TbBook2,
+  TbCalendarMonth,
+  TbCashBanknote,
+  TbEdit,
+  TbInfoCircle,
+  TbLogout,
+  TbMail,
+  TbPrinter,
+  TbSettings,
+  TbShoppingCart,
+  TbShoppingCartCancel,
+  TbTrash
+} from "react-icons/tb"
 
 // Third-Party Libraries
 import moment from "moment"
@@ -28,7 +62,18 @@ import type { CustomerType, DetailInvoice, FormType, ListType } from "./types"
 // Utils
 import { convertNumber, useApi, useHandleAuth, useToggle } from "@/utils"
 import { defaultCardValue } from "./components/Payment/utils"
-import { checkStock, getTotal, onHold, resetAlert, submitOrder, sumOrder, useCodeInvoice, useEmployee, useVendor } from "./utils"
+import {
+  checkStock,
+  getTotal,
+  onHold,
+  resetAlert,
+  submitOrder,
+  sumOrder,
+  useCodeInvoice,
+  useEmployee,
+  useVendor
+} from "./utils"
+import { DetailVendorInvoice } from "./types/DetailVendorInvoice"
 
 export default function RecordSale(): JSX.Element {
   // Vars
@@ -66,22 +111,15 @@ export default function RecordSale(): JSX.Element {
   // Hooks
   const api = useApi()
   const [customer, setCustomer] = useState<null | CustomerType>(null)
-  const [codeInvoiceQF, setCodeInvoiceQF] = useState("")
   const { userTokenData } = useHandleAuth()
   const userToken = userTokenData()
-  const { code, setCode } = useCodeInvoice(userToken!.location_id!)
+  const { code, refetch, setCode } = useCodeInvoice(userToken!.location_id!)
 
   // Form
   const defaultValues: FormType = {
     detail: [],
-    seller: [
-      { employee_id: "" },
-      { employee_id: "" }
-    ],
-    vendor: [
-      { vendor_id: "" },
-      { vendor_id: "" }
-    ]
+    seller: [{ employee_id: "" }, { employee_id: "" }],
+    vendor: [{ vendor_id: "" }, { vendor_id: "" }]
   }
   const methods = useForm<FormType>({
     defaultValues
@@ -99,53 +137,87 @@ export default function RecordSale(): JSX.Element {
     label: string
     amount: number
   }[] = [
-      {
-        amount: sum.price,
-        label: "Total Amount"
-      },
-      {
-        amount: sum.discount,
-        label: "Disc Amount"
-      },
-      {
-        amount: sum.tax,
-        label: "Tax"
-      },
-      {
-        amount: 0,
-        label: "Payment"
-      },
-      {
-        amount: 0,
-        label: "Balance"
-      },
-    ]
+    {
+      amount: sum.price,
+      label: "Total Amount"
+    },
+    {
+      amount: sum.discount,
+      label: "Disc Amount"
+    },
+    {
+      amount: sum.tax,
+      label: "Tax"
+    },
+    {
+      amount: 0,
+      label: "Payment"
+    },
+    {
+      amount: 0,
+      label: "Balance"
+    }
+  ]
 
   // Functions
   const resetTransaction = () => {
     setCustomer(null)
+    refetch()
     reset()
   }
 
-  const handleClickInvoiceQF = (dataInvoice: SaleListType, _index: number, onComplete?: () => void) => {
-    api
-      .get("/invoice/detailinvoice", { params: { invoice_id: dataInvoice.invoice_id } })
-      .then(async (res: SuccessFetch<{ payload: DetailInvoice }>) => {
-        const data = res.data.payload
-        const customer = await api.get("/customer/profile", { params: { customer_id: data?.datainvoice.customer_id } }).then((res) => res?.data?.payload?.[0])
+  const handleClickInvoiceQF = (
+    dataInvoice: SaleListType,
+    _index: number,
+    onComplete?: () => void
+  ) => {
+    methods.reset(defaultValues)
 
-        setCode(null)
-
-        setCodeInvoiceQF(dataInvoice.trx_code)
-
-        setCustomer({
-          address: data.datainvoice.address,
-          customer_id: data.datainvoice.customer_id,
-          customer_name: data.datainvoice.customer_name,
-          price_level_name: customer?.price_level_name
+    const fetchVendor = (): Promise<DetailVendorInvoice> => {
+      return new Promise<DetailVendorInvoice>(async (resolve) => {
+        return await api.get(
+          `/invoice/${dataInvoice.invoice_id}/shop/seller-vendor`
+        ).then((res: SuccessFetch<{
+          payload: DetailVendorInvoice
+        }>) => {
+          resolve(res.data.payload)
+        }).catch(() => {
+          resolve({
+            seller: [],
+            vendor: []
+          })
         })
+      })
+    }
 
-        replace(data?.detailinvoice?.map(inv => ({
+    Promise.all([
+      api.get(
+        "/invoice/detailinvoice",
+        { params: { invoice_id: dataInvoice.invoice_id }}
+      ),
+      api.get(
+        "/customer/profile",
+        { params: { customer_id: dataInvoice.customer.customer_id } }
+      ),
+      fetchVendor()
+    ]).then((values) => {
+      // Vars
+      const result: SuccessFetch<{ payload: DetailInvoice }> = values[0]
+      const customer = values[1].data?.payload?.[0]
+      const vendor = values[2]
+      const data = result.data.payload
+
+      setCode(dataInvoice.trx_code)
+
+      setCustomer({
+        address: data.datainvoice.address,
+        customer_id: data.datainvoice.customer_id,
+        customer_name: data.datainvoice.customer_name,
+        price_level_name: customer?.price_level_name
+      })
+
+      replace(
+        data?.detailinvoice?.map((inv) => ({
           product_barcode: inv.product_barcode,
           product_id: inv.product_id,
           product_name: inv.product_name,
@@ -160,12 +232,27 @@ export default function RecordSale(): JSX.Element {
           qty: inv.quantity_invoice,
           sku: "",
           product_sku_id: inv.product_sku_id
-        })))
+        }))
+      )
 
-        if (onComplete) {
-          onComplete()
-        }
+      vendor?.seller?.forEach((s, index) => {
+        methods.setValue(
+          `seller.${index}.employee_id`,
+          s.employee.employee_id.toString()
+        )
       })
+
+      vendor?.vendor?.forEach((v, index) => {
+        methods.setValue(
+          `vendor.${index}.vendor_id`,
+          v.vendor.vendor_id.toString()
+        )
+      })
+
+      if (onComplete) {
+        onComplete()
+      }
+    })
   }
 
   return (
@@ -181,13 +268,16 @@ export default function RecordSale(): JSX.Element {
               <section className="flex gap-3">
                 <Status
                   customer={customer}
-                  code={code?.next_code ?? codeInvoiceQF}
+                  code={code}
                   onSuccess={resetTransaction}
                 />
 
                 <NewCustomer onSuccess={setCustomer} />
 
-                <label htmlFor="my-drawer-2" aria-label="open sidebar" className="btn btn-square btn-ghost lg:hidden">
+                <label
+                  htmlFor="my-drawer-2"
+                  aria-label="open sidebar"
+                  className="btn btn-square btn-ghost lg:hidden">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     fill="white"
@@ -210,17 +300,21 @@ export default function RecordSale(): JSX.Element {
                 <section className="text-white flex gap-8">
                   <section>
                     <div className="text-xl">INVOICE ID#</div>
-                    <div className="text-lg">{code?.next_code ?? codeInvoiceQF}</div>
+                    <div className="text-lg">{code}</div>
                   </section>
 
                   <section>
                     <div className="text-xl">SALES PERSON</div>
-                    <div className="text-lg">{userToken ? userToken?.employee_name : ""}</div>
+                    <div className="text-lg">
+                      {userToken ? userToken?.employee_name : ""}
+                    </div>
                   </section>
 
                   <section>
                     <div className="text-xl">CUSTOMER</div>
-                    <div className="text-lg">{customer?.customer_name ?? "-"}</div>
+                    <div className="text-lg">
+                      {customer?.customer_name ?? "-"}
+                    </div>
                   </section>
                 </section>
 
@@ -229,11 +323,15 @@ export default function RecordSale(): JSX.Element {
                     isDisabled={!customer}
                     onSuccess={async (value) => {
                       // Vars
-                      const findIndex = fields.findIndex(item => item.product_id === value.product_id)
+                      const findIndex = fields.findIndex(
+                        (item) => item.product_id === value.product_id
+                      )
 
                       if (findIndex !== -1) {
                         // Vars
-                        const data = fields.find(item => item.product_id === value.product_id)!
+                        const data = fields.find(
+                          (item) => item.product_id === value.product_id
+                        )!
                         const qty: number = (data.qty ?? 0) + value.qty
 
                         return checkStock(
@@ -264,7 +362,9 @@ export default function RecordSale(): JSX.Element {
 
               <div className="min-w-[100px] text-white">
                 <div className="font-bold text-xl">Total</div>
-                <div className="text-2xl">{convertNumber(sum.total).intoCurrency}</div>
+                <div className="text-2xl">
+                  {convertNumber(sum.total).intoCurrency}
+                </div>
               </div>
             </div>
 
@@ -292,10 +392,9 @@ export default function RecordSale(): JSX.Element {
                       <PaymentContext.Provider
                         value={{
                           customer,
-                          code: code?.next_code ?? codeInvoiceQF,
+                          code: code,
                           onSuccess: resetTransaction
-                        }}
-                      >
+                        }}>
                         <DetailContext.Provider
                           value={{
                             data: item,
@@ -311,8 +410,7 @@ export default function RecordSale(): JSX.Element {
                                 update(key, value)
                               })
                             }
-                          }}
-                        >
+                          }}>
                           <ProductDetail />
                         </DetailContext.Provider>
                       </PaymentContext.Provider>
@@ -336,17 +434,21 @@ export default function RecordSale(): JSX.Element {
               {accList.map((item, key) => (
                 <section
                   key={key}
-                  className="min-w-[100px] flex flex-col justify-center text-center"
-                >
+                  className="min-w-[100px] flex flex-col justify-center text-center">
                   <div className="text-xl">{item.label}</div>
-                  <div className="text-xl font-bold text-error">{convertNumber(item.amount).intoCurrency}</div>
+                  <div className="text-xl font-bold text-error">
+                    {convertNumber(item.amount).intoCurrency}
+                  </div>
                 </section>
               ))}
             </section>
           </div>
 
           <div className="drawer-side !h-full">
-            <label htmlFor="my-drawer-2" aria-label="close sidebar" className="drawer-overlay"></label>
+            <label
+              htmlFor="my-drawer-2"
+              aria-label="close sidebar"
+              className="drawer-overlay"></label>
 
             <RightLayout>
               <section className="grid grid-cols-2 gap-2">
@@ -359,28 +461,21 @@ export default function RecordSale(): JSX.Element {
                 <PaymentContext.Provider
                   value={{
                     customer,
-                    code: code?.next_code ?? codeInvoiceQF,
+                    code: code,
                     onSuccess: resetTransaction
-                  }}
-                >
+                  }}>
                   <Payment />
                 </PaymentContext.Provider>
 
                 <QuickFind handleClickInvoice={handleClickInvoiceQF} />
 
                 {menuList.map((item, key) => (
-                  <ButtonSection
-                    key={key}
-                    {...item}
-                  />
+                  <ButtonSection key={key} {...item} />
                 ))}
 
                 <section className="col-span-2">
                   <Link to="/">
-                    <ButtonSection
-                      icon={TbLogout}
-                      label="Exit to Home"
-                    />
+                    <ButtonSection icon={TbLogout} label="Exit to Home" />
                   </Link>
                 </section>
               </section>
@@ -415,8 +510,10 @@ function Driver(): JSX.Element {
                   placeholder="Select Driver"
                   options={data}
                   isLoading={isLoading}
-                  value={data.find(item => item.value === field.value) ?? null}
-                  onChange={res => {
+                  value={
+                    data.find((item) => item.value === field.value) ?? null
+                  }
+                  onChange={(res) => {
                     if (res) {
                       field.onChange(res.value)
                     }
@@ -456,8 +553,10 @@ function Guide(): JSX.Element {
                   placeholder="Select Guide"
                   options={data}
                   isLoading={isLoading}
-                  value={data.find(item => item.value === field.value) ?? null}
-                  onChange={res => {
+                  value={
+                    data.find((item) => item.value === field.value) ?? null
+                  }
+                  onChange={(res) => {
                     if (res) {
                       field.onChange(res.value)
                     }
@@ -502,8 +601,10 @@ function SalesPerson(): JSX.Element {
                     placeholder="Select Employee"
                     options={data}
                     isLoading={isLoading}
-                    value={data.find(item => item.value === field.value) ?? null}
-                    onChange={res => {
+                    value={
+                      data.find((item) => item.value === field.value) ?? null
+                    }
+                    onChange={(res) => {
                       if (res) {
                         field.onChange(res.value)
                       }
@@ -551,7 +652,7 @@ function Status(params: {
     2: {
       icon: TbCashBanknote,
       color: "bg-error"
-    },
+    }
   }
   const Icon = statusList[0].icon
 
@@ -576,80 +677,87 @@ function Status(params: {
           onHold().then(() => {
             setActive(true)
 
-            submitOrder(
-              api,
-              {
-                invoice: {
-                  address: params.customer?.address ?? "",
-                  approve_status: 1,
-                  customer_id: params.customer!.customer_id,
-                  delivery_no: 1,
-                  freight: 0,
-                  location_id: userToken!.location_id!,
-                  memo: "pos transaction",
-                  promise_date: today,
-                  referensi: params.code,
-                  sales_order_id: 0,
-                  transaction_date: today,
-                  trx_code: params.code,
-                  invoice_detail: getValues("detail").map(item => {
-                    return {
-                      quantity_invoice: item.qty,
-                      product_id: item.product_id,
-                      product_sku_id: item.product_sku_id,
-                      price_invoice: item.price,
-                      discount: item.discount_value,
-                      total: getTotal(item.price, item.qty, item.discount_value, item.tax_rate),
-                      tax_id: item.tax_id
-                    }
-                  })
-                },
-                payment: {
-                  cash_amount: 0,
-                  coa_id: 0,
-                  credit_card_amount: 0,
-                  debet_card_amount: 0,
-                  deposit_amount: 0,
-                  emoney_amount: 0,
-                  evoucher_amount: 0,
-                  exchange: 0,
-                  paid: 0,
-                  payment_amount: 0,
-                  qris_amount: 0
-                },
-                paymentcard: {
-                  card: defaultCardValue
-                },
-                seller: {
-                  seller: getValues("seller").filter(item => {
+            submitOrder(api, {
+              invoice: {
+                address: params.customer?.address ?? "",
+                approve_status: 1,
+                customer_id: params.customer!.customer_id,
+                delivery_no: 1,
+                freight: 0,
+                location_id: userToken!.location_id!,
+                memo: "pos transaction",
+                promise_date: today,
+                referensi: params.code,
+                sales_order_id: 0,
+                transaction_date: today,
+                trx_code: params.code,
+                invoice_detail: getValues("detail").map((item) => {
+                  return {
+                    quantity_invoice: item.qty,
+                    product_id: item.product_id,
+                    product_sku_id: item.product_sku_id,
+                    price_invoice: item.price,
+                    discount: item.discount_value,
+                    total: getTotal(
+                      item.price,
+                      item.qty,
+                      item.discount_value,
+                      item.tax_rate
+                    ),
+                    tax_id: item.tax_id
+                  }
+                })
+              },
+              payment: {
+                cash_amount: 0,
+                coa_id: 0,
+                credit_card_amount: 0,
+                debet_card_amount: 0,
+                deposit_amount: 0,
+                emoney_amount: 0,
+                evoucher_amount: 0,
+                exchange: 0,
+                paid: 0,
+                payment_amount: 0,
+                qris_amount: 0
+              },
+              paymentcard: {
+                card: defaultCardValue
+              },
+              seller: {
+                seller: getValues("seller")
+                  .filter((item) => {
                     return item.employee_id !== ""
-                  }).map((item, key) => {
+                  })
+                  .map((item, key) => {
                     return {
                       ...item,
                       total_invoice: sum.total,
                       sales_person: key + 1
                     }
                   })
-                },
-                vendor: {
-                  vendor: getValues("vendor").filter(item => {
+              },
+              vendor: {
+                vendor: getValues("vendor")
+                  .filter((item) => {
                     return item.vendor_id !== ""
-                  }).map(item => {
+                  })
+                  .map((item) => {
                     return {
                       ...item,
                       total_invoice: sum.total
                     }
                   })
-                }
               }
-            ).then(() => {
-              params.onSuccess()
-            }).finally(() => {
-              setActive(false)
             })
+              .then(() => {
+                params.onSuccess()
+              })
+              .finally(() => {
+                setActive(false)
+              })
           })
-        }}
-      >
+        }}>
         <Icon />
       </Button>
     )
