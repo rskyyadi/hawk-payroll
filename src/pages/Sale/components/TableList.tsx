@@ -1,24 +1,39 @@
-import { BaseTable, Button, Loading, TableNumber } from "@/components";
-import { convertNumber } from "@/utils";
-import moment from "moment";
-import { IoSendSharp } from "react-icons/io5";
-import { ListType } from "../types";
-import { useList } from "../utils";
-import { APPROVE_STATUS } from "../vars";
-import { Delete } from "./Delete";
-import { Detail } from "./Detail";
+// React
+import { useContext } from "react"
+
+// Components
+import { BaseTable, Button, Loading, TableNumber } from "@/components"
+import { Delete } from "./Delete"
+import { Detail } from "./Detail"
+
+// Contexts
+import { ListContext } from "../contexts"
+
+// Icons
+import { IoSendSharp } from "react-icons/io5"
+
+// Third-Party Libraries
+import moment from "moment"
+
+// Types
+import type { ListType } from "../types"
+
+// Utils
+import { convertNumber } from "@/utils"
+import { APPROVE_STATUS } from "../vars"
 
 export function TableList({
-  dataList,
   asModal,
   handleClickItem,
   toggle
 }: {
-  dataList: ReturnType<typeof useList>
   asModal?: boolean,
   handleClickItem?: (data: ListType, index: number, onComplete?: () => void) => void
   toggle?: () => void
 }) {
+  // Hooks
+  const dataList = useContext(ListContext)
+
   return (
     <div>
       <div className="overflow-x-auto">
