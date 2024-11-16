@@ -1,11 +1,8 @@
 // React
-import { Fragment, useContext } from "react"
+import { Fragment } from "react"
 
 // Components
 import { ActionButton, Button, Input, Modal } from "@/components"
-
-// Contexts
-import { ListContext } from "../contexts"
 
 // Third-Party Libraries
 import moment from "moment"
@@ -18,6 +15,7 @@ import type { ListType } from "../types"
 import { convertNumber, useApi, useToggle } from "@/utils"
 
 export function Delete(props: {
+    refetch?: () => void
     data: ListType
 }) {
     const { isActive, toggle } = useToggle(false)
@@ -33,6 +31,7 @@ export function Delete(props: {
                 <ModalSection
                     toggle={toggle}
                     data={props.data}
+                    refetch={props.refetch}
                 />}
         </Fragment>
     )
@@ -46,7 +45,6 @@ function ModalSection(props: {
 }) {
     // Hooks
     const api = useApi()
-    const { refetch } = useContext(ListContext)
 
     const onDelete = () => {
         return new Promise<void>((resolve) => {
@@ -59,7 +57,7 @@ function ModalSection(props: {
                 }
             ).then(() => {
                 props.toggle()
-                refetch()
+                props.refetch?.()
             }).catch(() => { }).finally(resolve)
         })
     }

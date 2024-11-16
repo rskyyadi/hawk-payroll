@@ -6,9 +6,6 @@ import { PaginationData } from "@/components/navigations/PaginationData"
 import { HeaderMenu } from "@/components/widgets"
 import { Filter, Summary, TableList } from "./components"
 
-// Contexts
-import { ListContext } from "./contexts"
-
 // Third-Party Libraries
 import { useLocation } from "react-router"
 
@@ -81,13 +78,12 @@ export default function Sale(params: {
       </section>
 
       <section>
-        <ListContext.Provider value={dataList}>
           <TableList
             asModal={params.asModal}
             handleClickItem={params.handleClickItem}
             toggle={params.toggle}
+            dataList={dataList}
           />
-        </ListContext.Provider>
 
         <div className="mt-5">
           <PaginationData
