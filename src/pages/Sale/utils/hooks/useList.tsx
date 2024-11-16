@@ -19,7 +19,9 @@ export function useList({ fromDate, toDate, keyword, page, limit, invoice_status
     if (limit) params.limit = limit;
     if (approve_status) params.approve_status = approve_status === APPROVE_STATUS.ALL.toString() ? undefined : approve_status;
 
-    useEffect(() => {
+    const refetch = () => {
+        setLoading(true);
+
         api.get("/shop-register/sales?", { params }).then((res: SuccessFetch<DataTypePagination<ListType>>) => {
             const data = res.data.payload ?? []
             const paging = res.data.pagination_data
@@ -33,7 +35,10 @@ export function useList({ fromDate, toDate, keyword, page, limit, invoice_status
         }).finally(() => {
             setLoading(false);
         })
+    }
 
+    useEffect(() => {
+        refetch()
         return () => {
             setData([]);
             setLoading(true);
@@ -42,5 +47,5 @@ export function useList({ fromDate, toDate, keyword, page, limit, invoice_status
         // eslint-disable-next-line
     }, [page, fromDate, toDate, invoice_status, approve_status, keyword, limit])
 
-    return { data, isLoading, paging }
+    return { data, isLoading, paging, refetch }
 }

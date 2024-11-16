@@ -36,6 +36,9 @@ export default function Customer(params: {
     }
   });
 
+  // console.log(dataList);
+  
+
   return (
     <section className={`container flex flex-col px-5 gap-5 ${!params.asModal && "my-5"}`}>
       {!params.asModal && (

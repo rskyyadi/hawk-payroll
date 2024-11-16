@@ -92,7 +92,7 @@ export function TableList({
                 <td className="text-right">{item.exchange ? convertNumber(item.exchange).intoCurrency : 0}</td>
                 <td>
                   <section className="flex justify-center">
-                    {item.approval_status === 1 && <Delete data={item} />}
+                    {item.approval_status === 1 && <Delete data={item} refetch={dataList.refetch} />}
                   </section>
                 </td>
               </tr>
