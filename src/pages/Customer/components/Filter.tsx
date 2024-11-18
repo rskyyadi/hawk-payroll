@@ -1,32 +1,26 @@
-import { Input, Select } from "@/components";
-import { useLocation } from "@/utils";
+import { Input } from "@/components";
 import debounce from "lodash/debounce"
 
 interface FillData {
-    location_id?: string
+    locationName: string
     search: string,
     onChangeSearch: (search: string) => void
-    onChangeLocation: (status: string) => void
 }
 
 export function Filter({
     onChangeSearch,
-    location_id,
-    onChangeLocation
+    locationName,
 }: FillData) {
-
-    const locationList = useLocation()
 
     return (
         <div>
             <div className="lg:flex gap-2 justify-between items-center">
                 <div className="w-full">
-                    <Select
+                    <Input
                         label="LOCATION"
-                        options={[{ value: "", label: "ALL" }, ...locationList.data]}
-                        value={locationList.data.find((item) => item.value === location_id) || { label: 'All', value: "" }}
-                        onChange={(status) => onChangeLocation(status?.value ?? "")}
-                        className="lg:w-[300px]"
+                        value={locationName}
+                        disabled
+                        className="lg:w-[300px] w-full"
                     />
                 </div>
                 <div>

@@ -3,7 +3,8 @@ import { useState } from "react";
 import { Filter, TableList } from "./components";
 import { FilterType, ListType } from "./types";
 import { useList } from "./utils";
-import { useHandleAuth } from "@/utils";
+import { useHandleAuth, useLocation } from "@/utils";
+import { PaginationData } from "@/components/navigations/PaginationData";
 
 export default function Customer(params: {
   asModal?: boolean
@@ -13,6 +14,8 @@ export default function Customer(params: {
 
   const { userTokenData } = useHandleAuth()
   const userToken = userTokenData()
+  const locationList = useLocation()
+  const locationName = locationList.data.find((item) => item.value.toString() === userToken?.location_id?.toString())?.label
 
     const [pagination, setPagination] = useState<FilterType>({
         location_id: userToken?.location_id ? userToken?.location_id.toString() : undefined,
@@ -36,9 +39,6 @@ export default function Customer(params: {
     }
   });
 
-  // console.log(dataList);
-  
-
   return (
     <section className={`container flex flex-col px-5 gap-5 ${!params.asModal && "my-5"}`}>
       {!params.asModal && (
@@ -49,21 +49,19 @@ export default function Customer(params: {
 
             <section className="mb-3">
                 <Filter
-                    search={pagination.keyword}
-                    location_id={pagination.location_id}
-                    onChangeLocation={(locationId: string) => setPagination({ ...pagination, location_id: locationId })}
-                    onChangeSearch={(keyword: string) => setPagination({ ...pagination, keyword: keyword })}
+                  onChangeSearch={(search: string) => setPagination({ ...pagination, keyword: search })}
+                  search={pagination.keyword}
+                  locationName={locationName ?? ""}
                 />
             </section>
 
       <section>
         <TableList
-          asModal={params.asModal}
           dataList={dataList}
         />
 
         <div className="mt-5">
-          {/* <PaginationData
+          <PaginationData
             data={{
               pagination_data: {
                 size: dataList?.paging?.size ?? 1
@@ -71,7 +69,7 @@ export default function Customer(params: {
             }}
             pagination={pagination}
             setPagination={setPagination}
-          /> */}
+          />
         </div>
       </section>
     </section>

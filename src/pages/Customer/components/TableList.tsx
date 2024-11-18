@@ -1,11 +1,13 @@
-import { BaseTable } from "@/components";
+import { BaseTable, Loading, TableNumber } from "@/components";
 import { useList } from "../utils";
+import { convertNumber } from "@/utils";
+import { Update } from "./Update";
+import { ModalContext } from "@/pages/RecordSale/contexts";
 
 export function TableList({
-  asModal,
+  dataList,
 }: {
   dataList: ReturnType<typeof useList>
-  asModal?: boolean,
 }) {
   return (
     <div>
@@ -14,7 +16,7 @@ export function TableList({
           <thead>
             <tr>
               <th>NO</th>
-              <th colSpan={asModal ? 1 : 2}>ID CUSTOMER</th>
+              <th>ID CUSTOMER</th>
               <th>CUSTOMER</th>
               <th>HANDPHONE</th>
               <th>EMAIL</th>
@@ -28,9 +30,10 @@ export function TableList({
             </tr>
           </thead>
           <tbody>
-            {/* {dataList?.isLoading || dataList?.data.length === 0 ? (
+            <ModalContext.Provider value={{ refetch: dataList.refetch }}>
+            {dataList?.isLoading || dataList?.data.length === 0 ? (
               <tr>
-                <td colSpan={asModal ? 11 : 12} className="text-center">
+                <td colSpan={12} className="text-center">
                   <Loading loading={dataList?.isLoading} errorText={dataList.isLoading ? "" : "No data available"} />
                 </td>
               </tr>
@@ -45,29 +48,24 @@ export function TableList({
                     totalData: dataList?.paging?.total ?? 0
                   })}
                 </td>
-                {!asModal &&
-                  <td>
-                    <Detail invoiceId={item.invoice_id} />
-                  </td>}
-                <td >
-                  {item.trx_code}
-                </td>
-                <td>{moment(item.transaction_date).format("DD/MM/YYYY")}</td>
-                <td>{APPROVE_STATUS[item.approval_status]}</td>
-                <td>{item.employee.employee_name}</td>
-                <td>{item.location.location_name}</td>
-                <td>{item.customer.customer_name}</td>
-                <td className="text-center">{item.qty_order ? convertNumber(item.qty_order).intoNormalAmount : 0}</td>
-                <td className="text-right">{item.total_sales ? convertNumber(item.total_sales).intoCurrency : 0}</td>
-                <td className="text-right">{item.paid ? convertNumber(item.paid).intoCurrency : 0}</td>
-                <td className="text-right">{item.exchange ? convertNumber(item.exchange).intoCurrency : 0}</td>
+                <td >{item.customer_code}</td>
+                <td>{item.customer_name}</td>
+                <td>{item.handphone}</td>
+                <td>{item.email}</td>
+                <td>{item.country_name}</td>
+                <td>{item.province_name}</td>
+                <td>{item.regency_name}</td>
+                <td>{item.address}</td>
+                <td className="text-right">{item.invoice_in_location ? convertNumber(item.invoice_in_location).intoCurrency : 0}</td>
+                <td className="text-right">{item.invoice_total ? convertNumber(item.invoice_total).intoCurrency : 0}</td>
                 <td>
                   <section className="flex justify-center">
-                    {item.approval_status === 1 && <Delete data={item} />}
+                    <Update customerId={item.customer_id}/>
                   </section>
                 </td>
               </tr>
-            ))} */}
+            ))}
+            </ModalContext.Provider>
           </tbody>
         </BaseTable>
       </div>

@@ -3,17 +3,6 @@ import { useApi } from "@/utils";
 import { useEffect, useState } from "react";
 import { FilterType, ListType } from "../../types";
 
-type ListData = {
-    payload: {
-        items: ListType[];
-        pagination_data: {
-            page: number,
-            pages: number,
-            size: number,
-            total: number,
-        }
-    }
-}
 
 export function useList({  keyword, page, limit, onSuccess }: FilterType) {
 
@@ -30,12 +19,12 @@ export function useList({  keyword, page, limit, onSuccess }: FilterType) {
     if (keyword) params.search = keyword;
     if (limit) params.limit = limit;
 
-    useEffect(() => {
-        api.get("/customer/all?", { params }).then((res: SuccessFetch<ListData>) => {
-            console.log(res.data.payload.items);
+    const refetch = () => {
+        setLoading(true);
 
-            const data = res.data.payload.items ?? []
-            const paging = res.data.payload.pagination_data
+        api.get("/shop-register/customer?", { params }).then((res: SuccessFetch<DataTypePagination<ListType>>) => {
+            const data = res.data.payload ?? []
+            const paging = res.data.pagination_data
 
             setData(data)
             setPaging({ ...paging, limit: limit })
@@ -46,6 +35,10 @@ export function useList({  keyword, page, limit, onSuccess }: FilterType) {
         }).finally(() => {
             setLoading(false);
         })
+    }
+
+    useEffect(() => {
+        refetch()
 
         return () => {
             setData([]);
@@ -55,5 +48,5 @@ export function useList({  keyword, page, limit, onSuccess }: FilterType) {
         // eslint-disable-next-line
     }, [page, keyword, limit])
 
-    return { data, isLoading, paging }
+    return { data, isLoading, paging, refetch }
 }

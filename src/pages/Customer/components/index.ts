@@ -1,4 +1,4 @@
 export * from './TableList'
 export * from './Filter'
-export * from './Detail'
+export * from './Update'
 export * from './Delete'

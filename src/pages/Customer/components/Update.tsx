@@ -1,55 +1,57 @@
-import { Button, Modal } from "@/components";
+import { ActionButton, Modal } from "@/components";
 import { AuthContext } from "@/contexts";
 import { ModalContext } from "@/pages/RecordSale/contexts";
 import { getBasenamePath, useToggle } from "@/utils";
-import { useContext } from "react";
-import { IoSendSharp } from "react-icons/io5";
+import { useContext, useRef } from "react";
 import { Fragment } from "react/jsx-runtime";
 import { envList } from "@/configs"
 
-export function Detail(props: {
-    invoiceId: number
+export function Update(props: {
+    customerId: number
 }) {
     const { isActive, setActive } = useToggle(false)
 
     return (
         <Fragment>
-            <Button 
-                type="button" 
+            <ActionButton.Update
+                type="button"
                 color="ghost"
-                onClick={() => setActive(true)} 
-                >
-                <IoSendSharp />
-            </Button>
-            {isActive && <ModalSection toggle={() => setActive(false)} invoiceId={props.invoiceId} />}
+                onClick={() => setActive(true)}
+            />
+            {isActive && <ModalSection toggle={() => setActive(false)} customerId={props.customerId} />}
         </Fragment>
     )
 }
 
 function ModalSection(props: {
-    invoiceId: number
+    customerId: number
     toggle: () => void
 }): JSX.Element {
     const { companyName } = getBasenamePath()
     const loading = useToggle(true)
     const { refetch } = useContext(ModalContext)
     const { token } = useContext(AuthContext)
+    const ref = useRef<HTMLIFrameElement | undefined>()
 
     const toggle = () => {
-    
+
+        if (ref.current) {
+            ref.current.contentWindow?.postMessage("message", "*")
+        }
+
         refetch()
         props.toggle()
-      }
+    }
 
     return (
         <Modal
             isOpen
-            title="INVOICE DETAIL"
+            title="CUSTOMER DETAIL"
             closeModal={toggle}
         >
             <Modal.Body>
                 <iframe
-                    src={`${envList.erp_url}/${companyName}/iframe/invoice-detail/${props.invoiceId}/?token=${token}`}
+                    src={`${envList.erp_url}/${companyName}/iframe/customer-update/${props.customerId}/?token=${token}&permission=CR023`}
                     className="w-full h-full"
                     onLoad={loading.toggle}
                 />
