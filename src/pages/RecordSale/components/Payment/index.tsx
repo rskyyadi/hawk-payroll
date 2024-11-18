@@ -315,7 +315,7 @@ function Save(params: {
               product_sku_id: item.product_sku_id,
               price_invoice: item.price,
               discount: item.discount_value,
-              total: getTotal(item.price, item.qty, item.discount_value, item.tax_rate),
+              total: getTotal(item.price, item.qty, item.discount_value, 0),
               tax_id: item.tax_id
             }
           })
