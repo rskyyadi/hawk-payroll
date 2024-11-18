@@ -702,7 +702,7 @@ function Status(params: {
                       item.price,
                       item.qty,
                       item.discount_value,
-                      item.tax_rate
+                      0
                     ),
                     tax_id: item.tax_id
                   }
