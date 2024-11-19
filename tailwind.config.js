@@ -2,6 +2,9 @@
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
+    container: {
+      center: true
+    },
     extend: {
       colors: {
         notstarted: "#fdecd6",
