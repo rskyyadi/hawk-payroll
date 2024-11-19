@@ -75,7 +75,7 @@ export function Filter({
           <div className="flex items-center">
             <span className="label-text font-bold w-[120px] lg:w-[100px]">STATUS</span>
             <div className="w-full">
-              <DropdownApprove value={approve_status} onChange={onChangeApproveStatus} />
+              <DropdownApprove isDisabled value={approve_status} onChange={onChangeApproveStatus} />
             </div>
           </div>
         )}

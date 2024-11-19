@@ -4,6 +4,7 @@ import { APPROVE_STATUS } from "../vars"
 type DropdownApproveProps = {
   value?: string
   className?: string
+  isDisabled?: boolean
   onChange?: (value?: string) => void
 }
 
@@ -11,6 +12,7 @@ export const DropdownApprove = ({
   value,
   className = "",
   onChange,
+  isDisabled
 }: DropdownApproveProps) => {
   const dropdown = Object.values(APPROVE_STATUS)
     .filter((item) => typeof item === "number")
@@ -22,6 +24,7 @@ export const DropdownApprove = ({
   return (
     <section className="flex gap-3">
       <Select
+        isDisabled={isDisabled}
         className={className}
         placeholder="Select Status"
         options={dropdown ?? []}
