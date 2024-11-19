@@ -61,6 +61,7 @@ export function Filter({
             <span className="label-text font-bold w-[120px] lg:w-[100px]">STATUS</span>
             <div className="w-full">
               <Select
+                isDisabled
                 options={[{ value: "", label: "ALL" }, ...STATUS_OPTIONS]}
                 value={STATUS_OPTIONS.find((item) => item.value === invoice_status) || { label: 'All', value: "" }}
                 onChange={(status) => onChangeInvoiceStatus(status?.value ?? "")}
