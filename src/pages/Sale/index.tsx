@@ -62,6 +62,7 @@ export default function Sale(params: {
 
       <section>
         <Filter
+          asModal={params.asModal}
           fromDate={pagination.fromDate}
           toDate={pagination.toDate}
           search={pagination.keyword}

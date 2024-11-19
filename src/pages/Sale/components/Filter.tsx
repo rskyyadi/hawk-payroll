@@ -5,6 +5,7 @@ import moment from "moment";
 import { DropdownApprove } from "./DropdownStatus";
 
 interface FillData {
+  asModal?: boolean
   fromDate?: string
   toDate?: string
   search: string,
@@ -20,6 +21,7 @@ interface FillData {
 }
 
 export function Filter({
+  asModal,
   fromDate,
   toDate,
   invoice_status,
@@ -61,7 +63,7 @@ export function Filter({
             <span className="label-text font-bold w-[120px] lg:w-[100px]">STATUS</span>
             <div className="w-full">
               <Select
-                isDisabled
+                isDisabled={asModal}
                 options={[{ value: "", label: "ALL" }, ...STATUS_OPTIONS]}
                 value={STATUS_OPTIONS.find((item) => item.value === invoice_status) || { label: 'All', value: "" }}
                 onChange={(status) => onChangeInvoiceStatus(status?.value ?? "")}
