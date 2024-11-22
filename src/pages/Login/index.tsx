@@ -54,7 +54,10 @@ export default function Login(): JSX.Element {
       }
 
       toast.promise(
-        api.postForm("/auth/login", value),
+        api.postForm(
+          `/auth/login?subdomain=${companyName}`,
+          value
+        ),
         {
           loading: "Loading...",
           success: (res) => {
@@ -64,10 +67,6 @@ export default function Login(): JSX.Element {
               location_id: number | null
               is_subscribed: boolean
             } = jwtDecode(token)
-
-            if (decode.subdomain !== companyName) {
-              throw toast.error("Subdomain does not match")
-            }
             
             if (!locationValidator(decode.location_id, decode.is_subscribed)) {
               throw toast.error("No location selected")
@@ -85,7 +84,7 @@ export default function Login(): JSX.Element {
           is_subscribed: boolean
         } = jwtDecode(token)
 
-        if (decode.subdomain !== companyName || !locationValidator(decode.location_id, decode.is_subscribed)) {
+        if (!locationValidator(decode.location_id, decode.is_subscribed)) {
           return Promise.reject()
         }
 
