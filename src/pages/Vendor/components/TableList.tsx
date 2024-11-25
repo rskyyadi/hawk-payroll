@@ -1,6 +1,7 @@
-import { ActionButton, BaseTable, Loading, TableNumber } from "@/components";
+import { BaseTable, Loading, TableNumber } from "@/components";
 import { convertNumber } from "@/utils";
 import { useList } from "../utils";
+import { Update } from "./Update";
 
 type TableType = {
     dataList: ReturnType<typeof useList>
@@ -57,11 +58,10 @@ export function TableList({ dataList, isLoading }: TableType) {
                                 <td>{item.regency_name}</td>
                                 <td>{item.address}</td>
                                 <td>{item.invoice_in_location}</td>
-                                <td>{item.total ? convertNumber(item.total).intoCurrency : 0}</td>
+                                <td>{item.invoice_total ? convertNumber(item.invoice_total).intoCurrency : 0}</td>
                                 <td>
                                     <div className="flex justify-center">
-                                        <ActionButton.Update />
-                                        <ActionButton.Delete />
+                                        <Update vendorId={item.vendor_id}/>
                                     </div>
                                 </td>
                             </tr>
