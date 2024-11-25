@@ -16,6 +16,22 @@ export function useList({ location_id, keyword, page, limit, onSuccess }: Filter
     if (keyword) params.search = keyword;
     if (location_id) params.mr_location_id = location_id;
 
+    const refetch = () => {
+        setLoading(true);
+
+        api.get("/shop-register/vendor?", { params })
+        .then((res: SuccessFetch<DataTypePagination<ListType>>) => {
+            const data = res.data.payload ?? []
+            const paging = res.data.pagination_data
+    
+            setData(data)
+            setPaging({ ...paging, limit: limit })
+            onSuccess?.(paging)
+        })
+        .catch(() => setData([]))
+        .finally(() => setLoading(false))
+    }
+
     useEffect(() => {
         api.get("/shop-register/vendor?", { params })
         .then((res: SuccessFetch<DataTypePagination<ListType>>) => {
@@ -37,5 +53,5 @@ export function useList({ location_id, keyword, page, limit, onSuccess }: Filter
           // eslint-disable-next-line
     }, [page, location_id, keyword, limit])
 
-    return { data, isLoading, paging }
+    return { data, isLoading, paging, refetch }
 }
