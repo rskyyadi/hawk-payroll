@@ -2,7 +2,7 @@
 import { Fragment, useState } from "react"
 
 // Components
-import { Button, RightLayout, Select } from "@/components"
+import { Button, PermissionLink, RightLayout, Select } from "@/components"
 import {
   AddSalesPerson,
   AddVendor,
@@ -78,10 +78,6 @@ import { DetailVendorInvoice } from "./types/DetailVendorInvoice"
 export default function RecordSale(): JSX.Element {
   // Vars
   const menuList: ListType[] = [
-    {
-      icon: TbBook2,
-      label: "Register Sales"
-    },
     {
       icon: TbCalendarMonth,
       label: "Task Activity"
@@ -468,6 +464,16 @@ export default function RecordSale(): JSX.Element {
                 </PaymentContext.Provider>
 
                 <QuickFind handleClickInvoice={handleClickInvoiceQF} />
+
+                <PermissionLink
+                  to="/register/sale"
+                  permission="05"
+                >
+                  <ButtonSection
+                    label="Register Sales"
+                    icon={TbBook2}
+                  />
+                </PermissionLink>
 
                 {menuList.map((item, key) => (
                   <ButtonSection key={key} {...item} />
