@@ -4,8 +4,14 @@ import { useState } from "react";
 import { FilterType } from "./types";
 import { useList } from "./utils";
 import { PaginationData } from "@/components/navigations/PaginationData";
+import { useHandleAuth, useLocation } from "@/utils";
 
 export default function Vendor() {
+    const { userTokenData } = useHandleAuth()
+    const userToken = userTokenData()
+    const locationList = useLocation()
+    const locationName = locationList.data.find((item) => item.value.toString() === userToken?.location_id?.toString())?.label
+
     const [pagination, setPagination] = useState<FilterType>({ 
         location_id: null,
         page: 1,
@@ -34,9 +40,8 @@ export default function Vendor() {
 
             <section>
                 <FilterData
-                    locationId={pagination.location_id!}
+                    locationName={locationName ?? ""}
                     search={pagination.keyword}
-                    onChangeProductGroup={(location_id: string) => setPagination({ ...pagination, location_id: Number(location_id) })}
                     onChangeSearch={(search: string) => setPagination({ ...pagination, keyword: search })}
                 />
             </section>
