@@ -52,7 +52,7 @@ export function TableList({ dataList, isLoading }: TableType) {
                                     </td>
                                     <td>{item.vendor_code}</td>
                                     <td>{item.vendor_name}</td>
-                                    <td>{item.categoy_name}</td>
+                                    <td>{item.vendor_category_name}</td>
                                     <td>{item.handphone}</td>
                                     <td>{item.email}</td>
                                     <td>{item.country_name}</td>

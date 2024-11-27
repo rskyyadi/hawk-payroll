@@ -4,7 +4,7 @@ export type ListType = {
     vendor_id: number,
     vendor_code: string,
     vendor_name: string,
-    categoy_name: string,
+    vendor_category_name: string,
     handphone: string,
     email: string,
     country_id: number,
