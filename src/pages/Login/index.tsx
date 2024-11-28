@@ -54,9 +54,12 @@ export default function Login(): JSX.Element {
       }
 
       toast.promise(
-        api.postForm(
-          `/auth/login?subdomain=${companyName}`,
-          value
+        api.post(
+          "/auth/login",
+          {
+            ...value,
+            subdomain: companyName
+          }
         ),
         {
           loading: "Loading...",
