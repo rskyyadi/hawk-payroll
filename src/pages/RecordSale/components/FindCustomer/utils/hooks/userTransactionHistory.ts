@@ -11,7 +11,7 @@ import type { SuccessFetch } from "@/types"
 import { useApi } from "@/utils"
 
 // Types
-interface DataType {
+export interface DataType {
   location: { location_name: string }
   sales_person?: { employee_name: string }
   subtotal: number
@@ -35,10 +35,7 @@ export function useTransactionHistory(customer_id: number): {
   filter: FilterType
   isLoading: boolean
   pagination: PaginationType
-  setDateFilter: (
-    type: "end_date" | "start_date",
-    value: string
-  ) => void
+  setDateFilter: (type: "end_date" | "start_date", value: string) => void
   setPageFilter: (value: number) => void
 } {
   // Vars
@@ -60,32 +57,38 @@ export function useTransactionHistory(customer_id: number): {
     start_date: moment().startOf("months").format("YYYY-MM-DD")
   })
   const [isLoading, setLoading] = useState<boolean>(false)
-  const [pagination, setPagination] = useState<PaginationType>(defaultPagination)
+  const [pagination, setPagination] =
+    useState<PaginationType>(defaultPagination)
 
   useEffect(() => {
     setLoading(true)
 
-    api.get(
-      `/shop-record/customer/${customer_id}/sales`,
-      {
+    api
+      .get(`/shop-record/customer/${customer_id}/sales`, {
         params: {
           ...filter,
           customer_id,
           limit: 10
         }
-      }
-    ).then((res: SuccessFetch<{
-      payload: DataType[]
-      pagination_data: PaginationType
-    }>) => {
-      setData(res.data.payload)
-      setPagination(res.data.pagination_data)
-    }).catch(() => {
-      setData(defaultData)
-      setPagination(defaultPagination)
-    }).finally(() => {
-      setLoading(defaultLoading)
-    })
+      })
+      .then(
+        (
+          res: SuccessFetch<{
+            payload: DataType[]
+            pagination_data: PaginationType
+          }>
+        ) => {
+          setData(res.data.payload)
+          setPagination(res.data.pagination_data)
+        }
+      )
+      .catch(() => {
+        setData(defaultData)
+        setPagination(defaultPagination)
+      })
+      .finally(() => {
+        setLoading(defaultLoading)
+      })
 
     return () => {
       setData(defaultData)
@@ -99,7 +102,7 @@ export function useTransactionHistory(customer_id: number): {
     type: "end_date" | "start_date",
     value: string
   ): void => {
-    setFilter(prev => {
+    setFilter((prev) => {
       return {
         ...prev,
         [type]: value
@@ -107,7 +110,7 @@ export function useTransactionHistory(customer_id: number): {
     })
   }
   const setPageFilter = (value: number): void => {
-    setFilter(prev => {
+    setFilter((prev) => {
       return {
         ...prev,
         page: value
