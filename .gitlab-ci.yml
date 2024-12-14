@@ -34,12 +34,21 @@ build app dev:
 
 build app staging:
   <<: *build_app
-  only:
-    - tags
-    - main
+  rules:
+    - if: '$CI_COMMIT_TAG && $CI_COMMIT_TAG =~ "/^v[0-9]+\.[0-9]+\.[0-9]-rc+$/" || $CI_COMMIT_BRANCH == "main"'
+      when: always
+    - when: never
   variables:
     ENV_APP: $ENV_STAGING
-  
+
+build app prod:
+  <<: *build_app
+  rules:
+    - if: '$CI_COMMIT_TAG && $CI_COMMIT_TAG =~ "/^v[0-9]+\.[0-9]+\.[0-9]+$/" || $CI_COMMIT_BRANCH == "release"'
+      when: always
+    - when: never
+  variables:
+    ENV_APP: $ENV_PROD  
 
 .docker build and push: &build_image
   stage: build image
@@ -69,10 +78,22 @@ docker build and push dev:
 
 docker build and push staging:
   <<: *build_image
-  only:
-    - tags
+  rules:
+    - if: '$CI_COMMIT_TAG && $CI_COMMIT_TAG =~ "/^v[0-9]+\.[0-9]+\.[0-9]-rc+$/"'
+      when: always
+    - when: never
   variables:
     V_LABEL: shop-staging
+    <<: *variable_build 
+
+docker build and push prod:
+  <<: *build_image
+  rules:
+    - if: '$CI_COMMIT_TAG && $CI_COMMIT_TAG =~ "/^v[0-9]+\.[0-9]+\.[0-9]+$/"'
+      when: always
+    - when: never
+  variables:
+    V_LABEL: shop-prod
     <<: *variable_build 
 
 .deploy: &deploy
@@ -105,11 +126,26 @@ deploy dev:
 
 deploy staging:
   <<: *deploy
-  only:
-    - tags
+  rules:
+    - if: '$CI_COMMIT_TAG && $CI_COMMIT_TAG =~ "/^v[0-9]+\.[0-9]+\.[0-9]-rc+$/"'
+      when: always
+    - when: never
   variables:
     V_LABEL: shop-staging
     V_ENV_DEPLOY: Staging.
     V_DOMAIN: shop-stg.hawknusantara.com
     V_EXPOSE_PORT: $EXPOSE_PORT_STAGING
+    <<: *variable_deploy
+
+deploy prod:
+  <<: *deploy
+  rules:
+    - if: '$CI_COMMIT_TAG && $CI_COMMIT_TAG =~ "/^v[0-9]+\.[0-9]+\.[0-9]+$/"'
+      when: always
+    - when: never
+  variables:
+    V_LABEL: shop-prod
+    V_ENV_DEPLOY: Production.
+    V_DOMAIN: shop.hawknusantara.com
+    V_EXPOSE_PORT: $EXPOSE_PORT_PROD
     <<: *variable_deploy
