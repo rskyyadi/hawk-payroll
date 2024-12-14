@@ -29,6 +29,7 @@ build app dev:
   except:
     - tags
     - main
+    - release
   variables:
     ENV_APP: $ENV_DEV
 
