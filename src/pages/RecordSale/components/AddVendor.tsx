@@ -70,7 +70,7 @@ function ModalSection(params: {
         <iframe
           // @ts-expect-error
           ref={ref}
-          src={`${envList.erp_url}/${companyName}/iframe/create-vendor?token=${token}&permission=CT041`}
+          src={`${envList.erp_url}/${companyName}/industry/iframe/create-vendor?token=${token}&permission=CT041`}
           className="w-full h-full"
           onLoad={loading.toggle}
         />
