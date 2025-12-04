@@ -16,7 +16,7 @@ import type { SuccessFetch } from "@/types"
 import type { CustomerType } from "../../types"
 
 // Utils
-import { useApi, useToggle } from "@/utils"
+import { useApi, useHandleAuth, useLocation, useToggle } from "@/utils"
 import { type FormType, useCountryList, useProvinceList, validationSchema } from "./utils"
 
 export function NewCustomer(params: { onSuccess: (customer: CustomerType) => void }): JSX.Element {
@@ -39,7 +39,7 @@ export function NewCustomer(params: { onSuccess: (customer: CustomerType) => voi
         />
       )}
     </Fragment>
-  ) 
+  )
 }
 
 function ModalSection(params: {
@@ -49,6 +49,10 @@ function ModalSection(params: {
   // Hooks
   const api = useApi()
 
+  const { data: locationList, isLoading: isLoadingLocation } = useLocation()
+  const { userTokenData } = useHandleAuth()
+  const userToken = userTokenData()
+
   // Form
   const defaultValues: FormType = {
     address: "",
@@ -56,7 +60,8 @@ function ModalSection(params: {
     country_id: "",
     province_id: "",
     customer_name: "",
-    handphone: ""
+    handphone: "",
+    location_id: userToken!.location_id?.toString() || ""
   }
   const onSubmit = (value: FormType): Promise<void> => {
     return new Promise<void>((resolve) => {
@@ -99,7 +104,7 @@ function ModalSection(params: {
     defaultValues,
     resolver: yupResolver(validationSchema)
   })
-  
+
   return (
     <Modal
       isOpen
@@ -201,6 +206,34 @@ function ModalSection(params: {
                     <Input
                       {...field}
                       error={fieldState.error?.message}
+                    />
+                  </td>
+                </tr>
+              )}
+            />
+
+            <Controller
+              name="location_id"
+              control={methods.control}
+              render={({ field, fieldState }) => (
+                <tr>
+                  <td>
+                    <Label
+                      text="LOCATION"
+                      error={Boolean(fieldState.error)}
+                    />
+                  </td>
+
+                  <td>
+                    <Select
+                      options={locationList}
+                      value={locationList.find((item) => item.value.toString() === field.value) ?? null}
+                      onChange={(res) => {
+                        if (res) {
+                          field.onChange(res.value)
+                        }
+                      }}
+                      isLoading={isLoadingLocation}
                     />
                   </td>
                 </tr>

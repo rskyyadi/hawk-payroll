@@ -9,6 +9,7 @@ export function AuthProvider(params: PropsWithChildren<Record<string, unknown>>)
   const [token, setToken] = useState<string>(localStorage.getItem("token") ?? "")
   const [permission, setPermission] = useState<string[]>(localStorage.getItem("access") ? JSON.parse(localStorage.getItem("access")!) : [])
 
+
   const setAuthData = (
     token: string,
     permission: string[]

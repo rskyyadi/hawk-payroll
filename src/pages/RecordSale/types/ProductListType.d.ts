@@ -20,6 +20,7 @@ export interface ProductListType extends SelectOption {
   tax_name: string
   tax_rate: number
   unit_sell_measure_name: string
+  mr_product_category_name: string
   product_sku: {
     product_sku_id: number
     sku: string

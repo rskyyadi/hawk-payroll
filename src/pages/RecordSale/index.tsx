@@ -74,6 +74,7 @@ import {
   useVendor
 } from "./utils"
 import { DetailVendorInvoice } from "./types/DetailVendorInvoice"
+import { ListCustomer } from "./components/FindCustomer/ListCustomer"
 
 export default function RecordSale(): JSX.Element {
   // Vars
@@ -109,6 +110,8 @@ export default function RecordSale(): JSX.Element {
   const [customer, setCustomer] = useState<null | CustomerType>(null)
   const { userTokenData } = useHandleAuth()
   const userToken = userTokenData()
+
+
   const { code, refetch, setCode } = useCodeInvoice(userToken!.location_id!)
 
   // Form
@@ -259,7 +262,10 @@ export default function RecordSale(): JSX.Element {
         <FormProvider {...methods}>
           <div className="drawer-content overflow-auto flex flex-col">
             <div className="bg-[#4d4d4d] p-3 flex justify-between items-center">
-              <FindCustomer onSuccess={setCustomer} />
+              <div className="flex gap-2">
+                <FindCustomer onSuccess={setCustomer} />
+                <ListCustomer onSuccess={setCustomer} />
+              </div>
 
               <section className="flex gap-3">
                 <Status

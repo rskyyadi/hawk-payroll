@@ -33,11 +33,13 @@ export function HomeLayout(): JSX.Element {
               <div className="border-b rounded-none font-bold">{item.group}</div>
 
               <ul>
-                {item.list.map((i, k) => (
+                {item.list.map((i, k) => {
+                  return (
                   <li key={k} className="border-b">
                     <PermissionLink permission={i.permission} to={i.link}>{i.label}</PermissionLink> 
                   </li>
-                ))}
+                )
+                })}
               </ul>
             </li>
           ))}

@@ -214,7 +214,7 @@ function ProductGrid(params: {
   const { isActive, toggle } = useToggle(false)
 
   // Vars
-  const tabList = [...new Set(data.map(item => item.mr_product_group_name))]
+  const tabList = [...new Set(data.map(item => item.mr_product_category_name))]
 
   return (
     <Fragment>
@@ -243,7 +243,7 @@ function ProductGrid(params: {
                     {tabList.map((name, key) => (
                       <Tab
                         key={key}
-                        className="rounded-full py-1 px-3 text-sm/6 font-semibold outline data-[selected]:bg-gray-900/10 data-[hover]:bg-gray-900/5 data-[selected]:data-[hover]:bg-gray-900/10 data-[focus]:outline-1 data-[focus]:outline-white"
+                        className="uppercase rounded-full py-1 px-3 text-sm/6 font-semibold outline data-[selected]:bg-gray-900/10 data-[hover]:bg-gray-900/5 data-[selected]:data-[hover]:bg-gray-900/10 data-[focus]:outline-1 data-[focus]:outline-white"
                       >
                         {name}
                       </Tab>
@@ -253,11 +253,11 @@ function ProductGrid(params: {
                   <TabPanels className="px-3 pb-3">
                     {tabList.map((item, key) => {
                       // Vars
-                      const filteredData = data.filter(i => i.mr_product_group_name === item)
+                      const filteredData = data.filter(i => i.mr_product_category_name === item)
 
                       return (
                         <TabPanel key={key}>
-                          <section className="flex flex-wrap items-stretch gap-3">
+                          <section className="grid lg:grid-cols-6 grid-cols-2 gap-3">
                             {!filteredData.length ? (
                               <Loading />
                             ) : filteredData.map((item, key) => (
@@ -267,7 +267,7 @@ function ProductGrid(params: {
                               >
                                 <div className="w-52 p-1 border cursor-pointer">
                                   <div
-                                    className="aspect-square w-full bg-center bg-cover bg-no-repeat bg-black"
+                                    className="aspect-square w-full bg-center bg-cover bg-no-repeat bg-slate-200"
                                     style={{ backgroundImage: `url(${item.product_foto})` }}
                                   />
 

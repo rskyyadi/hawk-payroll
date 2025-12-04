@@ -32,6 +32,8 @@ import { summaryTransactionPeriodic, useTransactionHistory } from "./utils"
 
 export function FindCustomer(params: {
   onSuccess: (customer: CustomerType) => void
+  isFindByListCustomer?: boolean
+  handphone?: string
 }): JSX.Element {
   // Types
   interface DataType {
@@ -54,7 +56,7 @@ export function FindCustomer(params: {
 
   // Form
   const defaultValues: FormType = {
-    handphone: ""
+    handphone: params.handphone || ""
   }
   const { control, formState, handleSubmit, reset } = useForm<FormType>({
     defaultValues,
@@ -105,7 +107,7 @@ export function FindCustomer(params: {
             })
           }
         )
-        .catch(() => {})
+        .catch(() => { })
         .finally(() => {
           resolve()
         })
@@ -115,23 +117,34 @@ export function FindCustomer(params: {
   return (
     <Fragment>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <section className="join">
-          <Controller
-            name="handphone"
-            control={control}
-            render={({ field }) => (
-              <input
-                {...field}
-                className="input join-item"
-                placeholder="Mobile Number"
-              />
-            )}
-          />
+        {params.isFindByListCustomer ? (
+          <Button
+            type="submit"
+            color="primary"
+            size="sm"
+            className="btn-sm join-item"
+          >
+            Submit
+          </Button>
+        ) : (
+          <section className="join">
+            <Controller
+              name="handphone"
+              control={control}
+              render={({ field }) => (
+                <input
+                  {...field}
+                  className="input join-item"
+                  placeholder="Mobile Number"
+                />
+              )}
+            />
+            <button type="submit" className="btn btn-primary join-item">
+              FIND
+            </button>
+          </section>
+        )}
 
-          <button type="submit" className="btn btn-primary join-item">
-            FIND
-          </button>
-        </section>
 
         <ErrorMessage
           name="handphone"
@@ -180,6 +193,7 @@ export function FindCustomer(params: {
     </Fragment>
   )
 }
+
 
 function TransactionHistory(params: { customer_id: number }): JSX.Element {
   // Hooks
