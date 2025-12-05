@@ -42,7 +42,7 @@ export function Filter({
           <div className="w-full">
             <DateInput
               selected={moment(fromDate).toDate()}
-              onChange={(date: string) => onChangeDateFrom(moment(date).format("YYYY-MM-DD"))}
+              onChange={(date: Date | null) => onChangeDateFrom(moment(date).format("YYYY-MM-DD"))}
             />
           </div>
         </div>
@@ -53,7 +53,7 @@ export function Filter({
             <DateInput
               selected={moment(toDate).toDate()}
               minDate={moment(fromDate).toDate()}
-              onChange={(date: string) => onChangeDateTo(moment(date).format("YYYY-MM-DD"))}
+              onChange={(date: Date | null) => onChangeDateTo(moment(date).format("YYYY-MM-DD"))}
             />
           </div>
         </div>

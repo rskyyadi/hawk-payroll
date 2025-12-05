@@ -30,7 +30,7 @@ export function HomeLayout(): JSX.Element {
         <ul className="menu bg-black text-white min-h-full w-60 p-4">
           {menu.map((item, key) => (
             <li key={key} className="mb-5">
-              <div className="border-b rounded-none font-bold">{item.group}</div>
+              <div className="border-b rounded-none font-bold mb-1">{item.group}</div>
 
               <ul>
                 {item.list.map((i, k) => {

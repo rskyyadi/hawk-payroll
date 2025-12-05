@@ -49,7 +49,7 @@ function ModalSection(props: {
         >
             <Modal.Body>
                 <iframe
-                    src={`${envList.erp_url}/${companyName}/industry/iframe/invoice-detail/${props.invoiceId}/?token=${token}`}
+                    src={`${envList.erp_url}/${companyName}/iframe/invoice-detail/${props.invoiceId}?token=${token}`}
                     className="w-full h-full"
                     onLoad={loading.toggle}
                 />

@@ -1,20 +1,38 @@
 import { PropsWithChildren } from "react"
-import { type LinkProps, Link } from "react-router-dom"
+import { type LinkProps, Link, useLocation } from "react-router-dom"
 import { usePermissionRoute } from "../../utils"
 
 type Type = LinkProps & { permission?: string; className?: string };
 
 export const PermissionLink = (params: PropsWithChildren<Type>): JSX.Element => {
-  const { children, permission, ...rest } = params
+  const { children, permission, to, className, ...rest } = params
 
+  const location = useLocation()
   const permissionRoute = usePermissionRoute()
 
+  // cek apakah link ini aktif
+  const isActive = location.pathname === to
+
+  // DaisyUI override → tambahkan "active"
+  const activeClass = isActive ? "active font-bold mr-[-15px] ml-[-8px] rounded-tr-none rounded-br-none my-[-1px]" : ""
+
   if (!permission || Boolean(permission && permissionRoute.checkPermission(permission, { disableAlert: true }))) {
-    return <Link {...rest}>{children}</Link>
+    return (
+      <Link
+        {...rest}
+        to={to}
+        className={`${className ?? ""} ${activeClass}`}
+      >
+        {children}
+      </Link>
+    )
   }
 
   return (
-    <div className={params.className} onClick={() => permissionRoute.checkPermission(permission)}>
+    <div
+      className={`${className ?? ""} ${activeClass}`}
+      onClick={() => permissionRoute.checkPermission(permission)}
+    >
       {children}
     </div>
   )

@@ -1,8 +1,6 @@
 // Components
 import { Button } from "@/components"
-
-// Icons
-import { LuFileEdit } from "react-icons/lu"
+import { FaEdit } from "react-icons/fa"
 
 export function EditButton(params: { onClick?: () => void }): JSX.Element {
   return (
@@ -12,7 +10,7 @@ export function EditButton(params: { onClick?: () => void }): JSX.Element {
       className="btn-sm join-item"
       onClick={params.onClick}
     >
-      <LuFileEdit />
+      <FaEdit />
     </Button>
   )
 }
