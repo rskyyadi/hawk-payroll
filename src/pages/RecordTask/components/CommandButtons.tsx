@@ -34,7 +34,7 @@ export const CommandButtons = ({
                 actiontype="save"
                 type="button"
                 color="primary"
-                permission="ST121"
+                permission="01"
                 onClick={onSave}
               />
             )}
