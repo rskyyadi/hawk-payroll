@@ -22,6 +22,16 @@ export const menu: menuType[] = [
         permission: "02"
       },
       {
+        label: "Record Spend Money",
+        link: "/transaction/record-spend-money",
+        permission: "ALL"
+      },
+      {
+        label: "Record Received Money",
+        link: "/transaction/record-received-money",
+        permission: "ALL"
+      },
+      {
         label: "Record Expense",
         link: "/transaction/record-expense",
         permission: "03"

@@ -14,7 +14,7 @@ export function HeaderMenu(
     <section className="border flex items-center">
       <section
         className={`p-3 bg-black grow flex flex-wrap text-white text-xl font-bold items-center gap-3 ${
-          params.children ? "justify-between" : "justify-center"
+          params.children ? "justify-between" : ""
         }`}>
         <div>{params.title}</div>
 

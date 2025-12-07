@@ -12,7 +12,9 @@ import {
   TbFileTypeXls,
   TbDownload,
   TbTrash,
-  TbPaperclip
+  TbPaperclip,
+  TbFileTypePdf,
+  TbXboxX
 } from "react-icons/tb"
 import { IoSearch } from "react-icons/io5"
 
@@ -30,6 +32,11 @@ const type: {
   attachment: {
     icon: TbPaperclip,
     text: "ATTACHMENT"
+  },
+  cancel: {
+    icon: TbXboxX,
+    text: "CANCEL",
+    textClass: "text-error hover:!text-black"
   },
   delete: {
     icon: TbTrash,
@@ -63,7 +70,11 @@ const type: {
   advanced: {
     icon: IoSearch,
     text: "ADVANCED"
-  }
+  },
+  pdf: {
+    icon: TbFileTypePdf,
+    text: "EXPORT TO"
+  },
 }
 
 export function CommandButton(params: CommandType) {

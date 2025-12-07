@@ -33,6 +33,9 @@ import {
 import { getBasenamePath } from "./utils"
 import Customer from "./pages/Customer"
 import Vendor from "./pages/Vendor"
+import RecordSpendMoney from "./pages/RecordSpendMoney"
+import RecordReceivedMoney from "./pages/RecordReceivedMoney"
+import Finance from "./pages/Finance"
 
 export default function App(): JSX.Element {
   // Hooks
@@ -78,6 +81,14 @@ export default function App(): JSX.Element {
                         ]
                       },
                       {
+                        path: "record-spend-money",
+                        element: <RecordSpendMoney/>
+                      },
+                      {
+                        path: "record-received-money",
+                        element: <RecordReceivedMoney/>
+                      },
+                      {
                         path: "record-expense",
                         element: <div>Record Expense</div>
                       },
@@ -96,7 +107,7 @@ export default function App(): JSX.Element {
                       }, 
                       {
                         path: "finance",
-                        element: <div>Finance</div>
+                        element: <Finance/>
                       },
                       {
                         path: "product",
