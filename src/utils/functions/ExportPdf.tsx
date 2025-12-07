@@ -1,8 +1,8 @@
-import { PdfTemplate } from "components";
-import { RegisterDateType } from "../types";
-import { RowExportTypePdf } from "types";
-import moment from "moment";
-import { convertNumber } from "utils";
+import { RegisterDateType } from "@/pages/Finance/types"
+import { RowExportTypePdf } from "@/types"
+import moment from "moment"
+import { convertNumber } from "./convertNumber"
+import { PdfTemplate } from "@/components/widgets"
 
 export function ExportPdf(props: {
     data: RegisterDateType[]

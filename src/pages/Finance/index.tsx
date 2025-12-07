@@ -23,7 +23,6 @@ export default function Finance() {
     const thisYearDate = thisYear()
     const thisMonthDate = thisMonth()
     const thisWeekDate = thisWeek()
-    const [balance, setBalance] = useState({ beginning: 0, current: 0 })
 
     const [pagination, setPagination] = useState<FilterType>({
         page: 1,
