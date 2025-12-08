@@ -75,6 +75,14 @@ function ModalSection(params: {
           onLoad={loading.toggle}
         />
       </Modal.Body>
+
+      <Modal.Footer>
+        <Button
+          onClick={toggle}
+        >
+          Close
+        </Button>
+      </Modal.Footer>
     </Modal>
   )
 }

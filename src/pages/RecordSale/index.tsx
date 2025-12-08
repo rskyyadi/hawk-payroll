@@ -29,7 +29,8 @@ import {
   FormProvider,
   useFieldArray,
   useForm,
-  useFormContext
+  useFormContext,
+  useWatch
 } from "react-hook-form"
 
 // Icons
@@ -136,27 +137,27 @@ export default function RecordSale(): JSX.Element {
     label: string
     amount: number
   }[] = [
-    {
-      amount: sum.price,
-      label: "Total Amount"
-    },
-    {
-      amount: sum.discount,
-      label: "Disc Amount"
-    },
-    {
-      amount: sum.tax,
-      label: "Tax"
-    },
-    {
-      amount: 0,
-      label: "Payment"
-    },
-    {
-      amount: 0,
-      label: "Balance"
-    }
-  ]
+      {
+        amount: sum.price,
+        label: "Total Amount"
+      },
+      {
+        amount: sum.discount,
+        label: "Disc Amount"
+      },
+      {
+        amount: sum.tax,
+        label: "Tax"
+      },
+      {
+        amount: 0,
+        label: "Payment"
+      },
+      {
+        amount: 0,
+        label: "Balance"
+      }
+    ]
 
   // Functions
   const resetTransaction = () => {
@@ -165,7 +166,7 @@ export default function RecordSale(): JSX.Element {
     reset()
   }
 
-  const handleClickInvoiceQF = ( 
+  const handleClickInvoiceQF = (
     dataInvoice: SaleListType,
     _index: number,
     onComplete?: () => void
@@ -192,7 +193,7 @@ export default function RecordSale(): JSX.Element {
     Promise.all([
       api.get(
         "/invoice/detailinvoice",
-        { params: { invoice_id: dataInvoice.invoice_id }}
+        { params: { invoice_id: dataInvoice.invoice_id } }
       ),
       api.get(
         "/customer/profile",
@@ -596,8 +597,12 @@ function SalesPerson(): JSX.Element {
     name: "seller"
   })
 
-  console.log(fields)
-  console.log(data)
+  const seller = useWatch({
+    control,
+    name: "seller"
+  })
+
+  const selectedSellerIds = seller?.map(v => v?.employee_id) ?? [];
 
   return (
     <ModalContext.Provider value={{ refetch }}>
@@ -614,13 +619,16 @@ function SalesPerson(): JSX.Element {
                     className="w-[160px]"
                     controlClass="!py-0 h-[20px]"
                     placeholder="Select Employee"
-                    options={data}
+                    options={data.map(opt => ({
+                      ...opt,
+                      isDisabled:
+                        selectedSellerIds.includes(opt.value) && opt.value !== field.value
+                    }))}
                     isLoading={isLoading}
                     value={
                       data.find((item) => String(item?.value) === String(field?.value)) ?? null
                     }
                     onChange={(res) => {
-                      console.log(res)
                       if (res) {
                         field.onChange(res.value)
                       }
