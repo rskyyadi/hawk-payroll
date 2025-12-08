@@ -16,6 +16,8 @@ export interface CommandType
     | "print"
     | "save"
     | "advanced"
+    | "pdf"
+    | "cancel"
   loading?: "true" | undefined
   permission?: string
 }

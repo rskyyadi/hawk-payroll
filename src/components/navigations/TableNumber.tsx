@@ -12,7 +12,9 @@ export const TableNumber = ({
   index,
   limit,
   totalData
-}: tableNumber) =>
-  limit <= dataLength
+}: tableNumber) => {
+  return  limit <= dataLength
     ? String(pageCurrent * dataLength + (index + 1) - dataLength)
     : totalData - dataLength + index + 1
+}
+ 
