@@ -5,3 +5,7 @@ export * from "./usePermissionRoute"
 export * from "./useToggle"
 export * from "./useLocation"
 export * from "./useCoaList"
+export * from "./usePermission"
+export * from "./useJobPosition"
+export * from "./useMainLocation"
+

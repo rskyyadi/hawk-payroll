@@ -129,9 +129,6 @@ function ModalUpdate(props: {
         token
     })
 
-    console.log(iframeUrl);
-    
-
     const setToggle = () => {
 
         if (ref.current) {

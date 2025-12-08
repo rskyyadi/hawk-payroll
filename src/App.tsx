@@ -36,6 +36,7 @@ import Vendor from "./pages/Vendor"
 import RecordSpendMoney from "./pages/RecordSpendMoney"
 import RecordReceivedMoney from "./pages/RecordReceivedMoney"
 import Finance from "./pages/Finance"
+import Staff from "./pages/Staff"
 
 export default function App(): JSX.Element {
   // Hooks
@@ -115,7 +116,7 @@ export default function App(): JSX.Element {
                       },
                       {
                         path: "staff",
-                        element: <div>Staff</div>
+                        element: <Staff/>
                       },
                       {
                         path: "customer",

@@ -17,15 +17,15 @@ export default function Customer(params: {
   const locationList = useLocation()
   const locationName = locationList.data.find((item) => item.value.toString() === userToken?.location_id?.toString())?.label
 
-    const [pagination, setPagination] = useState<FilterType>({
-        location_id: userToken?.location_id ? userToken?.location_id.toString() : undefined,
-        page: 1,
-        limit: 10,
-        total: 0,
-        pages: 1,
-        size: 0,
-        keyword: "",
-    });
+  const [pagination, setPagination] = useState<FilterType>({
+    location_id: userToken?.location_id ? userToken?.location_id.toString() : undefined,
+    page: 1,
+    limit: 10,
+    total: 0,
+    pages: 1,
+    size: 0,
+    keyword: "",
+  });
 
   const dataList = useList({
     ...pagination,
@@ -47,13 +47,13 @@ export default function Customer(params: {
         </section>
       )}
 
-            <section className="mb-3">
-                <Filter
-                  onChangeSearch={(search: string) => setPagination({ ...pagination, keyword: search })}
-                  search={pagination.keyword}
-                  locationName={locationName ?? ""}
-                />
-            </section>
+      <section className="mb-3">
+        <Filter
+          onChangeSearch={(search: string) => setPagination({ ...pagination, keyword: search })}
+          search={pagination.keyword}
+          locationName={locationName ?? ""}
+        />
+      </section>
 
       <section>
         <TableList
