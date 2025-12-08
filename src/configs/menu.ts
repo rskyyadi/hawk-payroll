@@ -39,7 +39,7 @@ export const menu: menuType[] = [
       {
         label: "Checkin - Checkout",
         link: "/transaction/checkin-checkout",
-        permission: "04"
+        permission: "ALL"
       }
     ]
   },

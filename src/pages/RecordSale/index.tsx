@@ -165,7 +165,7 @@ export default function RecordSale(): JSX.Element {
     reset()
   }
 
-  const handleClickInvoiceQF = (
+  const handleClickInvoiceQF = ( 
     dataInvoice: SaleListType,
     _index: number,
     onComplete?: () => void
@@ -596,6 +596,9 @@ function SalesPerson(): JSX.Element {
     name: "seller"
   })
 
+  console.log(fields)
+  console.log(data)
+
   return (
     <ModalContext.Provider value={{ refetch }}>
       {fields.map((item, key) => (
@@ -614,9 +617,10 @@ function SalesPerson(): JSX.Element {
                     options={data}
                     isLoading={isLoading}
                     value={
-                      data.find((item) => item.value === field.value) ?? null
+                      data.find((item) => String(item?.value) === String(field?.value)) ?? null
                     }
                     onChange={(res) => {
+                      console.log(res)
                       if (res) {
                         field.onChange(res.value)
                       }
