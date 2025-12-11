@@ -31,11 +31,11 @@ export const menu: menuType[] = [
         link: "/transaction/record-received-money",
         permission: "ALL"
       },
-      {
-        label: "Record Expense",
-        link: "/transaction/record-expense",
-        permission: "03"
-      },
+      // {
+      //   label: "Record Expense",
+      //   link: "/transaction/record-expense",
+      //   permission: "03"
+      // },
       {
         label: "Checkin - Checkout",
         link: "/transaction/checkin-checkout",
