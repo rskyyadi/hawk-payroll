@@ -98,9 +98,9 @@ export function Layout(): JSX.Element {
       <div className="bg-black text-white text-sm">
         <section className="flex overflow-x-auto divide-x">
           <div className="p-3 !min-w-[300px] flex flex-col justify-between">
-            <div>HAWK POS</div>
+            <div>HAWK PAYROLL SYSTEM</div>
             <Version />
-            <div>Copyright 2024 © All Rights Reserved</div>
+            <div>Copyright 2025 © All Rights Reserved</div>
           </div>
 
           <LocationDetail />
@@ -126,34 +126,35 @@ function LocationDetail(): JSX.Element {
       label: "LOCATION",
       value: data?.location_name ?? ""
     },
-    {
-      label: "PERSONELS",
-      value: ["8 Personels", "5 Males", "3 Females"]
-    },
-    {
-      label: "LEADER",
-      value: "AYU RAMINI"
-    },
-    {
-      label: "CASHIER",
-      value: "KOMANG AGUS"
-    },
-    {
-      label: "INVENTORY",
-      value: "WAYAN SENTI"
-    },
-    {
-      label: "HOUSE KEEPING",
-      value: "WAYAN SENTI"
-    },
-    {
-      label: "PERSON IN CHARGE",
-      value: "CARINA YULIANTO"
-    }
+    // {
+    //   label: "PERSONELS",
+    //   value: ["8 Personels", "5 Males", "3 Females"]
+    // },
+    // {
+    //   label: "LEADER",
+    //   value: "AYU RAMINI"
+    // },
+    // {
+    //   label: "CASHIER",
+    //   value: "KOMANG AGUS"
+    // },
+    // {
+    //   label: "INVENTORY",
+    //   value: "WAYAN SENTI"
+    // },
+    // {
+    //   label: "HOUSE KEEPING",
+    //   value: "WAYAN SENTI"
+    // },
+    // {
+    //   label: "PERSON IN CHARGE",
+    //   value: "CARINA YULIANTO"
+    // }
   ]
 
   useEffect(() => {
     refetch(tokenData?.location_id ?? null)
+    // eslint-disable-next-line
   }, [token])
 
   return (

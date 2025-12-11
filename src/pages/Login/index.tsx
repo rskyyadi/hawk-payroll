@@ -5,8 +5,8 @@ import { useContext, useEffect } from "react"
 import { Logo } from "@/assets"
 
 // Components
-import { Button, Input, RightLayout } from "@/components"
-import { CardTaskActivities } from "../RecordTask/components"
+import { Input } from "@/components"
+// import { CardTaskActivities } from "../RecordTask/components"
 
 // Contexts
 import { AuthContext, DomainContext } from "@/contexts"
@@ -22,7 +22,7 @@ import { useNavigate } from "react-router"
 
 // Utils
 import { getBasenamePath, useApi, useHandleAuth } from "@/utils"
-import { useTaskListSubdomain } from "../RecordTask/hooks"
+// import { useTaskListSubdomain } from "../RecordTask/hooks"
 import { type FormType, validationSchema } from "./utils"
 import { generatePath } from "../RecordTask/functions"
 
@@ -33,7 +33,7 @@ export default function Login(): JSX.Element {
   // Hooks
   const domain = useContext(DomainContext)
   const api = useApi()
-  const tasks = useTaskListSubdomain()
+  // const tasks = useTaskListSubdomain()
   const handleAuth = useHandleAuth()
   const navigate = useNavigate()
   const { token } = useContext(AuthContext)
@@ -115,8 +115,8 @@ export default function Login(): JSX.Element {
       <div className="drawer-content bg-[#4d4d4d] overflow-auto flex flex-col">
         <section className="min-h-full flex flex-col items-center gap-5 pt-8">
           <section className="text-center font-bold">
-            <div className="text-5xl text-primary">HAWK POS</div>
-            <div className="text-lg text-white">INTEGRATED RETAIL MANAGEMENT</div>
+            <div className="text-5xl text-primary">HAWK INDONESIA</div>
+            <div className="text-lg text-white">PAYROLL SYSTEM</div>
           </section>
 
           <img
@@ -170,24 +170,7 @@ export default function Login(): JSX.Element {
         </section>
       </div>
 
-      <div className="drawer-side !h-full">
-        <label htmlFor="my-drawer-2" aria-label="close sidebar" className="drawer-overlay"></label>
 
-        <RightLayout>
-          <div className="font-bold text-center text-white">TASK ACTIVITIES</div>
-          <div className="bg-base-100 min-h-[68vh] max-h-[68vh] overflow-y-scroll ">
-            {tasks?.data?.map((item) => (
-              <CardTaskActivities data={item} />
-            ))}
-
-            {tasks?.paging?.page < tasks?.paging?.pages && (
-              <Button loading={tasks.isLoading ? "true" : undefined} color="primary" className="w-full mt-2" onClick={tasks.fetchNextPage} >
-                Load More
-              </Button>
-            )}
-          </div>
-        </RightLayout>
-      </div>
     </div>
   )
 }

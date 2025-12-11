@@ -11,91 +11,91 @@ export const menu: menuType[] = [
   {
     group: "TRANSACTION",
     list: [
-      {
-        label: "Record Task",
-        link: "/transaction/record-task",
-        permission: "ALL"
-      },
-      {
-        label: "Record Sale",
-        link: "/transaction/record-sale",
-        permission: "02"
-      },
-      {
-        label: "Record Spend Money",
-        link: "/transaction/record-spend-money",
-        permission: "ALL"
-      },
-      {
-        label: "Record Received Money",
-        link: "/transaction/record-received-money",
-        permission: "ALL"
-      },
       // {
-      //   label: "Record Expense",
-      //   link: "/transaction/record-expense",
-      //   permission: "03"
+      //   label: "Record Task",
+      //   link: "/transaction/record-task",
+      //   permission: "ALL"
       // },
-      {
-        label: "Checkin - Checkout",
-        link: "/transaction/checkin-checkout",
-        permission: "ALL"
-      }
+      // {
+      //   label: "Record Sale",
+      //   link: "/transaction/record-sale",
+      //   permission: "02"
+      // },
+      // {
+      //   label: "Record Spend Money",
+      //   link: "/transaction/record-spend-money",
+      //   permission: "ALL"
+      // },
+      // {
+      //   label: "Record Received Money",
+      //   link: "/transaction/record-received-money",
+      //   permission: "ALL"
+      // },
+      // // {
+      // //   label: "Record Expense",
+      // //   link: "/transaction/record-expense",
+      // //   permission: "03"
+      // // },
+      // {
+      //   label: "Checkin - Checkout",
+      //   link: "/transaction/checkin-checkout",
+      //   permission: "ALL"
+      // }
     ]
   },
   {
     group: "REGISTER",
     list: [
-      {
-        label: "Sale",
-        link: "/register/sale",
-        permission: "05"
-      },
-      {
-        label: "Finance",
-        link: "/register/finance",
-        permission: "06"
-      },
-      {
-        label: "Product",
-        link: "/register/product",
-        permission: "07"
-      },
-      {
-        label: "Staff",
-        link: "/register/staff",
-        permission: "08"
-      },
-      {
-        label: "Customer",
-        link: "/register/customer",
-        permission: "09"
-      },
-      {
-        label: "Vendor",
-        link: "/register/vendor",
-        permission: "10"
-      }
+      // {
+      //   label: "Sale",
+      //   link: "/register/sale",
+      //   permission: "05"
+      // },
+      // {
+      //   label: "Finance",
+      //   link: "/register/finance",
+      //   permission: "06"
+      // },
+      // {
+      //   label: "Product",
+      //   link: "/register/product",
+      //   permission: "07"
+      // },
+      // {
+      //   label: "Staff",
+      //   link: "/register/staff",
+      //   permission: "08"
+      // },
+      // {
+      //   label: "Customer",
+      //   link: "/register/customer",
+      //   permission: "09"
+      // },
+      // {
+      //   label: "Vendor",
+      //   link: "/register/vendor",
+      //   permission: "10"
+      // }
     ]
   },
   {
     group: "ADMINISTRATOR",
     list: [
-      {
-        label: "Find Information",
-        link: "/administrator/find-information",
-        permission: "11"
-      },
-      {
-        label: "Report",
-        link: "/administrator/report",
-        permission: "12"
-      },
-      {
-        label: "Setup",
-        link: "/administrator/setup",
-        permission: "13"
-      }
+      // {
+      //   label: "Find Information",
+      //   link: "/administrator/find-information",
+      //   permission: "11"
+      // },
+      // {
+      //   label: "Report",
+      //   link: "/administrator/report",
+      //   permission: "12"
+      // },
+      // {
+      //   label: "Setup",
+      //   link: "/administrator/setup",
+      //   permission: "13"
+      // }
     ]
   }
 ]
