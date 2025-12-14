@@ -24,34 +24,34 @@ export function Layout(): JSX.Element {
     label: string
     value: string | string[]
   }[] = [
-    {
-      label: "LOCATION",
-      value: "CLOTH UBUD"
-    },
-    {
-      label: "PERSONELS",
-      value: ["8 Personels", "5 Males", "3 Females"]
-    },
-    {
-      label: "LEADER",
-      value: "AYU RAMINI"
-    },
-    {
-      label: "CASHIER",
-      value: "KOMANG AGUS"
-    },
-    {
-      label: "INVENTORY",
-      value: "WAYAN SENTI"
-    },
-    {
-      label: "HOUSE KEEPING",
-      value: "WAYAN SENTI"
-    },
-    {
-      label: "PERSON IN CHARGE",
-      value: "CARINA YULIANTO"
-    }
+    // {
+    //   label: "LOCATION",
+    //   value: "CLOTH UBUD"
+    // },
+    // {
+    //   label: "PERSONELS",
+    //   value: ["8 Personels", "5 Males", "3 Females"]
+    // },
+    // {
+    //   label: "LEADER",
+    //   value: "AYU RAMINI"
+    // },
+    // {
+    //   label: "CASHIER",
+    //   value: "KOMANG AGUS"
+    // },
+    // {
+    //   label: "INVENTORY",
+    //   value: "WAYAN SENTI"
+    // },
+    // {
+    //   label: "HOUSE KEEPING",
+    //   value: "WAYAN SENTI"
+    // },
+    // {
+    //   label: "PERSON IN CHARGE",
+    //   value: "CARINA YULIANTO"
+    // }
   ]
 
   // Hooks

@@ -37,6 +37,7 @@ import RecordSpendMoney from "./pages/RecordSpendMoney"
 import RecordReceivedMoney from "./pages/RecordReceivedMoney"
 import Finance from "./pages/Finance"
 import Staff from "./pages/Staff"
+import Home from "./pages/Home"
 
 export default function App(): JSX.Element {
   // Hooks
@@ -59,7 +60,7 @@ export default function App(): JSX.Element {
                 children: [
                   {
                     path: "/",
-                    element: <RecordTask />
+                    element: <Home />
                   },
                   {
                     path: "/transaction",
