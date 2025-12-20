@@ -1,7 +1,0 @@
-export * from "./checkStock"
-export * from "./getAddress"
-export * from "./getTotal"
-export * from "./onHold"
-export * from "./resetAlert"
-export * from "./submitOrder"
-export * from "./sumOrder"

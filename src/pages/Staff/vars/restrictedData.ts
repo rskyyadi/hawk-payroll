@@ -1,1 +1,0 @@
-export const restrictedData: string[] = ["EM000002"]
