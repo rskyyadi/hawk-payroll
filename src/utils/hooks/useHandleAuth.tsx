@@ -4,7 +4,7 @@ import { jwtDecode } from "jwt-decode"
 import { useNavigate } from "react-router-dom"
 import type { SuccessFetch, TokenData } from "../../types"
 
-type loginResponse = { access_token: string; refresh_token: string; shop_access: string[] }
+type loginResponse = { access_token: string; refresh_token: string; payroll_access: string[] }
 export function useHandleAuth() {
   const { setAuthData, resetData } = useContext(AuthContext)
   const navigate = useNavigate()
@@ -12,7 +12,7 @@ export function useHandleAuth() {
   const login = (res: SuccessFetch<loginResponse>) => {
     const token: string = res.data.access_token
     const decode: { is_subscribed: boolean } = jwtDecode(token)
-    const finalScopes: string[] = res.data.shop_access
+    const finalScopes: string[] =[]//= res.data.payroll_access
 
     if (decode.is_subscribed) { 
       finalScopes.push("SUBSCRIBED") 

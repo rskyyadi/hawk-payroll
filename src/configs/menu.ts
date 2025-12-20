@@ -81,11 +81,11 @@ export const menu: menuType[] = [
   {
     group: "ADMINISTRATOR",
     list: [
-      // {
-      //   label: "Find Information",
-      //   link: "/administrator/find-information",
-      //   permission: "11"
-      // },
+      {
+        label: "Role Admin",
+        link: "/administrator/role-admin",
+        permission: "SUBSCRIBE"
+      },
       // {
       //   label: "Report",
       //   link: "/administrator/report",

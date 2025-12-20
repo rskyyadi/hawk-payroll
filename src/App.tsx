@@ -12,12 +12,9 @@ import { AuthContext, AuthProvider, DomainProvider } from "./contexts"
 
 // Pages
 import Login from "./pages/Login"
-import RecordSale from "./pages/RecordSale"
 import RecordTask from "./pages/RecordTask"
 import RecordTaskEdit from "./pages/RecordTask/Edit"
 import RecordTaskCreate from "./pages/RecordTask/Create"
-import Sale from "./pages/Sale"
-import Product from "./pages/Product"
 
 // Third-Party Libraries
 import { jwtDecode } from "jwt-decode"
@@ -31,13 +28,10 @@ import {
 
 // Utils
 import { getBasenamePath } from "./utils"
-import Customer from "./pages/Customer"
-import Vendor from "./pages/Vendor"
 import RecordSpendMoney from "./pages/RecordSpendMoney"
-import RecordReceivedMoney from "./pages/RecordReceivedMoney"
 import Finance from "./pages/Finance"
-import Staff from "./pages/Staff"
 import Home from "./pages/Home"
+import RoleAdmin from "./pages/RoleAdmin"
 
 export default function App(): JSX.Element {
   // Hooks
@@ -86,64 +80,28 @@ export default function App(): JSX.Element {
                         path: "record-spend-money",
                         element: <RecordSpendMoney/>
                       },
-                      {
-                        path: "record-received-money",
-                        element: <RecordReceivedMoney/>
-                      },
-                      {
-                        path: "record-expense",
-                        element: <div>Record Expense</div>
-                      },
-                      {
-                        path: "checkin-checkout",
-                        element: <div>Checkin Checkout</div>
-                      }
                     ]
                   },
                   {
                     path: "/register",
                     children: [
                       {
-                        path: "sale",
-                        element: <Sale/>
-                      }, 
-                      {
                         path: "finance",
                         element: <Finance/>
                       },
-                      {
-                        path: "product",
-                        element: <Product />
-                      },
-                      {
-                        path: "staff",
-                        element: <Staff/>
-                      },
-                      {
-                        path: "customer",
-                        element: <Customer />
-                      },
-                      {
-                        path: "vendor",
-                        element: <Vendor />
-                      }
                     ]
                   },
                   {
                     path: "/administrator",
                     children: [
                       {
+                        path:"role-admin",
+                        element:<RoleAdmin/>
+                      },
+                      {
                         path: "find-information",
                         element: <div>Find Information</div>
                       },
-                      {
-                        path: "report",
-                        element: <div>Report</div>
-                      },
-                      {
-                        path: "setup",
-                        element: <div>Setup</div>
-                      }
                     ]
                   }
                 ]
@@ -154,10 +112,6 @@ export default function App(): JSX.Element {
               }
             ]
           },
-          {
-            path: "/transaction/record-sale",
-            element: <RecordSale />
-          }
         ]
       }
     ],
