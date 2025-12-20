@@ -86,6 +86,11 @@ export const menu: menuType[] = [
         link: "/administrator/role-admin",
         permission: "SUBSCRIBE"
       },
+      {
+        label: "Features",
+        link: "/administrator/features",
+        permission: "SUBSCRIBE"
+      },
       // {
       //   label: "Report",
       //   link: "/administrator/report",

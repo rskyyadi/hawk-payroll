@@ -32,7 +32,7 @@ export default function RoleAdmin() {
 
     return (
         <section className="px-5 pt-2 flex flex-col">
-            <HeaderMenu title="CREATE ROLE ADMIN"/>
+            <HeaderMenu title="ADMINISTRATOR | ROLE ADMIN"/>
 
             <Card>
                 <Card.Body className="flex-row justify-end items-center sticky top-[28px] z-[2] bg-white">

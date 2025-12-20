@@ -32,6 +32,7 @@ import RecordSpendMoney from "./pages/RecordSpendMoney"
 import Finance from "./pages/Finance"
 import Home from "./pages/Home"
 import RoleAdmin from "./pages/RoleAdmin"
+import Feature from "./pages/Feature"
 
 export default function App(): JSX.Element {
   // Hooks
@@ -99,8 +100,8 @@ export default function App(): JSX.Element {
                         element:<RoleAdmin/>
                       },
                       {
-                        path: "find-information",
-                        element: <div>Find Information</div>
+                        path:"features",
+                        element:<Feature/>
                       },
                     ]
                   }
