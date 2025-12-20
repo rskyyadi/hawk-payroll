@@ -24,7 +24,7 @@ import { useNavigate } from "react-router"
 import { getBasenamePath, useApi, useHandleAuth } from "@/utils"
 // import { useTaskListSubdomain } from "../RecordTask/hooks"
 import { type FormType, validationSchema } from "./utils"
-import { generatePath } from "../RecordTask/functions"
+import { generatePath } from "@/utils"
 
 export default function Login(): JSX.Element {
   // Vars
