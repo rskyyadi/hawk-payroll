@@ -17,17 +17,19 @@ import { Outlet, useNavigate } from "react-router"
 
 // Utils
 import { useHandleAuth } from "@/utils"
+import { useLocationDetail } from "./Layout/utils"
 
 export function Layout(): JSX.Element {
+  const { data:dataLoation, refetch:refetchLocation } = useLocationDetail()
   // Vars
   const list: {
     label: string
     value: string | string[]
   }[] = [
-    // {
-    //   label: "LOCATION",
-    //   value: "CLOTH UBUD"
-    // },
+    {
+      label: "LOCATION",
+      value: dataLoation?.location_name ?? '-'
+    },
     // {
     //   label: "PERSONELS",
     //   value: ["8 Personels", "5 Males", "3 Females"]
@@ -66,6 +68,9 @@ export function Layout(): JSX.Element {
     if (!token) {
       navigate("/login")
     }
+
+    refetchLocation(tokenData?.location_id ?? null)
+  // eslint-disable-next-line
   }, [token])
 
   return (
