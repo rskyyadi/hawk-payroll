@@ -53,6 +53,15 @@ export const useGetListPeriodeSalary = () => {
     // eslint-disable-next-line
   }, [])
 
-  return { data, loading, refetch }
+  return { 
+    data, 
+    loading, 
+    dropdown: data.payload?.map((item) => ({
+      ...item,
+      label: item.payroll_periode_name,
+      value: item.payroll_periode_id!.toString()
+    })),
+    refetch 
+  }
 }
 

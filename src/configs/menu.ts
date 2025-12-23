@@ -40,6 +40,11 @@ export const menu: menuType[] = [
         link: "/administrator/periode-salary",
         permission: "ALL"
       },
+      {
+        label: "Component Salary",
+        link: "/administrator/component-salary",
+        permission: "ALL"
+      },
     ]
   }
 ]

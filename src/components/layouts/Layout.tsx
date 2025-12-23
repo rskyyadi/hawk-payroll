@@ -132,8 +132,8 @@ export function Layout(): JSX.Element {
       <div className="bg-black text-white text-sm">
         <section className="flex overflow-x-auto divide-x">
           <div className="p-3 !min-w-[300px] flex flex-col justify-between">
-            <div>HAWK POS</div>
-            <div>Copyright 2024 © All Rights Reserved</div>
+            <div>HAWK PAYROLL</div>
+            <div>Copyright 2025 © All Rights Reserved</div>
           </div>
 
           {token && list.map((item, key) => (

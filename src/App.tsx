@@ -31,6 +31,7 @@ import RoleAdmin from "./pages/RoleAdmin"
 import Feature from "./pages/Feature"
 import { BaseSalaryListPage } from "./pages/BaseSalary/BaseSalaryListPage"
 import { PeriodeSalaryListPage } from "./pages/PeriodeSalary/PeriodeSalaryListPage"
+import ComponentSalary from "./pages/ComponentSalary"
 
 export default function App(): JSX.Element {
   // Hooks
@@ -92,6 +93,10 @@ export default function App(): JSX.Element {
                       {
                         path:"periode-salary",
                         element:<PeriodeSalaryListPage/>
+                      },
+                      {
+                        path:"component-salary",
+                        element:<ComponentSalary/>
                       },
                     ]
                   }

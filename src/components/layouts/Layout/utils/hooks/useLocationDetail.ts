@@ -5,7 +5,7 @@ import { useState } from "react"
 import { SuccessFetch } from "@/types"
 
 // Utils
-import { useApi } from "@/utils"
+import { useCoreApi } from "@/utils"
 
 // Types
 interface Type {
@@ -17,7 +17,7 @@ export function useLocationDetail(): {
   refetch: (location_id: number | null) => void
 } {
   // Hooks
-  const api = useApi()
+  const api = useCoreApi()
   const [data, setData] = useState<Type | null>(null)
 
   const refetch = (location_id: number | null) => {
