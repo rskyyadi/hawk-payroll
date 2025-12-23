@@ -14,14 +14,14 @@ export const PermissionLink = (params: PropsWithChildren<Type>): JSX.Element => 
   const isActive = location.pathname === to
 
   // DaisyUI override → tambahkan "active"
-  const activeClass = isActive ? "active !bg-primary !text-black font-bold mr-[-15px] ml-[-8px] rounded-tr-none rounded-br-none my-[-1px]" : ""
+  const activeClass = isActive ? "active !bg-primary !text-black font-bold mr-[-16px] ml-[-8px] rounded-tr-none rounded-br-none pl-[24px] my-[-1px]" : ""
 
   if (!permission || Boolean(permission && permissionRoute.checkPermission(permission, { disableAlert: true }))) {
     return (
       <Link
         {...rest}
         to={to}
-        className={`hover:bg-primary hover:text-white ${className ?? ""} ${activeClass}`}
+        className={`hover:bg-[#facd5f] hover:rounded-tr-none hover:rounded-br-none hover:pl-[24px] hover:my-[1px] hover:text-white hover:mr-[-16px] hover:ml-[-8px] ${className ?? ""} ${activeClass}`}
       >
         {children}
       </Link>

@@ -1,0 +1,17 @@
+export type BaseSalaryListSchema = {
+  payroll_base_salary_id: number,
+  code: string,
+  employee_id: number | null,
+  employee_name: string,
+  departement_id: number | null,
+  departement_name: string,
+  position_id: number | null,
+  position_name: string,
+  periode_id: number | null,
+  periode_name: string,
+  gaji_pokok: number | null,
+  tunjangan: number | null,
+  cash_bone: number | null,
+  bpjs: number | null,
+  balance: number | null,
+}

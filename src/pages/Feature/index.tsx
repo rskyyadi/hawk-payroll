@@ -25,6 +25,7 @@ export default function Feature() {
     const modalDelete = useToggle(false);
     const [selectedItem, setSelectedItem] = useState<FeatureList>({
         payroll_fitur_id:0,
+        payroll_fitur_code:"",
         payroll_fitur_name:"",
         description:"",
     });
@@ -50,6 +51,7 @@ export default function Feature() {
                         <thead className="!bg-black !text-white">
                             <tr>
                                 <th className="w-[100px]">NO</th>
+                                <th>CODE</th>
                                 <th>FEATURE NAME</th>
                                 <th>DESCRIPTION</th>
                                 <th className="w-[150px]">ACTION</th>
@@ -75,12 +77,14 @@ export default function Feature() {
                                                 <td className="text-center">
                                                 {number++} 
                                                 </td>
+                                                <td>{item.payroll_fitur_code}</td>
                                                 <td>{item.payroll_fitur_name}</td>
                                                 <td>{item.description}</td>
                                                 <td className="text-center flex justify-center">
                                                     <ActionButton.Update permission="" onClick={()=>{
                                                         setEditData({
                                                             payroll_fitur_id:item.payroll_fitur_id,
+                                                            payroll_fitur_code: item.payroll_fitur_code,
                                                             payroll_fitur_name: item.payroll_fitur_name,
                                                             description: item.description,
                                                            
@@ -91,6 +95,7 @@ export default function Feature() {
                                                     <ActionButton.Delete permission=""  onClick={()=>{
                                                         setSelectedItem({
                                                             payroll_fitur_id:item.payroll_fitur_id,
+                                                            payroll_fitur_code: item.payroll_fitur_code,
                                                             payroll_fitur_name: item.payroll_fitur_name,
                                                             description: item.description,
                                                         });
@@ -149,10 +154,12 @@ function CreateModal({
     const api = useCoreApi();
 
     const defaultValues: FeatureForm = {
+        payroll_fitur_code: initialData?.payroll_fitur_code ?? "00",
         payroll_fitur_name: initialData?.payroll_fitur_name ?? "",
         description:initialData?.description ?? "",
     };
     const validationSchema = yup.object().shape({
+        payroll_fitur_code: yup.string().label("Feature code").required(),
         payroll_fitur_name: yup.string().label("Feature name").required(),
         description: yup.string().label("Feature description").required(),
     })
@@ -184,6 +191,7 @@ function CreateModal({
             reset({
                 description: "",
                 payroll_fitur_name: "",
+                payroll_fitur_code: "00",
             });
         }
     
@@ -200,6 +208,24 @@ function CreateModal({
 
                 <table className="table">
                     <tbody>
+                    <Controller
+                            control={control}
+                            name="payroll_fitur_code"
+                            render={({ field, fieldState }) => 
+                                <tr>
+                                <td><Label text="CODE" error={Boolean(fieldState.error)} /></td>
+                                <td>
+                                    <Input 
+                                        {...field} 
+                                        placeholder="Input Code"
+                                        value={field.value ?? ""} 
+                                        error={fieldState.error?.message} 
+                                    />
+                                </td>
+                                </tr>
+                            }
+                        />
+
                         <Controller
                             control={control}
                             name="payroll_fitur_name"
@@ -254,6 +280,7 @@ type ModalDeleteProps = {
       FeatureForm,
         | "payroll_fitur_id"
         | "payroll_fitur_name"
+        | "payroll_fitur_code"
        
     >
     modalState: ReturnType<typeof useToggle>
@@ -298,6 +325,7 @@ type ModalDeleteProps = {
               Are you sure want to delete this data?
             </small>
   
+            <Input disabled label="FEATURE CODE#" defaultValue={data.payroll_fitur_code} />
             <Input disabled label="FEATURE NAME#" defaultValue={data.payroll_fitur_name} />
 
           </Fragment>

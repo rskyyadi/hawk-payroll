@@ -29,6 +29,9 @@ import { getBasenamePath } from "./utils"
 import Home from "./pages/Home"
 import RoleAdmin from "./pages/RoleAdmin"
 import Feature from "./pages/Feature"
+import { BaseSalaryListPage } from "./pages/BaseSalary/BaseSalaryListPage"
+import { PeriodeSalaryListPage } from "./pages/PeriodeSalary/PeriodeSalaryListPage"
+import ComponentSalary from "./pages/ComponentSalary"
 import StaffAccess from "./pages/StaffAccess"
 import FiturAccess from "./pages/FiturAccess"
 
@@ -72,10 +75,10 @@ export default function App(): JSX.Element {
                   {
                     path: "/register",
                     children: [
-                      // {
-                      //   path: "finance",
-                      //   element: <Finance/>
-                      // },
+                      {
+                        path: "base-salary",
+                        element: <BaseSalaryListPage />
+                      },
                     ]
                   },
                   {
@@ -96,6 +99,14 @@ export default function App(): JSX.Element {
                       {
                         path: "fitur-access",
                         element: <FiturAccess />
+                      },
+                      {
+                        path:"periode-salary",
+                        element:<PeriodeSalaryListPage/>
+                      },
+                      {
+                        path:"component-salary",
+                        element:<ComponentSalary/>
                       },
                     ]
                   }
