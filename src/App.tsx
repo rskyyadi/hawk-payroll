@@ -29,6 +29,8 @@ import { getBasenamePath } from "./utils"
 import Home from "./pages/Home"
 import RoleAdmin from "./pages/RoleAdmin"
 import Feature from "./pages/Feature"
+import { BaseSalaryListPage } from "./pages/BaseSalary/BaseSalaryListPage"
+import { PeriodeSalaryListPage } from "./pages/PeriodeSalary/PeriodeSalaryListPage"
 
 export default function App(): JSX.Element {
   // Hooks
@@ -70,10 +72,10 @@ export default function App(): JSX.Element {
                   {
                     path: "/register",
                     children: [
-                      // {
-                      //   path: "finance",
-                      //   element: <Finance/>
-                      // },
+                      {
+                        path: "base-salary",
+                        element: <BaseSalaryListPage />
+                      },
                     ]
                   },
                   {
@@ -86,6 +88,10 @@ export default function App(): JSX.Element {
                       {
                         path:"features",
                         element:<Feature/>
+                      },
+                      {
+                        path:"periode-salary",
+                        element:<PeriodeSalaryListPage/>
                       },
                     ]
                   }
