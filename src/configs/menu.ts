@@ -10,7 +10,13 @@ type menuType = {
 export const menu: menuType[] = [
   {
     group: "TRANSACTION",
-    list: []
+    list: [
+      {
+        label: "Base Salary",
+        link: "/transaction/base-salary",
+        permission: "ALL"
+      }
+    ]
   },
   {
     group: "REGISTER",

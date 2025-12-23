@@ -34,6 +34,7 @@ import { PeriodeSalaryListPage } from "./pages/PeriodeSalary/PeriodeSalaryListPa
 import ComponentSalary from "./pages/ComponentSalary"
 import StaffAccess from "./pages/StaffAccess"
 import FiturAccess from "./pages/FiturAccess"
+import TransactionBaseSalary from "./pages/TransactionBaseSalary"
 
 export default function App(): JSX.Element {
   // Hooks
@@ -62,13 +63,8 @@ export default function App(): JSX.Element {
                     path: "/transaction",
                     children: [
                       {
-                        path: "record-task",
-                        children: [
-                          {
-                            path: "",
-                            element: <></>,
-                          },
-                        ]
+                        path: "base-salary",
+                        element:<TransactionBaseSalary/>
                       },
                     ]
                   },
