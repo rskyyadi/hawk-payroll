@@ -21,7 +21,7 @@ import { jwtDecode } from "jwt-decode"
 import { useNavigate } from "react-router"
 
 // Utils
-import { getBasenamePath, useApi, useHandleAuth } from "@/utils"
+import { getBasenamePath, useCoreApi, useHandleAuth } from "@/utils"
 // import { useTaskListSubdomain } from "../RecordTask/hooks"
 import { type FormType, validationSchema } from "./utils"
 import { generatePath } from "@/utils"
@@ -32,7 +32,7 @@ export default function Login(): JSX.Element {
 
   // Hooks
   const domain = useContext(DomainContext)
-  const api = useApi()
+  const api = useCoreApi()
   // const tasks = useTaskListSubdomain()
   const handleAuth = useHandleAuth()
   const navigate = useNavigate()
@@ -55,7 +55,7 @@ export default function Login(): JSX.Element {
 
       toast.promise(
         api.post(
-          "/auth/login",
+          "/login-payroll/login",
           {
             ...value,
             subdomain: companyName
