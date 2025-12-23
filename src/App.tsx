@@ -29,6 +29,8 @@ import { getBasenamePath } from "./utils"
 import Home from "./pages/Home"
 import RoleAdmin from "./pages/RoleAdmin"
 import Feature from "./pages/Feature"
+import StaffAccess from "./pages/StaffAccess"
+import FiturAccess from "./pages/FiturAccess"
 
 export default function App(): JSX.Element {
   // Hooks
@@ -80,12 +82,20 @@ export default function App(): JSX.Element {
                     path: "/administrator",
                     children: [
                       {
-                        path:"role-admin",
-                        element:<RoleAdmin/>
+                        path: "role-admin",
+                        element: <RoleAdmin />
                       },
                       {
-                        path:"features",
-                        element:<Feature/>
+                        path: "features",
+                        element: <Feature />
+                      },
+                      {
+                        path: "staff-access",
+                        element: <StaffAccess />
+                      },
+                      {
+                        path: "fitur-access",
+                        element: <FiturAccess />
                       },
                     ]
                   }

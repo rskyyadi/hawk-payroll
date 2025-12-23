@@ -12,11 +12,6 @@ export const menu: menuType[] = [
     group: "TRANSACTION",
     list: [
       // {
-      //   label: "Record Task",
-      //   link: "/transaction/record-task",
-      //   permission: "ALL"
-      // },
-      // {
       //   label: "Record Sale",
       //   link: "/transaction/record-sale",
       //   permission: "02"
@@ -89,6 +84,16 @@ export const menu: menuType[] = [
       {
         label: "Features",
         link: "/administrator/features",
+        permission: "SUBSCRIBE"
+      },
+      {
+        label: "Staff Access",
+        link: "/administrator/staff-access",
+        permission: "SUBSCRIBE"
+      },
+      {
+        label: "Fitur Access",
+        link: "/administrator/fitur-access",
         permission: "SUBSCRIBE"
       },
       // {
