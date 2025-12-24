@@ -6,6 +6,7 @@ import { Button } from "."
 
 // Icons
 import { TbCheck, TbMessage, TbPencil, TbPlus, TbTrash, TbX } from "react-icons/tb"
+import { LiaSave } from "react-icons/lia";
 
 // Vars
 const className = "px-2 tooltip"
@@ -109,9 +110,24 @@ function Update(params: Type) {
   )
 }
 
+function Save(params: Type) {
+  return (
+    <Button
+      {...params}
+      color="ghost"
+      title="Save Data"
+      permission={params.permission}
+      className={`${className} ${params.className}`}
+    >
+      <LiaSave className="size-5" />
+    </Button>
+  )
+}
+
 ActionButton.Add = Add
 ActionButton.Check = Check
 ActionButton.Close = Close
 ActionButton.Delete = Delete
 ActionButton.Detail = Detail
 ActionButton.Update = Update
+ActionButton.Save = Save
