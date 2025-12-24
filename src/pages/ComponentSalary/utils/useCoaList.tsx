@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { useCoreApi } from "@/utils"
+import { useApi } from "@/utils"
 import { SuccessFetch } from "@/types"
 import { CoaList } from "@/types/CoaList"
 
@@ -27,13 +27,13 @@ export function useCoaList() {
     }
   }
 
-  const api = useCoreApi()
+  const api = useApi()
   const [data, setData] = useState<DataType>(defaultValue)
   const [isLoading, setLoading] = useState(true)
 
   
   const fetchUrl = () => {
-      return api.get("/coa")
+      return api.get("/spendmoney/coacheque")
   }
 
   const fetchData = () => {

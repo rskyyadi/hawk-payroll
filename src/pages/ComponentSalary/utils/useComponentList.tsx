@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { useCoreApi } from "@/utils"
 import { SuccessFetch } from "@/types"
 import { ComponentSalaryList } from "../types/ComponentSalaryTypes"
+import { getTypeLabel } from "./typeOption"
 
 
 interface DataType{
@@ -68,7 +69,7 @@ export function useComponentList() {
     isLoading, 
     dropdown: data.payload?.map((item) => ({
         ...item,
-        label: `${item.payroll_component_code} - ${item.payroll_component_name}`,
+        label: `${item.payroll_component_code} - ${item.payroll_component_name} (${getTypeLabel(String(item.payroll_type))})`,
         value: item.payroll_component_id.toString()
     })),
     refetch }

@@ -15,11 +15,12 @@ import { TbChevronRight } from "react-icons/tb";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
-import { useToggle, useCoreApi, useCoaList } from "@/utils";
+import { useToggle, useCoreApi } from "@/utils";
 import { useComponentList } from "./utils/useComponentList";
 import { ComponentSalaryForm } from "./types/ComponentSalaryTypes";
 import { useGetListPeriodeSalary } from "../PeriodeSalary/utils";
 import { getTypeLabel, TYPE_COMPONENT_OPTION } from "./utils/typeOption";
+import { useCoaList } from "./utils/useCoaList";
 
 export default function ComponentSalary() {
     const { data, isLoading, refetch } = useComponentList();
