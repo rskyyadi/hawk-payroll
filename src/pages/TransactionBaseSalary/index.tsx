@@ -1,4 +1,4 @@
-import { ActionButton, BaseTable, Button, Card, HeaderMenu, Label, Loading, NumberInput, Select } from "@/components";
+import { ActionButton, BaseTable, Button, Card, HeaderMenu, Input, Label, Loading, NumberInput, Select, TableNumber } from "@/components";
 import { useComponentList } from "../ComponentSalary/utils/useComponentList";
 import { useEffect, useState } from "react";
 import { useEmployeeList } from "./utils/useEmployeeList";
@@ -7,6 +7,7 @@ import { BaseSalaryForm, EmployeeBaseSalaryList, ItemBaseSalaryForm } from "./ty
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useCoreApi } from "@/utils";
+import { PaginationData, PaginationState } from "@/components/navigations/PaginationData";
 
 interface SelectedComponent{
     payroll_component_id:string
@@ -21,11 +22,18 @@ export default function TransactionBaseSalary(){
     const api = useCoreApi()
     const [selectedComponent, setSelectedComponent] = useState<SelectedComponent | null>(null);
     const {isLoading:loadingComponent, dropdown:dropdownComponent} = useComponentList()
-    const {isLoading:loadingEmployee, data:dataEmployee} = useEmployeeList()
     const componentId = selectedComponent? Number(selectedComponent.payroll_component_id): 0;
     const { isLoading: loadingBaseSalary, data: dataBaseSalary, refetch:refetchBaseSalary } = useBaseSalaryList(componentId);
-    let number = 1
 
+    const [pagination, setPagination] = useState<PaginationState>({
+        page: 1,
+        limit: 10,
+        pages: 1,
+        total: 0,
+        size: 0,
+        keyword: "",
+    });
+    const {isLoading:loadingEmployee, data:dataEmployee, pagination_data} = useEmployeeList(pagination);
     
     const methods = useForm<BaseSalaryForm>({
         defaultValues: {
@@ -160,7 +168,23 @@ export default function TransactionBaseSalary(){
             <HeaderMenu title="TRANSACTION | BASE SALARY"/>
 
             <Card>
-                <Card.Body className="flex flex-col items-end sticky top-[28px] z-[2] bg-white">
+                <Card.Body className="flex flex-row  justify-between sticky top-[28px] z-[2] bg-white">
+                    <div className="flex items-center">
+                        <div className="w-[300px]">
+                            <Input
+                                placeholder="Search employee..."
+                                value={pagination.keyword}
+                                onChange={(e) => {
+                                    const value = e.target.value;
+                                    setPagination(prev => ({
+                                        ...prev,
+                                        keyword: value,
+                                        page: 1,
+                                    }));
+                                }}
+                            />
+                        </div>
+                    </div>
                     <div className="flex w-[400px] gap-2">
                         <Label text="COMPONENT"/>       
                         <Select
@@ -235,8 +259,14 @@ export default function TransactionBaseSalary(){
                                 fields.map((arrField, key) => {
                                     return (
                                             <tr key={arrField.id}>
-                                                <td className="text-center">
-                                                {number++} 
+                                                 <td>
+                                                    {TableNumber({
+                                                        pageCurrent: pagination_data?.page ?? 0,
+                                                        dataLength: pagination_data?.size ?? 0,
+                                                        index: key,
+                                                        limit: pagination_data?.limit ?? 10,
+                                                        totalData: pagination_data?.total ?? 0
+                                                    })}
                                                 </td>
                                                 <td className="text-center">{arrField.employee_code}</td>
                                                 <td>{arrField.employee_name}</td>
@@ -280,15 +310,22 @@ export default function TransactionBaseSalary(){
                         </tbody>
                     </BaseTable>
                     <div className="flex justify-end mt-[30px] mb-[30px]">
-                            <Button color="primary" 
-                                className="min-w-[100px]"
-                                type="button"
-                                permission="ALL"
-                                onClick={handleSubmit(onSubmit)}
-                            >
-                                SAVE
-                            </Button>
-                        </div>
+                        <Button color="primary" 
+                            className="min-w-[100px]"
+                            type="button"
+                            permission="ALL"
+                            onClick={handleSubmit(onSubmit)}
+                        >
+                            SAVE
+                        </Button>
+                    </div>
+                    <div className="mt-3">
+                        <PaginationData
+                           data={{ pagination_data }}
+                           pagination={pagination}
+                           setPagination={setPagination}
+                        />
+                    </div>
                 </Card.Body>
             </Card>
 
