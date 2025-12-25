@@ -1,17 +1,25 @@
+export type SalaryValue = {
+  payroll_base_salary_id?: number
+  amount: number
+  payroll_type: number
+  payroll_component_id: number
+}
+
 export type BaseSalaryListSchema = {
-  payroll_base_salary_id: number,
-  code: string,
-  employee_id: number | null,
-  employee_name: string,
-  departement_id: number | null,
-  departement_name: string,
-  position_id: number | null,
-  position_name: string,
-  periode_id: number | null,
-  periode_name: string,
-  gaji_pokok: number | null,
-  tunjangan: number | null,
-  cash_bone: number | null,
-  bpjs: number | null,
-  balance: number | null,
+  columns: {
+    income: string[]
+    deduction: string[]
+  }
+  rows: ({
+    employee_id: number
+    employee_code: string
+    employee_name: string
+    department_id?: number
+    department_name?: string
+    job_position_id?: number
+    job_position_name?: string
+    payroll_period_id: number
+    payroll_period_name: string
+    Total: number
+  } & Record<string, SalaryValue>)[]
 }

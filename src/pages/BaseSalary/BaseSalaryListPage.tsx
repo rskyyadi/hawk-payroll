@@ -1,26 +1,32 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BaseTable,
   Card,
   Input, 
   HeaderMenu,
   Select,
-  NumberInput,
   ActionButton,
   TableFetching,
-  Button
+  Button,
+  NumberInput
 } from "@/components";
 import { Controller, FormProvider, useFieldArray, useForm } from "react-hook-form";
 import { useGetListBaseSalary } from "./utils";
 import { BaseSalaryListSchema, BaseSalaryParams } from "./types";
-import { convertNumber, useApi } from "@/utils";
+import { convertNumber, useCoreApi } from "@/utils";
 import { useDropdownDepartement, useDropdownJobPosition, useDropdownPeriode } from "@/hooks";
 import toast from "react-hot-toast";
 
-type BaseSalaryListPageSchema = { base_salary: BaseSalaryListSchema[] }
+type BaseSalaryListPageSchema = { base_salary: BaseSalaryListSchema }
+type SalaryRow = BaseSalaryListSchema["rows"][number]
+
+const emptyBaseSalary: BaseSalaryListSchema = {
+  columns: { income: [], deduction: [] },
+  rows: [],
+}
 
 export const BaseSalaryListPage = () => {
-  const api = useApi()
+  const api = useCoreApi()
 
   const [isUpdate, setIsUpdate] = useState<number | null>(null)
   const [filterOutside, setFilterOutside] = useState<BaseSalaryParams>({
@@ -35,33 +41,36 @@ export const BaseSalaryListPage = () => {
   const getDataJobPosition = useDropdownJobPosition({ withAllData: true })
   const getDataPeriode = useDropdownPeriode({ withAllData: true })
 
-  const dummy = [
-    {
-    payroll_base_salary_id: 1,
-    code: "002",
-    employee_id: null,
-    employee_name: "NAMA",
-    departement_id: null,
-    departement_name: "NAMA",
-    position_id: null,
-    position_name: "NAMA",
-    periode_id: null,
-    periode_name: "NAMA",
-    gaji_pokok: 10000,
-    tunjangan: 10000,
-    cash_bone: 10000,
-    bpjs: 10000,
-    balance: 10000,
-    }
-  ]
+  const methods = useForm<BaseSalaryListPageSchema>({ defaultValues: { base_salary: emptyBaseSalary }})
+  const { fields } = useFieldArray({ control: methods.control, name: "base_salary.rows", keyName: "fieldId", shouldUnregister: false })
 
-  const defaultValues: BaseSalaryListPageSchema = { base_salary: dummy ?? [] }
-  const methods = useForm<BaseSalaryListPageSchema>({ defaultValues })
-  const { fields } = useFieldArray({ control: methods.control, name: "base_salary" })
+  const buildPayload = (row: SalaryRow) => {
+    const incomes = methods.getValues("base_salary.columns.income") ?? [];
+    const deductions = methods.getValues("base_salary.columns.deduction") ?? [];
 
-  const onSubmitSingleSalary = (value: BaseSalaryListSchema) => {
+    const components = [...incomes, ...deductions]?.map((col) => {
+        const cell = row?.[col];
+
+        return {
+          employee_id: row.employee_id,
+          payroll_component_id: cell?.payroll_component_id ?? 0,
+          payroll_type: cell?.payroll_type,
+          payroll_period_id: row.payroll_period_id,
+          department_id: row.department_id,
+          job_position_id: row.job_position_id,
+          amount: cell?.amount ? Number(cell.amount) : 0,
+          payroll_base_salary_id: cell?.payroll_base_salary_id ?? null
+        };
+      })?.filter((item) => item.payroll_base_salary_id !== null);
+
+    return components;
+  };
+
+  const onSubmitSingleSalary = (value: SalaryRow) => {
+    const payload = buildPayload(value)
+
     return new Promise<void>((resolve) => {
-      toast.promise(api.post("/payroll-base-salary/save", value), {
+      toast.promise(api.post("/payroll-base-salary/save-batch", payload), {
         loading: "Loading...",
         success: (res) => res?.data?.message,
         error: (err) => err?.response?.data?.message
@@ -75,8 +84,10 @@ export const BaseSalaryListPage = () => {
     })
   }
   const onSubmitBatchSalary = (value: BaseSalaryListPageSchema) => {
+    const payload = value.base_salary.rows.flatMap((row) => buildPayload(row))
+
     return new Promise<void>((resolve) => {
-      toast.promise(api.post("/payroll-base-salary/save-batch", value?.base_salary), {
+      toast.promise(api.post("/payroll-base-salary/save-batch", payload), {
         loading: "Loading...",
         success: (res) => res?.data?.message,
         error: (err) => err?.response?.data?.message
@@ -102,7 +113,16 @@ export const BaseSalaryListPage = () => {
     })
   }
 
-  const isEmpty = getDataBaseSalary?.loading || getDataBaseSalary?.data?.payload?.length === 0
+  const incomeColumns = methods.watch("base_salary.columns.income") ?? []
+  const deductionColumns = methods.watch("base_salary.columns.deduction") ?? []
+
+  const isEmpty = getDataBaseSalary?.loading || fields.length === 0
+
+  useEffect(() => {
+    if (getDataBaseSalary?.data) {
+      methods.reset({ base_salary: getDataBaseSalary.data })
+    }
+  }, [getDataBaseSalary?.data, methods])
 
   return (
     <section className="px-5 pt-2 flex flex-col">
@@ -164,63 +184,62 @@ export const BaseSalaryListPage = () => {
                   <th rowSpan={2} className="border border-white">DEPARTEMEN</th>
                   <th rowSpan={2} className="border border-white">POSITION</th>
                   <th rowSpan={2} className="border border-white">PERIODE</th>
-                  <th colSpan={2} className="border border-white">INCOME</th>
-                  <th colSpan={2} className="border border-white">DEDUCTION</th>
+                  {incomeColumns.length > 0 && (<th colSpan={incomeColumns.length} className="border border-white">INCOME</th>)}
+                  {deductionColumns.length > 0 && (<th colSpan={deductionColumns.length} className="border border-white">DEDUCTION</th>)}
                   <th rowSpan={2} className="border border-white">BALANCE</th>
                   <th rowSpan={2} className="border border-white">ACTION</th>
                 </tr>
                 <tr>
-                  <th className="border border-white">GAJI POKOK</th>
-                  <th className="border border-white">TUNJANGAN</th>
-                  <th className="border border-white">KAS BONE</th>
-                  <th className="border border-white">BPJS</th>
+                  {incomeColumns.map((col) => (<th key={`income-${col}`} className="border border-white">{col}</th>))}
+                  {deductionColumns.map((col) => (<th key={`deduction-${col}`} className="border border-white">{col}</th>))}
                 </tr>
               </thead>
               <tbody>
                 {isEmpty ? <TableFetching colSpan={12} loading={getDataBaseSalary?.loading} /> : fields?.map((arrField, key) => {
-                  return (
-                    <Controller
-                      key={arrField.id}
-                      control={methods.control}
-                      name={`base_salary.${key}`}
-                      render={({ field }) => {
-                        if (isUpdate === key) {
-                          return (
-                            <FormTableBaseSalary
-                              key={arrField?.id}
-                              dataNumber={key + 1}
-                              action="edit"
-                              defaultValues={field?.value}
-                              onCancle={() => setIsUpdate(null)}
-                              onSubmit={onSubmitSingleSalary}
-                            />
-                          )
-                        } else {
-                          return (
-                            <tr>
-                              <td className="text-center border border-black px-0">{key + 1}</td>
-                              <td className="border border-black">{field?.value?.code ?? "-"}</td>
-                              <td className="border border-black">{field?.value?.employee_name ?? "-"}</td>
-                              <td className="border border-black">{field?.value?.departement_name ?? "-"}</td>
-                              <td className="border border-black">{field?.value?.position_name ?? "-"}</td>
-                              <td className="border border-black">{field?.value?.periode_name ?? "-"}</td>
-                              <td className="text-right border border-black">{field?.value?.gaji_pokok ? convertNumber(field?.value?.gaji_pokok).intoCurrency : "-"}</td>
-                              <td className="text-right border border-black">{field?.value?.tunjangan ? convertNumber(field?.value?.tunjangan).intoCurrency : "-"}</td>
-                              <td className="text-right border border-black">{field?.value?.cash_bone ? convertNumber(field?.value?.cash_bone).intoCurrency : "-"}</td>
-                              <td className="text-right border border-black">{field?.value?.bpjs ? convertNumber(field?.value?.bpjs).intoCurrency : "-"}</td>
-                              <td className="text-right border border-black">{field?.value?.balance ? convertNumber(field?.value?.balance).intoCurrency : "-"}</td>
-                              <td className="text-center border border-black">
-                                <div className="flex justify-center items-center">
-                                  <ActionButton.Update onClick={() => setIsUpdate(key)} />
-                                  <ActionButton.Delete type="button" onClick={() => onDeleteBaseSalary(field?.value?.payroll_base_salary_id)} />
-                                </div>
-                              </td>
-                            </tr>
-                            )
-                        }
-                        }}
-                    />
+                  const value = methods.getValues(`base_salary.rows.${key}`)
+
+                  if (isUpdate === key) {
+                    return (
+                      <FormTableBaseSalary
+                        key={arrField?.department_id}
+                        dataNumber={key + 1}
+                        action="edit"
+                        defaultValues={value}
+                        incomeColumns={incomeColumns}
+                        deductionColumns={deductionColumns}
+                        onCancle={() => setIsUpdate(null)}
+                        onSubmit={onSubmitSingleSalary}
+                      />
                     )
+                  }
+
+                  return (
+                    <tr>
+                      <td className="text-center border border-black px-0">{key + 1}</td>
+                      <td className="border border-black">{value?.employee_code ?? "-"}</td>
+                      <td className="border border-black">{value?.employee_name ?? "-"}</td>
+                      <td className="border border-black">{value?.department_name ?? "-"}</td>
+                      <td className="border border-black">{value?.job_position_name ?? "-"}</td>
+                      <td className="border border-black">{value?.payroll_period_name ?? "-"}</td>
+                      {incomeColumns?.map((col) => (
+                        <td key={`income-${key}-${col}`} className="text-right border border-black">
+                          {value?.[col]?.amount !== undefined ? convertNumber(value?.[col]?.amount).intoCurrency : "-"}
+                        </td>
+                      ))}
+                      {deductionColumns.map((col) => (
+                        <td key={`deduction-${key}-${col}`} className="text-right border border-black">
+                          {value?.[col]?.amount !== undefined ? convertNumber(value?.[col]?.amount).intoCurrency : "-"}
+                        </td>
+                      ))}
+                      <td className="text-right border border-black">{value?.Total ? convertNumber(value?.Total).intoCurrency : "-"}</td>
+                      <td className="text-center border border-black">
+                        <div className="flex justify-center items-center">
+                          <ActionButton.Update onClick={() => setIsUpdate(key)} />
+                          <ActionButton.Delete type="button" onClick={() => onDeleteBaseSalary(Number(value?.department_id))} />
+                        </div>
+                      </td>
+                    </tr>
+                  )
                 })}
               </tbody>
             </BaseTable>
@@ -248,122 +267,85 @@ type Action = "add" | "edit"
 type FormTableBaseSalary = {
   dataNumber?: number
   action: Action
-  defaultValues?: BaseSalaryListSchema
+  defaultValues?: SalaryRow
+  incomeColumns: string[]
+  deductionColumns: string[]
   onCancle?: () => void
-  onSubmit: (value: BaseSalaryListSchema) => void
+  onSubmit: (value: SalaryRow) => void
 }
 const FormTableBaseSalary = (props: FormTableBaseSalary) => {
-  const defaultValues: BaseSalaryListSchema = useMemo(() => ({
-    payroll_base_salary_id: Number(props?.defaultValues?.payroll_base_salary_id),
-    code: props?.defaultValues?.code ?? "",
-    employee_id: props?.defaultValues?.employee_id ?? null,
-    employee_name: props?.defaultValues?.employee_name ?? "",
-    departement_id: props?.defaultValues?.departement_id ?? null,
-    departement_name: props?.defaultValues?.departement_name ?? "",
-    position_id: props?.defaultValues?.position_id ?? null,
-    position_name: props?.defaultValues?.position_name ?? "",
-    periode_id: props?.defaultValues?.periode_id ?? null,
-    periode_name: props?.defaultValues?.periode_name ?? "",
-    gaji_pokok: props?.defaultValues?.gaji_pokok ?? null,
-    tunjangan: props?.defaultValues?.tunjangan ?? null,
-    cash_bone: props?.defaultValues?.cash_bone ?? null,
-    bpjs: props?.defaultValues?.bpjs ?? null,
-    balance: props?.defaultValues?.balance ?? null,
-  }), [props?.defaultValues])
+  const methods = useForm<SalaryRow>({ defaultValues: props.defaultValues })
 
-  const methods = useForm<BaseSalaryListSchema>({ defaultValues }) 
-
-//   const [qty_order, price_measure, discount, received, price_level_name] = methods.watch([
-//     "qty_order",
-//     "price_measure",
-//     "discount",
-//     "received",
-//     "price_level_name",
-//   ])
-
-//   useEffect(() => methods.reset(defaultValues), [defaultValues])
-
-//   useEffect(() => {
-//     methods.setValue(
-//       "total",
-//       calculateTotalSalesOrderDetail(methods.getValues()).finalPrice
-//     )
-//   }, [qty_order, price_measure, discount])
+  useEffect(() => {
+    if (props.defaultValues) methods.reset(props.defaultValues)
+  }, [props.defaultValues, methods])
 
   return (
     <FormProvider {...methods}>
       <tr className="no-padding-body">
         <td className="border border-black">{props?.dataNumber ?? "-"}</td>
-        <td className="border border-black">{props?.defaultValues?.code ?? "-"}</td>
+        <td className="border border-black">{props?.defaultValues?.employee_code ?? "-"}</td>
         <td className="border border-black">{props?.defaultValues?.employee_name ?? "-"}</td>
-        <td className="border border-black">{props?.defaultValues?.departement_name ?? "-"}</td>
-        <td className="border border-black">{props?.defaultValues?.position_name ?? "-"}</td>
-        <td className="border border-black">{props?.defaultValues?.periode_name ?? "-"}</td>
-        <td className="text-center border border-black">
-          <Controller
-            control={methods.control}
-            name="gaji_pokok"
-            render={({ field, fieldState }) => (
-              <NumberInput
-                inputClass="my-[-10px] mx-[-14px]"
-                textRight
-                value={field.value}
-                ref={field.ref}
-                onValueChange={(value) => field.onChange(value.floatValue)}
-                error={fieldState.error?.message}
-              />
-            )}
-          />
+        <td className="border border-black">{props?.defaultValues?.department_name ?? "-"}</td>
+        <td className="border border-black">{props?.defaultValues?.job_position_name ?? "-"}</td>
+        <td className="border border-black">{props?.defaultValues?.payroll_period_name ?? "-"}</td>
+        {props?.incomeColumns?.map((col) => (
+          <td key={`income-edit-${col}`} className="border border-black">
+            <Controller
+              name={`${col}.amount` as const}
+              control={methods.control}
+              render={({ field, fieldState }) => (
+                <NumberInput
+                  inputClass="my-[-10px] mx-[-14px]"
+                  textRight
+                  value={field.value}
+                  ref={field.ref}
+                  onValueChange={(value) => field.onChange(value.floatValue)}
+                  error={fieldState.error?.message}
+                  disabled={Boolean(props?.defaultValues?.[col]?.payroll_base_salary_id === null)}
+                />
+              )}
+            />
+          </td>
+        ))}
+        {props?.deductionColumns?.map((col) => (
+          <td key={`deduction-edit-${col}`} className="border border-black">
+            <Controller
+              name={`${col}.amount` as const}
+              control={methods.control}
+              render={({ field, fieldState }) => (
+                <NumberInput
+                  inputClass="my-[-10px] mx-[-14px]"
+                  textRight
+                  value={field.value}
+                  ref={field.ref}
+                  onValueChange={(value) => field.onChange(value.floatValue)}
+                  error={fieldState.error?.message}
+                  disabled={Boolean(props?.defaultValues?.[col]?.payroll_base_salary_id === null)}
+                />
+              )}
+            />
+          </td>
+        ))}
+        <td className="text-right border border-black">
+          {(() => {
+            const watchValues = methods.watch();
+
+            const incomeTotal = props?.incomeColumns?.reduce((sum, col) => {
+              const v = watchValues?.[col]?.amount;
+              return sum + (Number(v) || 0);
+            }, 0);
+
+            const deductionTotal = props?.deductionColumns?.reduce((sum, col) => {
+              const v = watchValues?.[col]?.amount;
+              return sum + (Number(v) || 0);
+            }, 0);
+
+            const total = incomeTotal - deductionTotal;
+
+            return total ? convertNumber(total).intoCurrency : "-";
+          })()}
         </td>
-        <td className="text-center border border-black">
-          <Controller
-            control={methods.control}
-            name="tunjangan"
-            render={({ field, fieldState }) => (
-              <NumberInput
-                inputClass="my-[-10px] mx-[-14px]"
-                textRight
-                value={field.value}
-                ref={field.ref}
-                onValueChange={(value) => field.onChange(value.floatValue)}
-                error={fieldState.error?.message}
-              />
-            )}
-          />
-        </td>
-        <td className="text-center border border-black">
-          <Controller
-            control={methods.control}
-            name="cash_bone"
-            render={({ field, fieldState }) => (
-              <NumberInput
-                inputClass="my-[-10px] mx-[-14px]"
-                textRight
-                value={field.value}
-                ref={field.ref}
-                onValueChange={(value) => field.onChange(value.floatValue)}
-                error={fieldState.error?.message}
-              />
-            )}
-          />
-        </td>
-        <td className="text-center border border-black">
-          <Controller
-            control={methods.control}
-            name="bpjs"
-            render={({ field, fieldState }) => (
-              <NumberInput
-                inputClass="my-[-10px] mx-[-14px]"
-                textRight
-                value={field.value}
-                ref={field.ref}
-                onValueChange={(value) => field.onChange(value.floatValue)}
-                error={fieldState.error?.message}
-              />
-            )}
-          />
-        </td>
-        <td className="text-right border border-black">{props?.defaultValues?.balance ? convertNumber(props?.defaultValues?.balance).intoCurrency : "-"}</td>
         <td className="text-center border border-black">
           {props.action === "edit" && (
             <div className="flex items-center">
