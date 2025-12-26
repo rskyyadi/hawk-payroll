@@ -4,35 +4,19 @@ import { SuccessFetch } from "@/types"
 import { BaseSalaryListSchema, BaseSalaryParams } from "../types"
 
 type DataType = {
-  payload: BaseSalaryListSchema[]
-  pagination_data: {
-    total: number
-    page: number
-    size: number
-    pages: number
-  }
+  payload: BaseSalaryListSchema
 }
 
 export const useGetListBaseSalary = (props: BaseSalaryParams) => {
-   const defaultValue = {
-    payload: [],
-    pagination_data: {
-      page: 0,
-      pages: 0,
-      size: 0,
-      total: 0
-    }
-  }
-
   const api = useCoreApi()
-  const [data, setData] = useState<DataType>(defaultValue)
+  const [data, setData] = useState<BaseSalaryListSchema | null>(null)
   const [loading, setLoading] = useState(true)
 
   const params: { [key: string]: number | string | undefined } = {};
-  if (props?.search) params.page = props?.search;
-  if (props?.department_id) params.keyword = props?.department_id;
-  if (props?.job_position_id) params.limit = props?.job_position_id;
-  if (props?.payroll_period_id) params.department = props?.payroll_period_id;
+  if (props?.search) params.search = props?.search;
+  if (props?.department_id) params.department_id = props?.department_id;
+  if (props?.job_position_id) params.job_position_id = props?.job_position_id;
+  if (props?.payroll_period_id) params.payroll_period_id = props?.payroll_period_id;
 
   const fetchUrl = () => api.get("/payroll-base-salary/get_register_base_salary", { params })
 
@@ -40,8 +24,8 @@ export const useGetListBaseSalary = (props: BaseSalaryParams) => {
     setLoading(true)
 
     fetchUrl()
-    .then((res: SuccessFetch<DataType>) => setData(res.data))
-    .catch(() => setData(defaultValue))
+    .then((res: SuccessFetch<DataType>) => setData(res.data.payload))
+    .catch(() => setData(null))
     .finally(() => setLoading(false))
   }
 
@@ -51,7 +35,7 @@ export const useGetListBaseSalary = (props: BaseSalaryParams) => {
     fetchData()
 
     return () => {
-      setData(defaultValue)
+      setData(null)
       setLoading(true)
     }
 
