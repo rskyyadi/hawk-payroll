@@ -100,9 +100,9 @@ export const BaseSalaryListPage = () => {
       .finally(resolve)
     })
   }
-  const onDeleteBaseSalary = (payroll_base_salary_id: number) => {
+  const onDeleteBaseSalary = (employee_id: number, payroll_period_id: number) => {
     return new Promise<void>((resolve) => {
-      toast.promise(api.delete(`/payroll-base-salary/delete/${payroll_base_salary_id}`), {
+      toast.promise(api.delete(`/payroll-base-salary/delete-by-employee-period?employee_id=${employee_id}&payroll_period_id=${payroll_period_id}`), {
         loading: "Loading...",
         success: (res) => res.data.message,
         error: (err) => err.response.data.message
@@ -235,7 +235,7 @@ export const BaseSalaryListPage = () => {
                       <td className="text-center border border-black">
                         <div className="flex justify-center items-center">
                           <ActionButton.Update onClick={() => setIsUpdate(key)} />
-                          <ActionButton.Delete type="button" onClick={() => onDeleteBaseSalary(Number(value?.department_id))} />
+                          <ActionButton.Delete type="button" onClick={() => onDeleteBaseSalary(Number(value?.employee_id), Number(value?.payroll_period_id))} />
                         </div>
                       </td>
                     </tr>
