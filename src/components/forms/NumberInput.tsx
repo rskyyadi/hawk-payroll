@@ -22,8 +22,8 @@ export const NumberInput = forwardRef((props: Type, ref) => {
       )}
 
       <NumericFormat
-        decimalSeparator=","
-        thousandSeparator="."
+        decimalSeparator="."
+        thousandSeparator=","
         {...props}
         getInputRef={ref}
         displayType="input"
