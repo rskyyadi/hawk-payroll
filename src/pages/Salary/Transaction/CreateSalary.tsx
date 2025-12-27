@@ -1,4 +1,4 @@
-import { BaseTable, Card, DateInput, HeaderMenu, Input, Loading, NumberInput, Select } from "@/components"
+import { BaseTable, Button, Card, DateInput, HeaderMenu, Input, Loading, NumberInput, Select } from "@/components"
 import moment from "moment"
 import { useSalaryId } from "./utils/useSalaryId"
 import { useGetListPeriodeSalary } from "@/pages/PeriodeSalary/utils"
@@ -6,12 +6,36 @@ import { useEffect, useState } from "react"
 import {
     isPayrollComponentValue,
     PayrollResponse,
-    updatePayrollAmount,
   } from "./types/SalaryTypes"
-import { convertNumber } from "@/utils"
+import { convertNumber, useCoreApi } from "@/utils"
 import { useBaseSalary } from "./utils/useBaseSalary"
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form"
+import toast from "react-hot-toast"
+import { useNavigate } from "react-router"
+
+export type CreateSalaryForm = {
+    transaction_date: string
+    trx_code: string
+    payroll_periode_id: number
+    periode_start: string
+    periode_end: string
+    payroll_create_salary_detail: {
+        employee_id: number
+        payroll_component_id: number | null
+        payroll_type: number
+        payroll_periode_id: number
+        periode_start: string
+        periode_end: string
+        department_id: number | null
+        job_position_id: number | null
+        amount: number
+        is_disabled?: boolean 
+    }[]
+  }
 
 export const CreateSalary = () => {
+    const api = useCoreApi()
+    const navigate = useNavigate()
     const today = moment().format('YYYY-MM-DD')
     const {code:salaryID} = useSalaryId(today)
     const [selectedPeriod, setSelectedPeriod] = useState<number | undefined>();
@@ -32,6 +56,158 @@ export const CreateSalary = () => {
     useEffect(() => {
         setDataBaseSalary(payload);
     }, [payload]);
+
+
+    const { control, handleSubmit, setValue } = useForm<CreateSalaryForm>({
+        defaultValues: {
+            transaction_date: today,
+            trx_code: salaryID,
+            payroll_periode_id: selectedPeriod,
+            periode_start: today,
+            periode_end: today,
+            payroll_create_salary_detail: [],
+        },
+    })
+
+    const { replace } = useFieldArray({
+        control,
+        name: "payroll_create_salary_detail",
+    })
+
+    useEffect(() => {
+        if (salaryID) {
+            setValue("trx_code", salaryID, {
+            shouldDirty: false,
+            shouldTouch: false,
+            shouldValidate: false,
+            })
+        }
+    }, [salaryID, setValue])
+
+    //mapping data 
+    useEffect(() => {
+        if (!payload.rows.length || !selectedPeriod) return
+    
+        const details = payload.rows.flatMap((row) => {
+            const incomeDetails = income.map((col) => {
+                const cell = row[col]
+            
+                if (!isPayrollComponentValue(cell)) {
+                    return {
+                        employee_id: row.employee_id,
+                        payroll_component_id: null,
+                        payroll_type: 1,
+                        payroll_periode_id: selectedPeriod,
+                        periode_start: today,
+                        periode_end: today,
+                        department_id: row.department_id,
+                        job_position_id: row.job_position_id,
+                        amount: 0,
+                        is_disabled: true,
+                    }
+                }
+            
+                return {
+                    employee_id: row.employee_id,
+                    payroll_component_id: cell.payroll_component_id,
+                    payroll_type: 1,
+                    payroll_periode_id: selectedPeriod,
+                    periode_start: today,
+                    periode_end: today,
+                    department_id: row.department_id,
+                    job_position_id: row.job_position_id,
+                    amount: cell.amount ?? 0,
+                    is_disabled: cell.payroll_component_id == null,
+                }
+            })
+    
+            const deductionDetails = deduction.map((col) => {
+                const cell = row[col]
+            
+                if (!isPayrollComponentValue(cell)) {
+                    return {
+                        employee_id: row.employee_id,
+                        payroll_component_id: null,
+                        payroll_type: 2,
+                        payroll_periode_id: selectedPeriod,
+                        periode_start: today,
+                        periode_end: today,
+                        department_id: row.department_id,
+                        job_position_id: row.job_position_id,
+                        amount: 0,
+                        is_disabled: true,
+                    }
+                }
+            
+                return {
+                    employee_id: row.employee_id,
+                    payroll_component_id: cell.payroll_component_id,
+                    payroll_type: 2,
+                    payroll_periode_id: selectedPeriod,
+                    periode_start: today,
+                    periode_end: today,
+                    department_id: row.department_id,
+                    job_position_id: row.job_position_id,
+                    amount: cell.amount ?? 0,
+                    is_disabled: cell.payroll_component_id == null,
+                }
+            })
+    
+            return [...incomeDetails, ...deductionDetails]
+        })
+    
+        replace(details)
+        //eslint-disable-next-line
+    }, [payload, income, deduction, selectedPeriod])
+    
+
+    const onSubmit = async (form: CreateSalaryForm) => {
+        const payload = {
+            transaction_date: form.transaction_date,
+            trx_code: form.trx_code,
+            payroll_periode_id: form.payroll_periode_id,
+            periode_start: form.periode_start,
+            periode_end: form.periode_end,
+            payroll_create_salary_detail: form.payroll_create_salary_detail
+            .filter((d) => d.payroll_component_id !== null) 
+            .map((d) => ({
+                employee_id: d.employee_id,
+                payroll_component_id: d.payroll_component_id!, 
+                payroll_type: d.payroll_type,
+                payroll_periode_id: d.payroll_periode_id,
+                periode_start: d.periode_start,
+                periode_end: d.periode_end,
+                department_id: d.department_id,
+                job_position_id: d.job_position_id,
+                amount: d.amount,
+            })),
+        }
+        // console.log("READY TO SEND", payload)
+
+        try {
+            const res = await api.post(
+            "/payroll-transaction-create-salary/insert",
+            payload
+            )
+        
+            toast.success(res.data.message ?? "Data saved successfully")
+    
+            navigate("/payroll/register/salary")
+        
+        } catch (error) {
+            if (error instanceof Error) {
+                toast.error(error.message);
+            } else {
+                toast.error("An unexpected error occurred");
+            }
+        }
+    }
+
+    const watchedDetails = useWatch({
+        control,
+        name: "payroll_create_salary_detail",
+    })
+    
     return(
         <section className="px-5 pt-2 flex flex-col">
             <HeaderMenu title="TRANSACTION | CREATE SALARY"/>
@@ -43,49 +219,45 @@ export const CreateSalary = () => {
                             <div className="flex-col items-center mt-3">
                                 <div className="w-40 whitespace-nowrap font-bold">SALARY ID</div>
                                 <div className="flex-1">
-                                    {/* <Controller
-                                        name="salary_id"
+                                    <Controller
+                                        name="trx_code"
                                         control={control}
-                                        render={({ field, fieldState }) => ( */}
+                                        render={() => (
                                             <Input
-
                                                 disabled={true}
                                                 value={salaryID}
-                                                // onChange={(value) => {
-                                                //     field.onChange(value)
-                                                // }}
-                                                // error={fieldState.error?.message}
                                             />
-                                        {/* )}
-                                    /> */}
+                                        )}
+                                    />
                                 </div>
                             </div>
 
                             <div className="flex-col items-center mt-3">
                                 <div className="w-40 whitespace-nowrap font-bold">PERIOD</div>
                                 <div className="flex-1">
-                                    {/* <Controller
-                                        name="salary_id"
-                                        control={control}
-                                        render={({ field, fieldState }) => ( */}
-                                            <Select
-                                                 //ref={field.ref}
-                                                className="grow"
-                                                placeholder="Select Period"
-                                                isLoading={loadingPeriod}
-                                                options={dropdownPeriod ?? []}
-                                                value={
-                                                    selectedPeriod
-                                                    ? dropdownPeriod.find(
-                                                        (item) => item.value === selectedPeriod?.toString()
-                                                    )
-                                                    : null
-                                                }
-                                                onChange={(e) => setSelectedPeriod(Number(e?.value))}
-                                                // error={fieldState.error?.message}
-                                            />
-                                        {/* )}
-                                    /> */}
+                                <Controller
+                                    control={control}
+                                    name="payroll_periode_id"
+                                    render={({ field }) => (
+                                        <Select
+                                            className="grow"
+                                            placeholder="Select Period"
+                                            isLoading={loadingPeriod}
+                                            options={dropdownPeriod ?? []}
+                                            value={
+                                                dropdownPeriod?.find(
+                                                (item) => Number(item.value) === field.value
+                                                ) ?? null
+                                            }
+                                            onChange={(e) => {
+                                                const value = Number(e?.value)
+                                                field.onChange(value)
+                                                setSelectedPeriod(value)
+                                            }}
+                                        />
+                                    )}
+                                />
+                                                                        
                                 </div>
                             </div>
 
@@ -96,21 +268,18 @@ export const CreateSalary = () => {
                             <div className="flex-col items-center mt-3">
                                 <div className="w-40 whitespace-nowrap font-bold">DATE</div>
                                 <div className="flex-1">
-                                    {/* <Controller
-                                        name="salary_id"
-                                        control={control}
-                                        render={({ field, fieldState }) => ( */}
-                                            <DateInput
-                                                // disabled={isDisabledForm}
-                                                // error={fieldState.error?.message}
-                                                // ref={field.ref}
-                                                selected={moment(today).toDate()}
-                                                // onChange={(value) =>
-                                                //     field.onChange(moment(value).format("YYYY-MM-DD"))
-                                                // }
-                                            />
-                                        {/* )}
-                                    /> */}
+                                <Controller
+                                    control={control}
+                                    name="transaction_date"
+                                    render={({ field }) => (
+                                        <DateInput
+                                        selected={moment(field.value).toDate()}
+                                        onChange={(date:string) =>
+                                            field.onChange(moment(date).format("YYYY-MM-DD"))
+                                        }
+                                        />
+                                    )}
+                                />
                                 </div>
                             </div>
 
@@ -118,44 +287,34 @@ export const CreateSalary = () => {
                                 <div className="w-40 whitespace-nowrap font-bold">DURATION</div>
                                 <div className="flex gap-10 justify-between">
                                     <div className="w-full">
-                                        {/* <Controller
-                                            name="salary_id"
-                                            control={control}
-                                            render={({ field, fieldState }) => ( */}
-                                            
-                                                <DateInput
-                                                    // disabled={isDisabledForm}
-                                                    // error={fieldState.error?.message}
-                                                    // ref={field.ref}
-                                                    selected={moment(today).toDate()}
-                                                    // onChange={(value) =>
-                                                    //     field.onChange(moment(value).format("YYYY-MM-DD"))
-                                                    // }
-                                                />
-                                                
-                                            {/* )}
-                                        /> */}
+                                    <Controller
+                                        control={control}
+                                        name="periode_start"
+                                        render={({ field }) => (
+                                            <DateInput
+                                                selected={moment(field.value).toDate()}
+                                                onChange={(date:string) =>
+                                                    field.onChange(moment(date).format("YYYY-MM-DD"))
+                                                }
+                                            />
+                                        )}
+                                    />
                                     </div>
                                    
 
                                     <div className="w-full">
-                                        {/* <Controller
-                                            name="salary_id"
+                                        <Controller
                                             control={control}
-                                            render={({ field, fieldState }) => ( */}
-                                            
+                                            name="periode_end"
+                                            render={({ field }) => (
                                                 <DateInput
-                                                    // disabled={isDisabledForm}
-                                                    // error={fieldState.error?.message}
-                                                    // ref={field.ref}
-                                                    selected={moment(today).toDate()}
-                                                    // onChange={(value) =>
-                                                    //     field.onChange(moment(value).format("YYYY-MM-DD"))
-                                                    // }
+                                                    selected={moment(field.value).toDate()}
+                                                    onChange={(date:string) =>
+                                                        field.onChange(moment(date).format("YYYY-MM-DD"))
+                                                    }
                                                 />
-                                                
-                                            {/* )}
-                                        /> */}
+                                            )}
+                                        />
                                     </div>
                                 </div>
                             </div>
@@ -166,14 +325,32 @@ export const CreateSalary = () => {
 
 
 
-                    <div className="overflow-x-auto mt-[50px]">
-                        <BaseTable>
+                    <div className="overflow-x-auto mt-[50px] border border-gray">
+                        <BaseTable className="!border-spacing-0">
                             <thead className="!bg-black !text-white text-center">
                                 <tr>
-                                    <th rowSpan={2} className="border border-white">NO</th>
-                                    <th rowSpan={2} className="border border-white">CODE</th>
-                                    <th rowSpan={2} className="border border-white">EMPLOYEE</th>
-                                    <th rowSpan={2} className="border border-white">DEPARTEMEN</th>
+                                    <th 
+                                        rowSpan={2} 
+                                        className="border border-white sticky left-0 bg-black z-30  border border-white"
+                                        style={{ width: 60 }}
+                                    >
+                                        NO
+                                    </th>
+                                    <th 
+                                        rowSpan={2} 
+                                        className="border border-white sticky left-[50px] bg-black z-30  border border-white"
+                                        style={{ width: 100 }}
+                                    >
+                                        CODE
+                                    </th>
+                                    <th 
+                                        rowSpan={2} 
+                                        className="sticky left-[150px] z-30 bg-black text-white border border-white"
+                                        style={{ width: 170 }}
+                                    >
+                                        EMPLOYEE
+                                    </th>
+                                    <th rowSpan={2} className="border border-white left-[250px]">DEPARTEMEN</th>
                                     <th rowSpan={2} className="border border-white">POSITION</th>
                                     <th rowSpan={2} className="border border-white">PERIOD</th>
 
@@ -241,68 +418,108 @@ export const CreateSalary = () => {
                                 dataBaseSalary.rows.map((row, rowIndex) => {
                                     return(
                                         <tr key={`${row.employee_id}-${rowIndex}`}>
-                                            <td>{rowIndex + 1}</td>
-                                            <td>{row.employee_code}</td>
-                                            <td>{row.employee_name}</td>
-                                            <td>{row.department_name ?? "-"}</td>
+                                            <td 
+                                                className="sticky left-0 bg-white z-20"
+                                                style={{ width: 60 }}
+                                            >
+                                                {rowIndex + 1}
+                                            </td>
+                                            <td
+                                                className="sticky left-[50px] bg-white z-20"
+                                                style={{ width: 100 }}
+                                            >
+                                                {row.employee_code}
+                                            </td>
+                                            <td
+                                                className="sticky left-[150px] z-20 bg-white"
+                                                style={{ width: 170 }}
+                                            >
+                                                {row.employee_name}
+                                            </td>
+                                            <td className="left-[250px]">{row.department_name ?? "-"}</td>
                                             <td>{row.job_position_name ?? "-"}</td>
                                             <td>{row.payroll_period_name}</td>
 
                                             {/* INCOME */}
-                                            {income.map((col) => {
-                                                const cell = row[col];
-                                                const amount = isPayrollComponentValue(cell)
-                                                ? cell.amount
-                                                : 0;
+                                            {income.map((col, incomeColIndex) => {
+                                                const totalComponent = income.length + deduction.length
+                                                const baseIndex = rowIndex * totalComponent
+                                                const fieldIndex = baseIndex + incomeColIndex
 
                                                 return (
-                                                <td key={col} className="text-right">
-                                                    <NumberInput
-                                                        textRight
-                                                        value={amount}
-                                                        onValueChange={(e) =>
-                                                            setDataBaseSalary((prev) =>
-                                                            updatePayrollAmount(
-                                                                prev,
-                                                                rowIndex,
-                                                                col,
-                                                                Number(e.value) || 0
-                                                            ))
-                                                        }
+                                                    <td key={col} className="text-right">
+                                                    <Controller
+                                                        control={control}
+                                                        name={`payroll_create_salary_detail.${fieldIndex}.amount`}
+                                                        render={({ field }) => {
+                                                            const isDisabled = watchedDetails?.[fieldIndex]?.is_disabled === true
+                                                        
+                                                            return (
+                                                            <NumberInput
+                                                                textRight
+                                                                disabled={isDisabled}
+                                                                value={field.value}
+                                                                onValueChange={(e) =>
+                                                                field.onChange(Number(e.value) || 0)
+                                                                }
+                                                            />
+                                                            )
+                                                        }}
                                                     />
-                                                </td>
-                                                );
+                                                    </td>
+                                                )
                                             })}
 
                                             {/* DEDUCTION */}
-                                            {deduction.map((col) => {
-                                                const cell = row[col];
-                                                const amount = isPayrollComponentValue(cell)
-                                                ? cell.amount
-                                                : 0;
+                                            {deduction.map((col, deductionColIndex) => {
+                                                const totalComponent = income.length + deduction.length
+                                                const baseIndex = rowIndex * totalComponent
+                                                const fieldIndex =
+                                                    baseIndex + income.length + deductionColIndex
 
                                                 return (
-                                                <td key={col} className="text-right">
-                                                    <NumberInput
-                                                        textRight
-                                                        value={amount}
-                                                        onValueChange={(e) =>
-                                                            setDataBaseSalary((prev) =>
-                                                            updatePayrollAmount(
-                                                                prev,
-                                                                rowIndex,
-                                                                col,
-                                                                Number(e.value) || 0
-                                                            ))
-                                                        }
+                                                    <td key={col} className="text-right">
+                                                    <Controller
+                                                        control={control}
+                                                        name={`payroll_create_salary_detail.${fieldIndex}.amount`}
+                                                        render={({ field }) => {
+                                                            const isDisabled = watchedDetails?.[fieldIndex]?.is_disabled === true
+                                                        
+                                                            return (
+                                                            <NumberInput
+                                                                textRight
+                                                                disabled={isDisabled}
+                                                                value={field.value}
+                                                                onValueChange={(e) =>
+                                                                field.onChange(Number(e.value) || 0)
+                                                                }
+                                                            />
+                                                            )
+                                                        }}
                                                     />
-                                               
-                                                </td>
-                                                );
+                                                    </td>
+                                                )
                                             })}
 
                                             <td className="text-right font-bold">
-                                                {convertNumber(row.Total).intoCurrency}
+                                                {(() => {
+                                                    const totalComponent = income.length + deduction.length
+                                                    const baseIndex = rowIndex * totalComponent
+
+                                                    const incomeTotal = income.reduce((sum, _, i) => {
+                                                        const v = watchedDetails?.[baseIndex + i]?.amount ?? 0
+                                                        return sum + v
+                                                    }, 0)
+
+                                                    const deductionTotal = deduction.reduce((sum, _, i) => {
+                                                        const v = watchedDetails?.[baseIndex + income.length + i]?.amount ?? 0
+                                                        return sum + v
+                                                    }, 0)
+
+                                                    const balance = incomeTotal - deductionTotal
+
+                                                    return convertNumber(balance).intoCurrency
+                                                })()}
                                             </td>
                                         </tr>
                                     )
@@ -311,7 +528,21 @@ export const CreateSalary = () => {
                             </tbody>
 
                         </BaseTable>
-                        </div>
+                        
+                    </div>
+
+                    <div className="flex justify-end mt-[30px] mb-[30px]">
+                        <Button color="primary" 
+                            className="min-w-[100px]"
+                            type="button"
+                            permission="ALL"
+                            onClick={
+                                handleSubmit(onSubmit)
+                            }
+                        >
+                            SAVE
+                        </Button>
+                    </div>
 
                 </Card.Body>
             </Card>
