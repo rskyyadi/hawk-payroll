@@ -20,6 +20,11 @@ export const menu: menuType[] = [
         label: "Create Salary",
         link: "/transaction/create-salary",
         permission: "ALL"
+      },
+      {
+        label: "Approval Salary",
+        link: "/transaction/approval-salary",
+        permission: "ALL"
       }
     ]
   },
