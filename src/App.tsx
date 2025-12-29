@@ -37,6 +37,7 @@ import FiturAccess from "./pages/FiturAccess"
 import TransactionBaseSalary from "./pages/TransactionBaseSalary"
 import { CreateSalary } from "./pages/Salary/Transaction/CreateSalary"
 import { ApprovalSalary } from "./pages/ApprovalSalary"
+import { SalaryListPage } from "./pages/Salary/SalaryListPage"
 
 export default function App(): JSX.Element {
   // Hooks
@@ -84,6 +85,10 @@ export default function App(): JSX.Element {
                       {
                         path: "base-salary",
                         element: <BaseSalaryListPage />
+                      },
+                      {
+                        path: "salary",
+                        element: <SalaryListPage />
                       },
                     ]
                   },
