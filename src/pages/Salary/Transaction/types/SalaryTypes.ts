@@ -29,6 +29,8 @@ export type BaseSalaryParams = {
   
     payroll_period_id: number;
     payroll_period_name: string;
+
+    date_payment?: string|null,
   
     Total: number;
   

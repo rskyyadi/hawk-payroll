@@ -37,7 +37,9 @@ import FiturAccess from "./pages/FiturAccess"
 import TransactionBaseSalary from "./pages/TransactionBaseSalary"
 import { CreateSalary } from "./pages/Salary/Transaction/CreateSalary"
 import { ApprovalSalary } from "./pages/ApprovalSalary"
-import { CreatePaymentSalary } from "./pages/PaymentSalary/Transaction/CreatePaymentSalary"
+import { SalaryListPage } from "./pages/Salary/SalaryListPage"
+import CreatePaymentSalary from "./pages/PaymentSalary/Transaction/CreatePaymentSalary"
+import CreatePaymentPerRow from "./pages/PaymentSalary/Transaction/CreatePaymentPerRow"
 
 export default function App(): JSX.Element {
   // Hooks
@@ -81,6 +83,10 @@ export default function App(): JSX.Element {
                         path: "payment-salary",
                         element:<CreatePaymentSalary/>
                       },
+                      {
+                        path: "payment-salary/:payroll_create_salary_id/:employee_id",
+                        element:<CreatePaymentPerRow/>
+                      },
                     ]
                   },
                   {
@@ -89,6 +95,10 @@ export default function App(): JSX.Element {
                       {
                         path: "base-salary",
                         element: <BaseSalaryListPage />
+                      },
+                      {
+                        path: "salary",
+                        element: <SalaryListPage />
                       },
                     ]
                   },
