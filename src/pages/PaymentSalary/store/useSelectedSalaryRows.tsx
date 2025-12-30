@@ -32,6 +32,8 @@ export const useSelectedSalaryRows = create<SelectedSalaryState>((set) => ({
 
     toggleAll: (rows, checked) =>
         set((state) => {
+            console.log(state);
+            
             const selectable = rows.filter(
                 r => r.date_payment === null
             )
