@@ -100,6 +100,10 @@ export default function App(): JSX.Element {
                         path: "salary",
                         element: <SalaryListPage />
                       },
+                      {
+                        path: "payslip",
+                        element: <SalaryListPage />
+                      },
                     ]
                   },
                   {
