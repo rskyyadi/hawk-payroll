@@ -40,6 +40,7 @@ import { ApprovalSalary } from "./pages/ApprovalSalary"
 import { SalaryListPage } from "./pages/Salary/SalaryListPage"
 import CreatePaymentSalary from "./pages/PaymentSalary/Transaction/CreatePaymentSalary"
 import CreatePaymentPerRow from "./pages/PaymentSalary/Transaction/CreatePaymentPerRow"
+import CreatePaymentSelectedRow from "./pages/PaymentSalary/Transaction/CreatePaymentSelectedRow"
 
 export default function App(): JSX.Element {
   // Hooks
@@ -87,6 +88,10 @@ export default function App(): JSX.Element {
                         path: "payment-salary/:payroll_create_salary_id/:employee_id",
                         element:<CreatePaymentPerRow/>
                       },
+                      {
+                        path:"payment-salary-selected/:payroll_create_salary_id",
+                        element:<CreatePaymentSelectedRow/>
+                      }
                     ]
                   },
                   {

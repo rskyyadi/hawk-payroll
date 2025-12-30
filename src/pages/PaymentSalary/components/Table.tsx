@@ -2,25 +2,23 @@ import { Button, Checkbox } from "@/components"
 import { PayrollRow } from "@/pages/Salary/Transaction/types/SalaryTypes"
 import { convertNumber } from "@/utils"
 import { Link } from "react-router-dom"
+import { useSelectedSalaryRows } from "../store/useSelectedSalaryRows"
 
 export function Table({
     row,
     rowIndex,
     income,
     deduction,
-    checkedRows,
     salaryId,
-    setCheckedRows
 }: {
     row: PayrollRow
     rowIndex: number
     income: string[]
     deduction: string[]
-    checkedRows?: Record<number, boolean>
     salaryId?: number
-    setCheckedRows?: (checkedRows: Record<number, boolean>) => void
 }) {
 
+    const { selectedRows, toggleRow } = useSelectedSalaryRows()
     const getAmount = (row: any, col: string) => Number(row?.[col]?.amount ?? 0)
 
     return (
@@ -87,16 +85,22 @@ export function Table({
                 })()}
             </td>
             <td>
-                <Checkbox
-                    value={checkedRows?.[row.employee_id]}
-                    onChange={(e) => {
-                        const checked = e.target.checked
-                        setCheckedRows?.({
-                            ...checkedRows,
-                            [row.employee_id]: checked
-                        })
-                    }}
-                />
+                {row.date_payment !== null ? (
+                    <Checkbox
+                        checked={true}
+                    />
+                ):(
+                    <Checkbox
+                        disabled={row.date_payment !== null}
+                        value={
+                            row.date_payment !== null ||
+                            selectedRows.some(r => r.employee_id === row.employee_id)
+                        }
+                        onChange={(e) =>
+                            toggleRow(row, e.target.checked)
+                        }
+                    />
+                )}
             </td>
             <td>
                 {row.date_payment !== null ? (
