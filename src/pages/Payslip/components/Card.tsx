@@ -1,12 +1,7 @@
-import { useCompany, useHandleAuth } from "@/utils";
+import { convertNumber, useCompany, useHandleAuth } from "@/utils";
 import { ViewDataPaymentType } from "../types/PayslipType";
 import { Logo } from "@/assets";
 import moment from "moment";
-
-type Item = {
-    label: string
-    amount: number
-}
 
 export function Card({
     data
@@ -14,30 +9,49 @@ export function Card({
     data: ViewDataPaymentType
 }) {
 
+    if (!data || !data.data_header || data.data_header.length === 0) {
+        return null
+    }
+
     const paymentHeader = data.data_header[0]
+
 
     const handleAuth = useHandleAuth()
     const tokenData = handleAuth.userTokenData()
 
     const { data: company } = useCompany()
 
-    const income: Item[] = [
-        { label: "GAJI POKOK", amount: 1_000_000 },
-        { label: "TUNJANGAN", amount: 1_000_000 }
-    ]
+    const flatDetails = data.data_detail.flat()
 
-    const deduction: Item[] = [
-        { label: "PPH 21", amount: 100_000 },
-        { label: "KAS BON", amount: 100_000 }
-    ]
+    const grouped = flatDetails.reduce(
+        (acc, item) => {
+            if (item.payroll_type === 1) {
+                acc.income.push(item)
+            } else if (item.payroll_type === 2) {
+                acc.deduction.push(item)
+            }
+            return acc
+        },
+        {
+            income: [] as typeof flatDetails,
+            deduction: [] as typeof flatDetails
+        }
+    )
+
+    const income = grouped.income.map(item => ({
+        label: item.payroll_component_name,
+        amount: Number(item.amount_component)
+    }))
+
+    const deduction = grouped.deduction.map(item => ({
+        label: item.payroll_component_name,
+        amount: Number(item.amount_component)
+    }))
+
 
     const totalIncome = income.reduce((a, b) => a + b.amount, 0)
     const totalDeduction = deduction.reduce((a, b) => a + b.amount, 0)
     const takeHomePay = totalIncome - totalDeduction
-
-    const formatCurrency = (value: number) =>
-        value.toLocaleString("id-ID")
-
 
     return (
         <div className="flex justify-center ">
@@ -138,7 +152,7 @@ export function Card({
                             >
                                 <span>{item.label}</span>
                                 <span>
-                                    {formatCurrency(item.amount)},-
+                                    {convertNumber(item.amount ?? 0).intoCurrency },-
                                 </span>
                             </div>
                         ))}
@@ -159,7 +173,7 @@ export function Card({
                             >
                                 <span>{item.label}</span>
                                 <span>
-                                    {formatCurrency(item.amount)},-
+                                    {convertNumber(item.amount ?? 0).intoCurrency },-
                                 </span>
                             </div>
                         ))}
@@ -169,7 +183,7 @@ export function Card({
                 {/* TAKE HOME PAY */}
                 <div className="border bg-black text-white p-4 flex justify-between font-bold text-base mb-10">
                     <span>TAKE HOME PAY</span>
-                    <span>{formatCurrency(takeHomePay)}</span>
+                    <span>{convertNumber(takeHomePay ?? 0).intoCurrency}</span>
                 </div>
 
                 <div className="flex justify-between mt-16">

@@ -1,7 +1,7 @@
 import { BaseTable, Button, Card, Checkbox, HeaderMenu, Loading } from "@/components";
 import { useState } from "react";
 import { BaseSalaryParams } from "../BaseSalary/types";
-import { Filter, Table } from "./components";
+import { Filter, PrintAll, Table } from "./components";
 import { useListPaySlip } from "./hooks/useListPaySlip";
 import { convertNumber } from "@/utils";
 
@@ -25,21 +25,13 @@ export default function Payslip() {
         periode_id: Number(filter.payroll_period_id)
     })
     const { income, deduction } = data.columns;
-    const allChecked = data.rows.length > 0 && data.rows.every((row) => checkedRows[row.payroll_payment_salary_detail_id])
+    const allChecked = data.rows.length > 0 && data.rows.every((row) => checkedRows[row.payroll_payment_salary_id])
 
     const getAmount = (row: any, col: string) => Number(row?.[col]?.amount ?? 0)
 
-    const incomeTotals = income.map((col) =>
-        data.rows.reduce((sum, row) => sum + getAmount(row, col), 0)
-    )
-
-    const deductionTotals = deduction.map((col) =>
-        data.rows.reduce((sum, row) => sum + getAmount(row, col), 0)
-    )
-
-    const totalBalance =
-        incomeTotals.reduce((a, b) => a + b, 0) -
-        deductionTotals.reduce((a, b) => a + b, 0)
+    const incomeTotals = income.map((col) => data.rows.reduce((sum, row) => sum + getAmount(row, col), 0))
+    const deductionTotals = deduction.map((col) => data.rows.reduce((sum, row) => sum + getAmount(row, col), 0))
+    const totalBalance = incomeTotals.reduce((a, b) => a + b, 0) - deductionTotals.reduce((a, b) => a + b, 0)
 
 
 
@@ -121,7 +113,7 @@ export default function Payslip() {
                                                     const newState: Record<number, boolean> = {}
 
                                                     data.rows.forEach((row) => {
-                                                        newState[row.payroll_payment_salary_detail_id] = checked
+                                                        newState[row.payroll_payment_salary_id] = checked
                                                     })
 
                                                     setCheckedRows(newState)
@@ -221,17 +213,15 @@ export default function Payslip() {
 
                         <div className="flex justify-end mt-5">
                             <div className="flex gap-2">
-                                    <Button 
-                                        color="primary"
-                                    >
-                                        PRINT
-                                    </Button>
+                                <PrintAll
+                                    checkedRows={checkedRows}
+                                />
 
-                                     <Button 
-                                        color="primary"
-                                    >
-                                        EMAIL
-                                    </Button>
+                                <Button
+                                    color="primary"
+                                >
+                                    EMAIL
+                                </Button>
                             </div>
                         </div>
 

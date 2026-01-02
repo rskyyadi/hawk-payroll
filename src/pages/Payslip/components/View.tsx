@@ -1,5 +1,5 @@
-import { Button, Modal } from "@/components";
-import {  useToggle } from "@/utils";
+import { Button, Loading, Modal } from "@/components";
+import { useToggle } from "@/utils";
 import { useViewSalary } from "../hooks/useViewSalary";
 import { Card } from "./Card";
 import { useRef } from "react";
@@ -9,17 +9,18 @@ export function View(props: {
     payroll_payment_salary_id?: number
 }) {
 
-     const { isActive, toggle } = useToggle(false)
+    const { isActive, toggle } = useToggle(false)
 
-    const { data } = useViewSalary({
-        payroll_payment_salary_id: props.payroll_payment_salary_id,
+    const { data, isLoading } = useViewSalary({
+        payroll_payment_salary_id: [props.payroll_payment_salary_id!],
         enabled: isActive
     })
+    
 
     const contentRef = useRef<HTMLDivElement>(null);
     const handlePrint = useReactToPrint({ contentRef });
 
-   
+
     return (
         <>
             <Button
@@ -36,11 +37,18 @@ export function View(props: {
                     closeModal={toggle}
                 >
                     <Modal.Body>
-                        <div ref={contentRef}>
-                            <Card
-                                data={data}
-                            />
-                        </div>
+
+                        {isLoading
+                            ? <Loading loading={isLoading} />
+                            : (
+                                <div ref={contentRef}>
+                                    <Card
+                                        data={data[0]}
+                                    />
+                                </div>
+                            )}
+
+
                     </Modal.Body>
 
                     <Modal.Footer>

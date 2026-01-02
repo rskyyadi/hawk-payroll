@@ -95,12 +95,12 @@ export function Table({
             </td>
             <td>
                 <Checkbox
-                    value={checkedRows?.[row.payroll_payment_salary_detail_id]}
+                    value={checkedRows?.[row.payroll_payment_salary_id]}
                     onChange={(e) => {
                         const checked = e.target.checked
                         setCheckedRows?.({
                             ...checkedRows,
-                            [row.payroll_payment_salary_detail_id]: checked
+                            [row.payroll_payment_salary_id]: checked
                         })
                     }}
                 />
@@ -108,7 +108,7 @@ export function Table({
             <td>
                 <div className="flex items-center gap-2">
                     <View
-                        payroll_payment_salary_id={row.payroll_payment_salary_detail_id}
+                        payroll_payment_salary_id={row.payroll_payment_salary_id}
                     />
 
                     <Delete

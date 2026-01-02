@@ -1,21 +1,30 @@
-import { BaseTable, Card, Checkbox, HeaderMenu, Loading, Select } from "@/components";
+import { BaseTable, Button, Card, Checkbox, HeaderMenu, Loading, Select } from "@/components";
 import { useDropdownSalaryId } from "@/hooks";
 import { useListDetailSalary } from "@/pages/ApprovalSalary/hooks/useListDetailSalary";
 import { useState } from "react";
 import { Table } from "../components/Table";
+import { useSelectedSalaryRows } from "../store/useSelectedSalaryRows";
+import { Link } from "react-router-dom";
 
 export default function CreatePaymentSalary() {
 
     // state
     const [sallaryId, setSalaryId] = useState<string>('')
-    const [checkedRows, setCheckedRows] = useState<Record<number, boolean>>({})
 
     // hooks
     const getDataSalaryId = useDropdownSalaryId()
     const { data, isLoading } = useListDetailSalary({ payroll_create_salary_id: Number(sallaryId) })
     const { income, deduction } = data.columns;
 
-    const allChecked = data.rows.length > 0 && data.rows.every((row) => checkedRows[row.employee_id])
+    const { selectedRows, toggleAll } = useSelectedSalaryRows()
+
+    const selectableRows = data.rows.filter(
+        row => row.date_payment === null
+    )
+
+    const allChecked = selectableRows.length > 0 && selectableRows.every(row =>
+        selectedRows.some((r: any) => r.employee_id === row.employee_id)
+    )
 
     return (
         <section className="px-5 pt-2 flex flex-col">
@@ -91,16 +100,9 @@ export default function CreatePaymentSalary() {
                                         </th>
                                         <th rowSpan={2} className="border border-white">
                                             <Checkbox
-                                                value={allChecked}
+                                                checked={allChecked}
                                                 onChange={(e) => {
-                                                    const checked = e.target.checked
-                                                    const newState: Record<number, boolean> = {}
-
-                                                    data.rows.forEach((row) => {
-                                                        newState[row.employee_id] = checked
-                                                    })
-
-                                                    setCheckedRows(newState)
+                                                    toggleAll(data.rows, e.target.checked)
                                                 }}
                                             />
                                         </th>
@@ -151,8 +153,6 @@ export default function CreatePaymentSalary() {
                                                     rowIndex={rowIndex}
                                                     income={income}
                                                     deduction={deduction}
-                                                    checkedRows={checkedRows}
-                                                    setCheckedRows={setCheckedRows}
                                                     salaryId={Number(sallaryId)}
                                                 />
                                             )
@@ -160,6 +160,20 @@ export default function CreatePaymentSalary() {
                                     )}
                                 </tbody>
                             </BaseTable>
+                            
+                            <div className="flex justify-end mt-[30px] mb-[30px]">
+                                {selectedRows.length === 0 ? (
+                                    <Button color="primary" disabled>
+                                    PAYMENT SELECTED
+                                    </Button>
+                                ) : (
+                                    <Link to={`/transaction/payment-salary-selected/${sallaryId}`}>
+                                        <Button color="primary">
+                                            PAYMENT SELECTED
+                                        </Button>
+                                    </Link>
+                                )}
+                            </div>
                         </div>
                     </Card.Body>
                 </Card>
