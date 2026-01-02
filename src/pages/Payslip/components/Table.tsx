@@ -112,7 +112,7 @@ export function Table({
                     />
 
                     <Delete
-                        payroll_payment_salary_id={row.payroll_payment_salary_detail_id}
+                        payroll_payment_salary_id={row.payroll_payment_salary_id}
                         employee_id={row.employee_id}
                         period_id={row.payroll_period_id}
                         refetch={refetch}

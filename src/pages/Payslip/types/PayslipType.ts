@@ -29,6 +29,7 @@ export interface ViewDataPaymentType {
         department_name: string,
         job_position_name: string
         trx_code: string
+        payroll_payment_salary_id: number
     }[],
     data_detail: {
         payroll_payment_salary_detail_id: number,

@@ -1,4 +1,4 @@
-import { BaseTable, Button, Card, Checkbox, HeaderMenu, Loading } from "@/components";
+import { BaseTable,Card, Checkbox, HeaderMenu, Loading } from "@/components";
 import { useState } from "react";
 import { BaseSalaryParams } from "../BaseSalary/types";
 import { Filter, PrintAll, Table } from "./components";
@@ -216,12 +216,6 @@ export default function Payslip() {
                                 <PrintAll
                                     checkedRows={checkedRows}
                                 />
-
-                                <Button
-                                    color="primary"
-                                >
-                                    EMAIL
-                                </Button>
                             </div>
                         </div>
 

@@ -59,11 +59,6 @@ export function View(props: {
                             >
                                 PRINT
                             </Button>
-                            <Button
-                                color="primary"
-                            >
-                                EMAIL
-                            </Button>
                         </div>
                     </Modal.Footer>
                 </Modal>
