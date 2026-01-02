@@ -99,13 +99,18 @@ export function Table({
                 />
             </td>
             <td>
-                <Link to={`/transaction/payment-salary/${salaryId}/${row.employee_id}`} >
-                    <Button
-                        color="primary"
-                    >
-                        PAYMENT
-                    </Button>
-                </Link>
+                {row.date_payment !== null ? (
+                    <div>{row.date_payment}</div>
+                ):(
+                    <Link to={`/transaction/payment-salary/${salaryId}/${row.employee_id}`} >
+                        <Button
+                            color="primary"
+                        >
+                            PAYMENT
+                        </Button>
+                    </Link>
+                )}
+                
             </td>
         </tr>
     )
