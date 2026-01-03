@@ -153,7 +153,7 @@ export const SalaryListPage = () => {
           <Card.Body className="flex-row justify-between items-end sticky top-[28px] z-[2] bg-white">
             <Select
               label="SALARY ID"
-              placeholder="Select department"
+              placeholder="Select salary id"
               className="lg:w-[400px] md:w-full me-2"
               width={true}
               isLoading={getDataSalaryId?.loading}

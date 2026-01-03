@@ -11,6 +11,7 @@ import { Dialog, DialogPanel, DialogTitle, Transition, TransitionChild } from "@
 function Modal(props: PropsWithChildren<{
   closeModal?: () => void
   isOpen: boolean
+  style?: React.CSSProperties
   size?: "full" | "xl" | "lg" | "md" | "6xl"
   title: string
 }>): JSX.Element {
@@ -48,7 +49,7 @@ function Modal(props: PropsWithChildren<{
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <DialogPanel className="flex flex-col w-full transform overflow-hidden rounded-2xl bg-white text-left align-middle shadow-xl transition-all max-w-[80dvw]">
+              <DialogPanel style={props.style} className="flex flex-col w-full transform overflow-hidden rounded-2xl bg-white text-left align-middle shadow-xl transition-all max-w-[80dvw]">
                 <div className="flex justify-between items-center p-6">
                   <DialogTitle
                     as="h3"
@@ -74,11 +75,12 @@ function Modal(props: PropsWithChildren<{
 
 function Body(props: PropsWithChildren<{
   className?: string
+  style?: React.CSSProperties
   hintText?: JSX.Element
   tutorialLink?: string
 }>): JSX.Element {
   return (
-    <div className={`h-[65dvh] ${props.hintText && "grid lg:grid-cols-5 divide-x"}`}>
+    <div className={`h-[65dvh] ${props.hintText && "grid lg:grid-cols-5 divide-x"}`} style={props.style}>
       <div className={`h-full px-6 p-3 overflow-auto  ${props.className} ${props.hintText && "lg:col-span-2"}`}>
         {props.children}
       </div>
