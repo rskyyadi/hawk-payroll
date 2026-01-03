@@ -20,7 +20,6 @@ export function View(props: {
     const contentRef = useRef<HTMLDivElement>(null);
     const handlePrint = useReactToPrint({ contentRef });
 
-
     return (
         <>
             <Button

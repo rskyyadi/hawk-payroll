@@ -1,5 +1,5 @@
-import {  Checkbox } from "@/components"
-import { convertNumber } from "@/utils"
+import { Checkbox } from "@/components"
+import { APPROVAL, convertNumber } from "@/utils"
 import { PaySlipRowType } from "../types/PayslipType"
 import moment from "moment"
 import { View } from "./View"
@@ -111,12 +111,15 @@ export function Table({
                         payroll_payment_salary_id={row.payroll_payment_salary_id}
                     />
 
-                    <Delete
-                        payroll_payment_salary_id={row.payroll_payment_salary_id}
-                        employee_id={row.employee_id}
-                        period_id={row.payroll_period_id}
-                        refetch={refetch}
-                    />
+                    {row.approve_status === APPROVAL.PENDING && (
+                        <Delete
+                            payroll_payment_salary_id={row.payroll_payment_salary_id}
+                            employee_id={row.employee_id}
+                            period_id={row.payroll_period_id}
+                            refetch={refetch}
+                        />
+                    )}
+
                 </div>
             </td>
         </tr>

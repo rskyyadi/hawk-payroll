@@ -1,7 +1,8 @@
-import { convertNumber, useCompany, useHandleAuth } from "@/utils";
+import { convertNumber, useHandleAuth } from "@/utils";
 import { ViewDataPaymentType } from "../types/PayslipType";
 import { Logo } from "@/assets";
 import moment from "moment";
+import { useCompanyStore } from "../store/paySlipStore";
 
 export function Card({
     data
@@ -13,13 +14,13 @@ export function Card({
         return null
     }
 
-    const paymentHeader = data.data_header[0]
+    // store
+    const { company} = useCompanyStore()
 
+    const paymentHeader = data.data_header[0]
 
     const handleAuth = useHandleAuth()
     const tokenData = handleAuth.userTokenData()
-
-    const { data: company } = useCompany()
 
     const flatDetails = data.data_detail.flat()
 
@@ -152,7 +153,7 @@ export function Card({
                             >
                                 <span>{item.label}</span>
                                 <span>
-                                    {convertNumber(item.amount ?? 0).intoCurrency },-
+                                    {convertNumber(item.amount ?? 0).intoCurrency},-
                                 </span>
                             </div>
                         ))}
@@ -173,7 +174,7 @@ export function Card({
                             >
                                 <span>{item.label}</span>
                                 <span>
-                                    {convertNumber(item.amount ?? 0).intoCurrency },-
+                                    {convertNumber(item.amount ?? 0).intoCurrency},-
                                 </span>
                             </div>
                         ))}
@@ -202,6 +203,10 @@ export function Card({
                         </p>
 
                         <div className="border-t border-dashed border-black"></div>
+
+                        <div className="mt-4 italic">
+                            {paymentHeader?.employee_name}
+                        </div>
 
                     </div>
                 </div>

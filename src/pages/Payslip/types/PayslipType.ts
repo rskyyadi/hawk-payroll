@@ -13,6 +13,7 @@ export interface PaySlipRowType {
     job_position_name: string;
     payroll_period_id: number;
     payroll_payment_salary_id: number;
+    approve_status: number;
 }
 
 export interface PaySlipType {

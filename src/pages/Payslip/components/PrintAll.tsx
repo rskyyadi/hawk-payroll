@@ -58,7 +58,9 @@ export function PrintAll(props: {
                             key={index}
                             style={{ pageBreakAfter: "always" }}
                         >
-                            <Card data={item} />
+                            <Card 
+                                data={item} 
+                            />
                         </div>
                     ))}
                 </div>

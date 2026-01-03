@@ -1,12 +1,16 @@
-import { BaseTable,Card, Checkbox, HeaderMenu, Loading } from "@/components";
-import { useState } from "react";
+import { BaseTable, Card, Checkbox, HeaderMenu, Loading } from "@/components";
+import { useEffect, useState } from "react";
 import { BaseSalaryParams } from "../BaseSalary/types";
 import { Filter, PrintAll, Table } from "./components";
 import { useListPaySlip } from "./hooks/useListPaySlip";
-import { convertNumber } from "@/utils";
+import { convertNumber, useCompany } from "@/utils";
+import { useCompanyStore } from "./store/paySlipStore";
 
 
 export default function Payslip() {
+
+    // store
+    const { setCompany } = useCompanyStore()
 
     // state
     const [filter, setFilter] = useState<BaseSalaryParams>({
@@ -25,14 +29,25 @@ export default function Payslip() {
         periode_id: Number(filter.payroll_period_id)
     })
     const { income, deduction } = data.columns;
+    const { data: company, isLoading: isLoadingCompany } = useCompany()
+
     const allChecked = data.rows.length > 0 && data.rows.every((row) => checkedRows[row.payroll_payment_salary_id])
 
+    // functions
     const getAmount = (row: any, col: string) => Number(row?.[col]?.amount ?? 0)
 
+    // vars
     const incomeTotals = income.map((col) => data.rows.reduce((sum, row) => sum + getAmount(row, col), 0))
     const deductionTotals = deduction.map((col) => data.rows.reduce((sum, row) => sum + getAmount(row, col), 0))
     const totalBalance = incomeTotals.reduce((a, b) => a + b, 0) - deductionTotals.reduce((a, b) => a + b, 0)
 
+
+    useEffect(() => {
+        if (company && !isLoadingCompany) {
+            setCompany(company)
+        }
+
+    }, [company, setCompany, isLoadingCompany])
 
 
     return (

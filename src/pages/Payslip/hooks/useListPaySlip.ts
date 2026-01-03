@@ -24,7 +24,7 @@ export function useListPaySlip({ payroll_create_salary_id, divisi_id, department
     if (payroll_create_salary_id) params.payroll_create_salary_id = payroll_create_salary_id;
     if (divisi_id) params.divisi_id = divisi_id;
     if (department_id) params.divisi_id = department_id;
-    if (periode_id) params.divisi_id = periode_id;
+    if (periode_id) params.periode_id = periode_id;
 
     function refetch() {
         setLoading(true)
