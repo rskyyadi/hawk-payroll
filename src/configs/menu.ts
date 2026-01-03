@@ -50,6 +50,11 @@ export const menu: menuType[] = [
         label: "Salary",
         link: "/register/salary",
         permission: "ALL"
+      },
+      {
+        label: "Payslip",
+        link: "/register/payslip",
+        permission: "ALL"
       }
     ]
   },

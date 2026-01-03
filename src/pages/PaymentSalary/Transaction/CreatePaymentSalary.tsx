@@ -23,7 +23,7 @@ export default function CreatePaymentSalary() {
     )
 
     const allChecked = selectableRows.length > 0 && selectableRows.every(row =>
-        selectedRows.some(r => r.employee_id === row.employee_id)
+        selectedRows.some((r: any) => r.employee_id === row.employee_id)
     )
 
     return (

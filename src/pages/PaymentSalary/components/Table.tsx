@@ -94,7 +94,7 @@ export function Table({
                         disabled={row.date_payment !== null}
                         value={
                             row.date_payment !== null ||
-                            selectedRows.some(r => r.employee_id === row.employee_id)
+                            selectedRows.some((r: any) => r.employee_id === row.employee_id)
                         }
                         onChange={(e) =>
                             toggleRow(row, e.target.checked)

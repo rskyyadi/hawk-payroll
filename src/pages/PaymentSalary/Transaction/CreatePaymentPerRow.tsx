@@ -42,8 +42,8 @@ function DataForm({
     data: PaymentSalaryType
 }) {
 
-     const api = useCoreApi();
-     const navigate = useNavigate()
+    const api = useCoreApi();
+    const navigate = useNavigate()
 
     // form
     const method = useForm<PaymentSalaryFormType>({
@@ -99,7 +99,17 @@ function DataForm({
 
     const onSubmit = (value: PaymentSalaryFormType) => {
 
-        const data = mapFinalData(value)
+        const payloadItem = mapFinalData(value)
+
+        const data = [
+            {
+                header: payloadItem.header,
+                details: payloadItem.details
+            }
+        ]
+
+        console.log(data);
+        
 
         return new Promise<void>((resolve) => {
             toast.promise(
@@ -111,7 +121,7 @@ function DataForm({
                 }
             ).then(() => {
                 navigate(-1)
-            }).catch(() => { 
+            }).catch(() => {
             }).finally(resolve)
         })
     }
