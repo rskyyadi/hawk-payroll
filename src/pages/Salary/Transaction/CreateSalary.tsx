@@ -192,7 +192,7 @@ export const CreateSalary = () => {
         
             toast.success(res.data.message ?? "Data saved successfully")
     
-            navigate("/payroll/register/salary")
+            navigate("/register/salary")
         
         } catch (error) {
             if (error instanceof Error) {
