@@ -16,6 +16,7 @@ import { useDropdownSalaryId } from "@/hooks";
 import { APPROVAL_DROPDOWN_DATA, ApprovalEnum } from "@/enums";
 import toast from "react-hot-toast";
 import { useSelectedApprovalPaymentSalary } from "./hooks";
+import moment from "moment";
 
 type ModalType = { 
   type: "approved" | "rejected"
@@ -141,8 +142,8 @@ export const ApprovalPaymentSalaryListPage = () => {
                   return (
                     <tr>
                       <td className="text-center border border-black px-0">{key + 1}</td>
-                      <td className="border border-black">{value?.employee_code ?? "-"}</td>
-                      <td className="border border-black">{value?.employee_code ?? "-"}</td>
+                      <td className="border border-black">{value?.trx_code ?? "-"}</td>
+                      <td className="border border-black">{value?.transaction_date ? moment(value?.transaction_date).format("DD/MM/YYYY") : "-"}</td>
                       <td className="border border-black">{value?.employee_code ?? "-"}</td>
                       <td className="border border-black">{value?.employee_name ?? "-"}</td>
                       <td className="border border-black">{value?.department_name ?? "-"}</td>
