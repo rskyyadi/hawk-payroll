@@ -184,23 +184,24 @@ export const CreateSalary = () => {
         }
         // console.log("READY TO SEND", payload)
 
-        try {
-            const res = await api.post(
-            "/payroll-transaction-create-salary/insert",
-            payload
-            )
-        
-            toast.success(res.data.message ?? "Data saved successfully")
-    
+        toast.promise(
+            api.post("/payroll-transaction-create-salary/insert", payload),
+            {
+                loading: "Loading...",
+                success: (res) => res.data.message,
+                error: (err) => err.response.data.message ?? err.response.message
+            }
+        ).then(() => {
             navigate("/register/salary")
-        
-        } catch (error) {
+        }).catch((error) => {
             if (error instanceof Error) {
                 toast.error(error.message);
             } else {
                 toast.error("An unexpected error occurred");
             }
-        }
+        }).finally()
+        
+       
     }
 
     const watchedDetails = useWatch({
