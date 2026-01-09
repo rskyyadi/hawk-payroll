@@ -35,6 +35,8 @@ export interface PayrollRow {
 
   Total: number;
 
+  create_at?: string;
+
   [componentName: string]:
   | PayrollComponentValue
   | number

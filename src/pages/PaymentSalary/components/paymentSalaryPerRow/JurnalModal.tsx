@@ -69,12 +69,12 @@ export function JurnalModal() {
                                             </tr>
                                         )}
                                     </tbody>
-                                </JournalTable.Content>
 
-                                <JournalTable.Amount>
                                     <tfoot>
                                         <tr className="text-xl font-bold">
-                                            <th className="text-right">TOTAL</th>
+                                            <th className="text-right" colSpan={3}>
+                                                TOTAL
+                                            </th>
                                             <th className="text-right">
                                                 {convertNumber(totalDebet).intoCurrency}
                                             </th>
@@ -83,7 +83,7 @@ export function JurnalModal() {
                                             </th>
                                         </tr>
                                     </tfoot>
-                                </JournalTable.Amount>
+                                </JournalTable.Content>
                             </JournalTable>
                         </div>
                     </Modal.Body>

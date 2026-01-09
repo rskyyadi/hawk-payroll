@@ -107,8 +107,6 @@ function DataForm({
                 details: payloadItem.details
             }
         ]
-
-        console.log(data);
         
 
         return new Promise<void>((resolve) => {

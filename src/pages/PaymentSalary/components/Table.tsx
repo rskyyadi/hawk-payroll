@@ -89,7 +89,7 @@ export function Table({
                     <Checkbox
                         checked={true}
                     />
-                ):(
+                ) : (
                     <Checkbox
                         disabled={row.date_payment !== null}
                         value={
@@ -105,17 +105,19 @@ export function Table({
             <td>
                 {row.date_payment !== null ? (
                     <div>{row.date_payment}</div>
-                ):(
-                    <Link to={`/transaction/payment-salary/${salaryId}/${row.employee_id}`} >
-                        <Button
-                            color="primary"
-                        >
+                ) : row.create_at !== null ? (
+                    <Button color="primary" disabled>
+                        PAYMENT
+                    </Button>
+                ) : (
+                    <Link to={`/transaction/payment-salary/${salaryId}/${row.employee_id}`}>
+                        <Button color="primary">
                             PAYMENT
                         </Button>
                     </Link>
                 )}
-                
             </td>
+
         </tr>
     )
 }
