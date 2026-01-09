@@ -11,7 +11,6 @@ export function FormSection(props: {
     // form
     const { control, setValue } = useFormContext<PaymentSalaryFormType>()
     const employeeName = useWatch({ control, name: "employee_name" })
-    const locationName = useWatch({ control, name: "location_name" })
     const salaryCode = useWatch({ control, name: "salary_code" })
     const balance = useWatch({ control, name: "balance" })
 
