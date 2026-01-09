@@ -18,8 +18,8 @@ export default function CreatePaymentSelectedRow() {
     const listEmployeeId = selectedRows.map(row => row.employee_id)
 
     // Hooks
-    const { data, loading } = useGetSelectedSalary({ 
-        payroll_create_salary_id: Number(payroll_create_salary_id), 
+    const { data, loading } = useGetSelectedSalary({
+        payroll_create_salary_id: Number(payroll_create_salary_id),
         employee_ids: listEmployeeId,
     })
 
@@ -46,12 +46,26 @@ function DataForm({
     const navigate = useNavigate()
     const { clear } = useSelectedSalaryRows()
     const { payroll_create_salary_id } = useParams()
-    const [balance, setBalance] = useState<number>(0) 
-    const [selectedAccount, setSeletedAccount] = useState<string>("") 
+    const [balance, setBalance] = useState<number>(0)
+    const [selectedAccount, setSeletedAccount] = useState<string>("")
     const [disabled, setDisabled] = useState(true)
     const [selectedDate, setSelectedDate] = useState<string>(moment().format("YYYY-MM-DD"))
     const { income, deduction } = data.columns;
-    const total_payment = data.rows.reduce((sum, row) => sum + Number(row.Total ?? 0),0)
+
+    const total_payment = data.rows.reduce((sum, row: any) => {
+        const incomeTotal = income.reduce(
+            (s, col) => s + Number(row[col]?.amount ?? 0),
+            0
+        )
+
+        const deductionTotal = deduction.reduce(
+            (s, col) => s + Number(row[col]?.amount ?? 0),
+            0
+        )
+
+        return sum + (incomeTotal - deductionTotal)
+    }, 0)
+
     const { refetch } = useBalance('/spendmoney/balance')
 
     // effect
@@ -68,7 +82,7 @@ function DataForm({
 
     const onSubmit = async () => {
         if (!data) return
-    
+
         const payload = mapSelectedData({
             data,
             payroll_create_salary_id: Number(payroll_create_salary_id),
@@ -77,29 +91,29 @@ function DataForm({
             location_id: 0,
             coa_payroll_id: Number(selectedAccount),
         })
-    
+
         try {
             await toast.promise(
                 api.post("/payroll-transaction-payment-salary", payload),
                 {
-                loading: "Loading...",
-                success: (res) => res.data.message ?? "Success",
-                error: (err) =>
-                    err.response?.data?.message ??
-                    err.response?.message ??
-                    "Failed",
+                    loading: "Loading...",
+                    success: (res) => res.data.message ?? "Success",
+                    error: (err) =>
+                        err.response?.data?.message ??
+                        err.response?.message ??
+                        "Failed",
                 }
             )
-    
+
             clear()
             navigate(-1)
-            } catch (error) {
+        } catch (error) {
             console.error(error)
         }
     }
-      
 
-    return(
+
+    return (
         <section>
             <Card>
                 <Card.Body>
@@ -121,13 +135,13 @@ function DataForm({
                                 //     className="w-full"
                                 //     value={""}
                                 // /> */}
-                            </div> 
-                            
+                            </div>
+
                         </div>
 
                         <div className="flex gap-[200px] w-full">
                             <div className="flex-1">
-                                <AccountPayrol 
+                                <AccountPayrol
                                     onSelectedAccount={(value) => setSeletedAccount(value)}
                                 />
                             </div>
@@ -139,14 +153,14 @@ function DataForm({
                                     readOnly
                                 />
                             </div>
-                   
+
 
                         </div>
                     </div>
                 </Card.Body>
             </Card>
 
-            
+
             <div className="mt-5 overflow-x-auto border border-gray p-3">
                 <BaseTable className="!border-spacing-0">
                     <thead className="!bg-black !text-white text-center">
@@ -199,7 +213,7 @@ function DataForm({
                             <th rowSpan={2} className="border border-white">
                                 BALANCE
                             </th>
-                            
+
                         </tr>
 
                         <tr>
@@ -224,7 +238,7 @@ function DataForm({
                     </thead>
 
                     <tbody>
-                        
+
                         {data.rows.length === 0 ? (
                             <tr>
                                 <td colSpan={9} className="text-center">
@@ -249,7 +263,7 @@ function DataForm({
                     <div className="font-bold">Total Payment : {convertNumber(total_payment).intoCurrency}</div>
                 </div>
                 <div className="flex justify-end mt-[30px] mb-[30px]">
-                    <Button color="primary" 
+                    <Button color="primary"
                         className="min-w-[100px]"
                         type="button"
                         permission="ALL"
@@ -258,24 +272,24 @@ function DataForm({
                     >
                         PAYMENT
                     </Button>
-                    </div>
+                </div>
             </div>
-            
+
         </section>
     )
 }
 
 function AccountPayrol({
     onSelectedAccount
-}:{
-    onSelectedAccount:(value: string) => void
+}: {
+    onSelectedAccount: (value: string) => void
 }) {
 
     const { data: dataCoacheque, isLoading: isLoadingCoacheque } = useCoacheque()
 
     return (
-       
-        <div> 
+
+        <div>
             <Select
                 label="ACCOUNT PAYROLL"
                 className="w-full"
@@ -369,7 +383,7 @@ function Table({
                     return convertNumber(balance).intoCurrency
                 })()}
             </td>
-            
+
         </tr>
     )
 }
