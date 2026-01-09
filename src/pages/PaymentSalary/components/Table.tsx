@@ -95,7 +95,7 @@ export function Table({
                         disabled={row.date_payment !== null}
                         value={
                             row.date_payment !== null ||
-                            selectedRows.some((r: any) => r.employee_id === row.employee_id)
+                            selectedRows.some((r) => r.employee_id === row.employee_id)
                         }
                         onChange={(e) =>
                             toggleRow(row, e.target.checked)
@@ -105,7 +105,7 @@ export function Table({
             </td>
             <td>
                 {row.date_payment !== null ? (
-                    <div>{moment(row.date_payment).format("DD/MM/YYYY")}</div>
+                    <div>{row?.date_payment ? moment(new Date(row?.date_payment)).format("DD/MM/YYYY") : "-"}</div> 
                 ) : row.create_at !== null ? (
                     <Button color="primary" disabled>
                         PAYMENT
