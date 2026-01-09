@@ -105,7 +105,7 @@ export function Table({
             </td>
             <td>
                 {row.date_payment !== null ? (
-                    <div>{moment(row.date_payment).format("DD-MM-YYYY")}</div>
+                    <div>{moment(row.date_payment).format("DD/MM/YYYY")}</div>
                 ) : row.create_at !== null ? (
                     <Button color="primary" disabled>
                         PAYMENT

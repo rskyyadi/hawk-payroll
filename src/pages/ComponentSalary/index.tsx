@@ -8,7 +8,8 @@ ActionButton,
 Loading,
 HeaderMenu,
 Label,
-Select
+Select,
+NumberInput
 } from "@/components";
 import * as yup from "yup"
 import { TbChevronRight } from "react-icons/tb";
@@ -243,12 +244,27 @@ function CreateModal({
                                 <tr>
                                 <td><Label text="CODE" error={Boolean(fieldState.error)} /></td>
                                 <td>
-                                    <Input 
-                                        {...field} 
-                                        type="number"
+                                    <NumberInput
+                                        {...field}
                                         placeholder="Input Code"
-                                        value={field.value ?? ""} 
-                                        error={fieldState.error?.message} 
+                                        error={fieldState.error?.message}
+                                        thousandSeparator={false}
+                                        decimalScale={0}
+                                        allowNegative={false}
+                                        onValueChange={(values) => {
+                                            const numInput = values.value; // string numeric, no separator
+
+                                            if (!numInput) {
+                                                field.onChange("");
+                                                return;
+                                            }
+
+                                            if (numInput.length === 1) {
+                                                field.onChange(numInput.padStart(2, "0")); // 1 → 01
+                                            } else {
+                                                field.onChange(numInput); // ≥ 2 digit → apa adanya
+                                            }
+                                        }}
                                     />
                                 </td>
                                 </tr>
@@ -262,13 +278,14 @@ function CreateModal({
                                 <tr>
                                 <td><Label text="COMPONENT SALARY" error={Boolean(fieldState.error)} /></td>
                                 <td>
-                                    <Input 
-                                        {...field} 
+                                    <Input
+                                        {...field}
                                         placeholder="Input Name"
-                                        value={field.value ?? ""} 
-                                        error={fieldState.error?.message} 
+                                        value={field.value.toUpperCase() ?? ""}
+                                        error={fieldState.error?.message}
                                         onChange={(e) => {
-                                            field.onChange(e.target.value.toUpperCase());
+                                            const value = e.target.value;
+                                            field.onChange(value ? value.toUpperCase() : value);
                                         }}
                                     />
                                 </td>
