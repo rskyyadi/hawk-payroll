@@ -1,7 +1,7 @@
 import { BaseTable, Button, Card, Checkbox, HeaderMenu, Loading, Select } from "@/components";
 import { useDropdownSalaryId } from "@/hooks";
 import { useListDetailSalary } from "@/pages/ApprovalSalary/hooks/useListDetailSalary";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Table } from "../components/Table";
 import { useSelectedSalaryRows } from "../store/useSelectedSalaryRows";
 import { Link } from "react-router-dom";
@@ -16,8 +16,13 @@ export default function CreatePaymentSalary() {
     const { data, isLoading } = useListDetailSalary({ payroll_create_salary_id: Number(sallaryId) })
     const { income, deduction } = data.columns;
 
-    const { selectedRows, toggleAll } = useSelectedSalaryRows()
+    const { selectedRows, toggleAll, clear } = useSelectedSalaryRows()
 
+     useEffect(() => {
+        clear()
+    }, [sallaryId])
+
+    
     const selectableRows = data.rows.filter(
         row => row.date_payment === null
     )

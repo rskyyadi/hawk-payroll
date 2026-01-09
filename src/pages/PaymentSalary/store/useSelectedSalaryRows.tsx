@@ -45,5 +45,5 @@ export const useSelectedSalaryRows = create<SelectedSalaryState>((set) => ({
             return { selectedRows: [] }
         }),
 
-    clear: () => ({ selectedRows: [] }),
+    clear: () => set({ selectedRows: [] }),
 }))
