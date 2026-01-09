@@ -1,7 +1,7 @@
 import { BaseTable, Button, DateInput, Input, NumberInput, Select } from "@/components";
 import { Controller, useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import { PaymentSalaryFormType } from "../../schemas/paymentSalarySchema";
-import { convertNumber, useBalance, useCoacheque, useProject } from "@/utils";
+import { convertNumber, useBalance, useCoacheque, useLocation, useProject } from "@/utils";
 import { useEffect } from "react";
 
 export function FormSection(props: {
@@ -27,6 +27,7 @@ export function FormSection(props: {
 
     // hooks
     const { data: dataProject, isLoading: isLoadingProject } = useProject()
+    const {data: dataLocation, isLoading: isLoadingLocation} = useLocation()
 
     const totalIncome = fields.filter(item => item.payroll_type === '1').reduce((prev, curr) => prev + Number(curr.amount_component), 0)
     const totalDeduction = fields.filter(item => item.payroll_type === '2').reduce((prev, curr) => prev + Number(curr.amount_component), 0)
@@ -58,11 +59,21 @@ export function FormSection(props: {
                         className="w-full"
                         value={employeeName}
                     />
-                    <Input
-                        label="LOCATION"
-                        className="w-full"
-                        value={locationName}
+
+                    <Controller
+                        control={control}
+                        name="location_id"
+                        render={({ field }) => (
+                            <Select
+                                label="LOCATION"
+                                options={dataLocation}
+                                value={dataLocation.find(item => item.value === field.value)}
+                                onChange={(option) => field.onChange(option?.value)}
+                                isLoading={isLoadingLocation}
+                            />
+                        )}
                     />
+
                     <Input
                         label="SALARY ID"
                         className="w-full"

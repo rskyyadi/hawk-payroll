@@ -115,7 +115,7 @@ export default function Login(): JSX.Element {
       <div className="drawer-content bg-[#4d4d4d] overflow-auto flex flex-col">
         <section className="min-h-full flex flex-col items-center gap-5 pt-8">
           <section className="text-center font-bold">
-            <div className="text-5xl text-primary">HAWK INDONESIA</div>
+            <div className="text-5xl text-primary">HAWK NUSANTARA</div>
             <div className="text-lg text-white">PAYROLL SYSTEM</div>
           </section>
 
