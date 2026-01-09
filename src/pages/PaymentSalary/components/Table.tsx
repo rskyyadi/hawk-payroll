@@ -3,6 +3,7 @@ import { PayrollRow } from "@/pages/Salary/Transaction/types/SalaryTypes"
 import { convertNumber } from "@/utils"
 import { Link } from "react-router-dom"
 import { useSelectedSalaryRows } from "../store/useSelectedSalaryRows"
+import moment from "moment"
 
 export function Table({
     row,
@@ -104,7 +105,7 @@ export function Table({
             </td>
             <td>
                 {row.date_payment !== null ? (
-                    <div>{row.date_payment}</div>
+                    <div>{moment(row.date_payment).format("DD-MM-YYYY")}</div>
                 ) : row.create_at !== null ? (
                     <Button color="primary" disabled>
                         PAYMENT
