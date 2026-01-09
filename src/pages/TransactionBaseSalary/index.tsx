@@ -121,7 +121,7 @@ export default function TransactionBaseSalary(){
             }
             );
         
-            refetchBaseSalary();
+            //refetchBaseSalary();
         } catch (error) {
             if (error instanceof Error) {
             toast.error(error.message);
