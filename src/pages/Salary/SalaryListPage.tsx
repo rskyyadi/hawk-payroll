@@ -161,7 +161,7 @@ export const SalaryListPage = () => {
               value={getDataSalaryId?.data?.find((item) => item.value === String(filterOutside?.payroll_create_salary_id) )}
               onChange={(e) => setFilterOutside({ ...filterOutside, payroll_create_salary_id: Number(e?.value) })}
             />
-            {!isEmpty && <Button color="error" onClick={() => onDeleteSalaryBatch()}>DELETE</Button>}
+            {(!isEmpty && getDataSalary?.data?.rows?.[0]?.approve_status !== ApprovalStatusEnum.APPROVE) && <Button color="error" onClick={() => onDeleteSalaryBatch()}>DELETE</Button>}
           </Card.Body>
 
           <Card.Body>

@@ -245,6 +245,7 @@ function CreateModal({
                                 <td>
                                     <Input 
                                         {...field} 
+                                        type="number"
                                         placeholder="Input Code"
                                         value={field.value ?? ""} 
                                         error={fieldState.error?.message} 
@@ -266,6 +267,9 @@ function CreateModal({
                                         placeholder="Input Name"
                                         value={field.value ?? ""} 
                                         error={fieldState.error?.message} 
+                                        onChange={(e) => {
+                                            field.onChange(e.target.value.toUpperCase());
+                                        }}
                                     />
                                 </td>
                                 </tr>
