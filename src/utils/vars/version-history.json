@@ -1,0 +1,45 @@
+{
+  "currentVersion": "v1.0.3",
+  "lastUpdated": "2026-05-11",
+  "releases": [
+    {
+      "version": "v1.0.3",
+      "date": "2026-05-11",
+      "type": "feature",
+      "title": "Version history (JSON)",
+      "changes": [
+        "Migrasi Project Version ke `version-history.json` (pola sama seperti Business Analytics).",
+        "Label versi memakai `currentVersion`; daftar rilis memakai `releases` dengan `changes` per rilis.",
+        "Toggle sidebar dibuat selalu terlihat dan sidebar tidak auto-open di desktop agar bisa di-toggle kapan saja.",
+        "Saat sidebar terbuka di desktop, konten utama digeser (push layout) agar tidak tertutup panel sidebar."
+      ]
+    },
+    {
+      "version": "v1.0.2",
+      "date": "2026-01-08",
+      "type": "feature",
+      "title": "Approval & payslip",
+      "changes": [
+        "Fitur Approval Payment Payroll",
+        "Fitur Payslip Payment Payroll"
+      ]
+    },
+    {
+      "version": "v1.0.1",
+      "date": "2026-01-06",
+      "type": "feature",
+      "title": "Transaksi payroll",
+      "changes": ["Fitur Transaksi Payroll"]
+    },
+    {
+      "version": "v1.0.0",
+      "date": "2025-12-11",
+      "type": "feature",
+      "title": "Initial release",
+      "changes": [
+        "Initial project payroll",
+        "Fitur administrator untuk user payroll"
+      ]
+    }
+  ]
+}

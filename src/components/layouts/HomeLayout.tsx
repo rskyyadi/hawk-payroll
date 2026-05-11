@@ -2,10 +2,12 @@ import { useContext, useEffect, useState } from "react"
 import { menu } from "@/configs"
 import { AuthContext } from "@/contexts"
 import { Outlet, useNavigate } from "react-router"
+import { useLocation } from "react-router-dom"
 import { PermissionLink } from "../navigations"
 
 export function HomeLayout(): JSX.Element {
   const navigate = useNavigate()
+  const location = useLocation()
   const { token } = useContext(AuthContext)
 
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -19,41 +21,36 @@ export function HomeLayout(): JSX.Element {
   }, [token])
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(min-width: 1024px)")
+    setDrawerOpen(false)
+  }, [location.pathname])
 
-    const handleChange = (e: MediaQueryListEvent | MediaQueryList) => {
-      if (e.matches) {
-        // layar lg ke atas
-        setDrawerOpen(false)
-      }
-    }
-
-    // initial check
-    handleChange(mediaQuery)
-
-    // listener resize
-    mediaQuery.addEventListener("change", handleChange)
-
-    return () => {
-      mediaQuery.removeEventListener("change", handleChange)
-    }
-  }, [])
-
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("payroll:drawer-state", { detail: { open: drawerOpen } }))
+  }, [drawerOpen])
 
   return (
-    <div className="drawer lg:drawer-open h-full">
-      <input id="my-drawer-2" type="checkbox" className="drawer-toggle" onChange={(e) => setDrawerOpen(e.target.checked)} />
+    <div className="drawer h-full">
+      <input
+        id="my-drawer-2"
+        type="checkbox"
+        className="drawer-toggle"
+        checked={drawerOpen}
+        onChange={(e) => setDrawerOpen(e.target.checked)}
+      />
 
-      <div className="drawer-content overflow-auto">
+      <div
+        className={`drawer-content overflow-auto transition-all duration-300 ${
+          drawerOpen ? "lg:pl-60" : "lg:pl-0"
+        }`}>
         <Outlet />
       </div>
 
       <div className="drawer-side !h-full z-[2]">
-        <label htmlFor="my-drawer-2" aria-label="close sidebar" className="drawer-overlay"></label>
+        <label htmlFor="my-drawer-2" aria-label="close sidebar" className="drawer-overlay lg:hidden"></label>
 
-        <ul className={`menu bg-black text-white min-h-full w-60 p-4 ${drawerOpen ? "mt-[49px]" : "mt-[0px]"}`}>
+        <ul className="menu bg-black text-white min-h-full w-60 p-4 pb-24 overflow-y-auto">
           {menu.map((item, key) => (
-            <li key={key} className="mb-5">
+            <li key={key} className="mb-3">
               <div className="border-b rounded-none font-bold mb-1">{item.group}</div>
 
               <ul>

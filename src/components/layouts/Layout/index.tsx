@@ -19,7 +19,8 @@ import { Link } from "react-router-dom"
 import { Outlet, useNavigate } from "react-router"
 
 // Utils
-import { useHandleAuth, useToggle, versionList } from "@/utils"
+import { useHandleAuth, useToggle } from "@/utils"
+import versionHistory from "@/utils/vars/version-history.json"
 import { useLocationDetail } from "./utils"
 
 export function Layout(): JSX.Element {
@@ -179,9 +180,24 @@ function LocationDetail(): JSX.Element {
   )
 }
 
+type PayrollVersionRelease = {
+  version: string
+  date: string
+  type: string
+  title: string
+  changes: string[]
+}
+
+type PayrollVersionHistory = {
+  currentVersion: string
+  lastUpdated: string
+  releases: PayrollVersionRelease[]
+}
+
 function Version(): JSX.Element {
   // Hooks
   const { isActive, toggle } = useToggle(false)
+  const history = versionHistory as PayrollVersionHistory
 
   return (
     <Fragment>
@@ -189,7 +205,7 @@ function Version(): JSX.Element {
         className="w-fit"
         onClick={toggle}
       >
-        Version {versionList[versionList.length - 1].version}
+        Version {history.currentVersion}
       </button>
 
       {isActive && (
@@ -200,12 +216,14 @@ function Version(): JSX.Element {
         >
           <Modal.Body>
             <ul>
-              {versionList.map((item, key) => (
-                <Fragment key={key}>
+              {history.releases.map((item, key) => (
+                <Fragment key={`${item.version}-${key}`}>
                   <li className="text-xl font-bold">{item.version}</li>
 
                   <ul className="mb-3 list-disc list-inside">
-                    {item.description.map((item, key) => <li key={key}>{item}</li>)}
+                    {item.changes.map((line, idx) => (
+                      <li key={idx}>{line}</li>
+                    ))}
                   </ul>
                 </Fragment>
               ))}

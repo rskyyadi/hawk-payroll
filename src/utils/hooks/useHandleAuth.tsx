@@ -12,6 +12,7 @@ export function useHandleAuth() {
   const login = (res: SuccessFetch<loginResponse>) => {
     const token: string = res.data.access_token
     const decode: { is_subscribed: boolean } = jwtDecode(token)
+    console.log(decode);
     const finalScopes: string[] =[]//= res.data.payroll_access
 
     if (decode.is_subscribed) { 

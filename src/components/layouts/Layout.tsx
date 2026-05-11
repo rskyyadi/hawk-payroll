@@ -1,8 +1,11 @@
 // React
-import { Fragment, useContext, useEffect } from "react"
+import { Fragment, useContext, useEffect, useState } from "react"
 
 // Assets
 import { Logo } from "@/assets"
+
+// Components
+import { Modal } from "@/components"
 
 // Contexts
 import { AuthContext } from "@/contexts"
@@ -16,11 +19,27 @@ import { Link } from "react-router-dom"
 import { Outlet, useNavigate } from "react-router"
 
 // Utils
-import { useHandleAuth } from "@/utils"
+import { useHandleAuth, useToggle } from "@/utils"
+import versionHistory from "@/utils/vars/version-history.json"
 import { useLocationDetail } from "./Layout/utils"
+
+type PayrollVersionRelease = {
+  version: string
+  date: string
+  type: string
+  title: string
+  changes: string[]
+}
+
+type PayrollVersionHistory = {
+  currentVersion: string
+  lastUpdated: string
+  releases: PayrollVersionRelease[]
+}
 
 export function Layout(): JSX.Element {
   const { data:dataLoation, refetch:refetchLocation } = useLocationDetail()
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   // Vars
   const list: {
     label: string
@@ -63,6 +82,7 @@ export function Layout(): JSX.Element {
 
   // Vars
   const tokenData = handleAuth.userTokenData()
+  const yearNow = new Date().getFullYear()
 
   useEffect(() => {
     if (!token) {
@@ -73,11 +93,24 @@ export function Layout(): JSX.Element {
   // eslint-disable-next-line
   }, [token])
 
+  useEffect(() => {
+    const handleDrawerState = (event: Event): void => {
+      const drawerEvent = event as CustomEvent<{ open?: boolean }>
+      setIsDrawerOpen(Boolean(drawerEvent.detail?.open))
+    }
+
+    window.addEventListener("payroll:drawer-state", handleDrawerState as EventListener)
+
+    return () => {
+      window.removeEventListener("payroll:drawer-state", handleDrawerState as EventListener)
+    }
+  }, [])
+
   return (
     <div className="h-svh flex flex-col divide-y">
-      <div className="bg-black flex justify-between items-stretch h-[48px]">
+      <div className="relative z-50 bg-black flex justify-between items-stretch h-[48px]">
         <section className="flex gap-3">
-          <label htmlFor="my-drawer-2" aria-label="open sidebar" className="btn btn-square btn-ghost lg:hidden">
+          <label htmlFor="my-drawer-2" aria-label="open sidebar" className="btn btn-square btn-ghost">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               fill="white"
@@ -129,11 +162,15 @@ export function Layout(): JSX.Element {
         <Outlet />
       </div>
 
-      <div className="bg-black text-white text-sm">
+      <div
+        className={`relative z-10 bg-black text-white text-sm transition-all duration-300 ${
+          isDrawerOpen ? "lg:pl-60" : "lg:pl-0"
+        }`}>
         <section className="flex overflow-x-auto divide-x">
           <div className="p-3 !min-w-[300px] flex flex-col justify-between">
             <div>HAWK PAYROLL</div>
-            <div>Copyright 2025 © All Rights Reserved</div>
+            <Version />
+            <div>Copyright {yearNow} © All Rights Reserved</div>
           </div>
 
           {token && list.map((item, key) => (
@@ -155,5 +192,37 @@ export function Layout(): JSX.Element {
         </section>
       </div>
     </div>
+  )
+}
+
+function Version(): JSX.Element {
+  const { isActive, toggle } = useToggle(false)
+  const history = versionHistory as PayrollVersionHistory
+
+  return (
+    <Fragment>
+      <button className="w-fit" onClick={toggle}>
+        Version {history.currentVersion}
+      </button>
+
+      {isActive && (
+        <Modal isOpen title="Project Version" closeModal={toggle}>
+          <Modal.Body>
+            <ul>
+              {history.releases.map((item, key) => (
+                <Fragment key={`${item.version}-${key}`}>
+                  <li className="text-xl font-bold">{item.version}</li>
+                  <ul className="mb-3 list-disc list-inside">
+                    {item.changes.map((line, idx) => (
+                      <li key={idx}>{line}</li>
+                    ))}
+                  </ul>
+                </Fragment>
+              ))}
+            </ul>
+          </Modal.Body>
+        </Modal>
+      )}
+    </Fragment>
   )
 }
