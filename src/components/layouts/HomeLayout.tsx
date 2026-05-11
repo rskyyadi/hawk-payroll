@@ -45,7 +45,7 @@ export function HomeLayout(): JSX.Element {
         <Outlet />
       </div>
 
-      <div className="drawer-side !h-full z-[2]">
+      <div className="drawer-side top-[48px] !h-[calc(100%-48px)] z-[2]">
         <label htmlFor="my-drawer-2" aria-label="close sidebar" className="drawer-overlay lg:hidden"></label>
 
         <ul className="menu bg-black text-white min-h-full w-60 p-4 pb-24 overflow-y-auto">
